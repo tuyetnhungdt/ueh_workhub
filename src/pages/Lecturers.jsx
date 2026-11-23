@@ -561,7 +561,6 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
             </label>
             {n > 0 && <button className="btn sm ghost" onClick={() => setIdx(1)}>Xem lần lượt<L.ArrowRight size={13} /></button>}
           </div>
-          <div className="faint small" style={{ marginTop: 8 }}>Hộ chiếu, hợp đồng, bảng kê… lưu ở Hoạt động giảng dạy (mục 06) cũng tự hiện ở đây.</div>
         </>
       ) : (
         <div className="doc-slide">
@@ -576,7 +575,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
               {fileIdx >= 0 && <button type="button" className="iconbtn" title="Gỡ file" onClick={() => { onRemove(fileIdx); setIdx(0) }}><L.Trash2 size={14} /></button>}
             </div>
           </div>
-          {cur.missing && <div className="doc-miss"><L.FileClock size={15} />Chưa có bản chính thức – đang hiển thị văn bản mẫu. Bấm “Tải giấy tờ lên” ở trang đầu để thay.</div>}
+          
           {isPdf(cur.file) || isImage(cur.file) ? <FilePreview key={cur.file.name} file={cur.file} height={620} />
             : (
               <div className="preview-box msg" style={{ height: 220, flexDirection: 'column', gap: 10 }}>

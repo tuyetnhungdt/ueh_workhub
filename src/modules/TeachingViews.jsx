@@ -48,7 +48,7 @@ export function RelatedPanel({ item, items, projectId }) {
         <div className="rel-body">
           {lec && (
             <div className="rel-shared">
-              <div className="rel-g-title"><L.IdCard size={14} />Dùng chung với hồ sơ giảng viên (mục 05) – sửa một nơi, mọi nơi cùng thấy</div>
+              <div className="rel-g-title"><L.IdCard size={14} />Từ hồ sơ giảng viên</div>
               <div className="rel-kv">
                 <span>Hộ chiếu</span><b>{[lec.passport, lec.passportIssued].filter(Boolean).join(' · ') || (passports.length ? 'Có bản scan' : '—')}</b>
                 <span>Số HĐ thỉnh giảng</span><b>{lec.contractNo || item.contractNo || '—'}{lec.contractStatus ? ` · ${lec.contractStatus}` : ''}</b>
@@ -67,7 +67,6 @@ export function RelatedPanel({ item, items, projectId }) {
                 <div className="rel-g-title">
                   <span className="rel-mod">{MODULE[g.module]?.name || g.module}</span>
                   <span className="muted">· {g.items.length} {MODULE[g.module]?.item || 'bản ghi'}{sum ? ` · ${sum.toLocaleString('vi-VN')} ₫` : ''}</span>
-                  <span className="faint small rel-why">{g.why}</span>
                 </div>
                 <div className="rel-chips">
                   {shown.map((r) => {
@@ -123,7 +122,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
         <div className="row between wrap" style={{ gap: 10, marginBottom: 10 }}>
           <div>
             <h4 style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center' }}><L.CalendarRange size={17} color="var(--teal-700)" />Lịch đoàn công tác theo khóa – năm học 2026–2027</h4>
-            <div className="small muted" style={{ marginTop: 3 }}>Mỗi cột là 1 tuần. Cột tô nền = tuần có đoàn GV Rennes ở UEH. Số nhỏ <b>T12</b> = tuần thứ 12 của học kỳ khóa đó. Mục tiêu: mỗi đoàn dạy được ≥ 2 khóa.</div>
+            <div className="small muted" style={{ marginTop: 3 }}>Cột tô nền: tuần có đoàn tại UEH · T12: tuần 12 của học kỳ khóa đó</div>
           </div>
           <label className="row small" style={{ gap: 6, cursor: 'pointer' }}><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} />Chỉ hiện tuần có giảng</label>
         </div>
@@ -183,9 +182,6 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
             </tbody>
           </table>
         </div>
-        <div className="faint small" style={{ marginTop: 8 }}>
-          Học kỳ dùng để đếm tuần: K50/K51 HKC2026 từ {fmtDY(COHORT_TERMS.K50[0].start)}, HKĐ2027 từ {fmtDY(COHORT_TERMS.K50[1].start)}; K52 HK1 từ {fmtDY(COHORT_TERMS.K52[0].start)}; Applied Finance theo Phase của kế hoạch Rennes. Sửa ngày bắt đầu HK trong <code>src/modules/links.js</code> khi có lịch chính thức.
-        </div>
       </div>
 
       <div className="ctb-cards">
@@ -210,12 +206,12 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
                     <span className={'ctb-src ' + c.src}>{c.src === 'session' ? 'đã xếp buổi' : 'kế hoạch'}</span>
                   </div>
                 ))}
-                {!n && <div className="small" style={{ color: 'var(--danger)' }}>Không khớp buổi học hay đợt giảng nào trong kế hoạch Rennes – kiểm tra lại GV/ngày.</div>}
+                {!n && <div className="small" style={{ color: 'var(--danger)' }}>Chưa khớp buổi học / kế hoạch giảng nào.</div>}
               </div>
               {cov.near.map(({ plan: p, gap }) => (
-                <div key={p.id} className="ctb-tip"><L.Lightbulb size={14} /><span>Cùng GV dạy <b>{p.cohorts.join(' + ')}</b> “{p.course}” {fmtD(p.from)}–{fmtD(p.to)}, chỉ cách chuyến {gap} ngày → nên gộp 1 chuyến để dạy thêm khóa, tiết kiệm 1 vé khứ hồi.</span></div>
+                <div key={p.id} className="ctb-tip"><L.Lightbulb size={14} /><span>Gộp được với <b>{p.cohorts.join(' + ')}</b> · {p.course} ({fmtD(p.from)}–{fmtD(p.to)}, cách {gap} ngày)</span></div>
               ))}
-              {n === 1 && !cov.near.length && <div className="ctb-tip"><L.Lightbulb size={14} /><span>Chỉ dạy 1 khóa – cân nhắc mời GV dạy thêm học phần của khóa khác cùng học kỳ (xem bảng K52 bên dưới).</span></div>}
+              
               <button type="button" className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => onOpen(t)}><L.ArrowRight size={13} />Mở chuyến</button>
             </div>
           )
@@ -231,10 +227,10 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
               {unplanned.map((p) => (
                 <tr key={p.id}>
                   <td className="nowrap">{p.from ? `${fmtD(p.from)} – ${fmtDY(p.to)}` : <span className="muted">{p.when}</span>}</td>
-                  <td>{p.course}</td>
-                  <td>{p.cohorts.join(', ')}</td>
-                  <td>{p.lecturer || <span className="muted">chưa phân công</span>}</td>
-                  <td className="small">{p.pair || <span className="faint">—</span>}</td>
+                  <td data-l="Học phần">{p.course}</td>
+                  <td data-l="Khóa">{p.cohorts.join(', ')}</td>
+                  <td data-l="GV">{p.lecturer || <span className="muted">chưa phân công</span>}</td>
+                  <td className={'small' + (p.pair ? '' : ' m-hide')} data-l="Ghép">{p.pair || <span className="faint">—</span>}</td>
                   <td>{onCreateTrip && p.lecturer && <button type="button" className="btn sm" onClick={() => onCreateTrip(p)}><L.Plus size={13} />Tạo đoàn</button>}</td>
                 </tr>
               ))}
@@ -245,7 +241,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
 
       <div className="card card-pad">
         <h4 style={{ margin: '0 0 4px', display: 'flex', gap: 8, alignItems: 'center' }}><L.GraduationCap size={16} color="var(--teal-700)" />Khóa K52 – lịch học phần theo CTĐT DHCQK52FBDPS</h4>
-        <div className="small muted" style={{ marginBottom: 10 }}>Nguồn: <i>K52_UIS-ChuongTrinhDaoTao_FBDPS.xls</i>. Thư mục hồ sơ chưa có lịch giảng chi tiết (ngày/phòng) cho K52, nên bảng dưới xếp theo học kỳ và gợi ý ghép vào các đoàn đã có của K50–K51 / Applied Finance.</div>
+        
         <div className="small" style={{ marginBottom: 10 }}><b>HK1 – HKC2026 (UEH giảng, {K52_HK1.reduce((s, x) => s + x[2], 0)} TC):</b> {K52_HK1.map((x) => `${x[1]} (${x[0]})`).join(' · ')}</div>
         <table className="tbl ctb-plan">
           <thead><tr><th>Học kỳ</th><th>Mã HP</th><th>Học phần do GV Rennes giảng</th><th>TC</th><th>Ghép đoàn đề xuất</th></tr></thead>
@@ -253,10 +249,10 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
             {data.k52.map((r) => (
               <tr key={r.code}>
                 <td className="nowrap">{r.hk} · {r.term}</td>
-                <td className="nowrap">{r.code}</td>
-                <td>{r.course}</td>
-                <td>{r.credits}</td>
-                <td className="small">{r.pair ? <span className="ctb-pair"><L.Link2 size={12} />{r.pair}</span> : <span className="faint">Ngoài kế hoạch 2026–2027 của Rennes – chờ kế hoạch năm sau</span>}</td>
+                <td className="nowrap" data-l="Mã">{r.code}</td>
+                <td data-l="Học phần">{r.course}</td>
+                <td data-l="TC">{r.credits}</td>
+                <td className="small" data-l="Ghép">{r.pair ? <span className="ctb-pair"><L.Link2 size={12} />{r.pair}</span> : <span className="faint">Chờ kế hoạch Rennes năm sau</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -311,12 +307,14 @@ function buildBoard(trips, items) {
   // K52: gợi ý ghép học phần Rennes vào đoàn sẵn có trong cùng học kỳ
   const datedPlan = TEACHING_PLAN.filter((p) => p.from && p.cohorts.some((c) => c === 'K50' || c === 'K51'))
   const k52 = K52_RENNES_PLAN.map((r) => {
+    const own = sessions.filter((x) => sessionCohorts(x).includes('K52') && courseKey(x.course) === courseKey(r.course)).map((x) => x).sort((a, b) => a.date.localeCompare(b.date))
+    if (own.length) return { ...r, pair: `Đã xếp ${fmtD(own[0].date)}–${fmtDY(own[own.length - 1].date)} · ${surnameLabel(own[0].lecturer)}` }
     const cand = datedPlan.filter((p) => p.from >= r.from && p.from <= r.to)
     if (!cand.length) return { ...r }
     const p = cand[0]
     const wk = monday(p.from)
     if (weeks.includes(wk)) put('K52', wk, { course: r.course, lecturer: '', src: 'suggest', note: `Đề xuất: dạy K52 cùng đợt ${surnameLabel(p.lecturer)} ${fmtD(p.from)}–${fmtD(p.to)} (${r.hk})` })
-    return { ...r, pair: `Cùng đợt ${p.lecturer} ${fmtD(p.from)}–${fmtDY(p.to)} (${p.cohorts.join('+')} · ${p.course}) – cần Rennes cử GV phụ trách “${r.course}” đi cùng hoặc dạy liền kề` }
+    return { ...r, pair: `Cùng đợt ${surnameLabel(p.lecturer)} ${fmtD(p.from)}–${fmtDY(p.to)} (${p.cohorts.join('+')})` }
   })
   // độ phủ khóa của từng đoàn
   const coverage = [...trips].sort((a, b) => (tripWindow(a).from || '').localeCompare(tripWindow(b).from || '')).map((t) => ({ trip: t, cov: tripCohortCoverage(t, items) }))
