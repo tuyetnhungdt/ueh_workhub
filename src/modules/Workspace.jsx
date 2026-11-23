@@ -18,6 +18,8 @@ import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { RelatedPanel, CohortTripBoard } from './TeachingViews.jsx'
+import { PairingOptimizer, TripLinkBox, ExpensesByTrip } from './OptimizerViews.jsx'
+import { expenseTrips } from './links.js'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
 
@@ -1623,7 +1625,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Lịch theo khóa'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1644,7 +1646,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1765,6 +1767,10 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     const deepId = new URLSearchParams(window.location.hash.split('?')[1] || '').get('item')
     const deep = deepId && items.find((x) => x.id === deepId)
     if (deep) return deep
+    // khoản chi mới cho 1 đoàn (từ mục 06): ?newTrip=<id>
+    const ntId = activeM.id === 'expenses' && new URLSearchParams(window.location.hash.split('?')[1] || '').get('newTrip')
+    const nt = ntId && store.state.items.find((x) => x.id === ntId)
+    if (nt) return { ...newItem(activeM), tripId: nt.id, payee: nt.lecturer, item: `… – đoàn ${nt.lecturer} (${(nt.teachFrom || '').slice(8, 10)}/${(nt.teachFrom || '').slice(5, 7)}–${(nt.teachTo || '').slice(8, 10)}/${(nt.teachTo || '').slice(5, 7)})`, date: new Date().toISOString().slice(0, 10), status: 'Đề nghị' }
     if (match) return match.item
     if (task && activeM.recordWork && activeM.newOnNoMatch) { const o = newItem(activeM); if (activeM.title) o[activeM.title] = task.title; return o }
     return null
@@ -1773,9 +1779,12 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   // mở bản ghi theo liên kết ?item=<id> (từ khung "Liên kết dữ liệu")
   useEffect(() => {
     const onHash = () => {
-      const id = new URLSearchParams(window.location.hash.split('?')[1] || '').get('item')
+      const q = new URLSearchParams(window.location.hash.split('?')[1] || '')
+      const id = q.get('item')
       const it = id && store.state.items.find((x) => x.id === id && x.module === activeM.id)
-      if (it) setEdit(it)
+      if (it) return setEdit(it)
+      const nt = activeM.id === 'expenses' && q.get('newTrip') && store.state.items.find((x) => x.id === q.get('newTrip'))
+      if (nt) setEdit({ ...newItem(activeM), tripId: nt.id, payee: nt.lecturer, item: `… – đoàn ${nt.lecturer} (${(nt.teachFrom || '').slice(8, 10)}/${(nt.teachFrom || '').slice(5, 7)}–${(nt.teachTo || '').slice(8, 10)}/${(nt.teachTo || '').slice(5, 7)})`, date: new Date().toISOString().slice(0, 10), status: 'Đề nghị' })
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -2070,6 +2079,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
         : view === 'Hộp thư' ? <Inbox project={project} m={m} rows={rows} users={users} />
+        : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
+        : m.id === 'expenses' && view === 'Theo đoàn công tác' ? <ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
         : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards m={m} rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
@@ -2512,7 +2523,18 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
           )
         }
         return <textarea className="textarea" rows={fd.k === 'body' ? 9 : fd.k === 'reportedContent' ? 5 : 3} value={v} onChange={(e) => set(fd.k, e.target.value)} />
-      case 'select': return <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{fd.options.map((o) => <option key={o}>{o}</option>)}</select>
+      case 'select': return <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !fd.options.includes(v) && <option value={v}>{v}</option>}{fd.options.map((o) => <option key={o}>{o}</option>)}</select>
+      case 'ref': {
+        const opts = (allItems || []).filter((x) => x.module === fd.ref).sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
+        const lbl = (t) => `${t.lecturer || t.title || t.id} · ${(t.teachFrom || '').slice(8, 10)}/${(t.teachFrom || '').slice(5, 7)}–${(t.teachTo || '').slice(8, 10)}/${(t.teachTo || '').slice(5, 7)}/${(t.teachTo || '').slice(0, 4)} · ${t.course || ''}`
+        const guess = !v && fd.ref === 'trips' ? expenseTrips(f, opts) : []
+        return (
+          <>
+            <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Không thuộc đoàn nào —</option>{opts.map((t) => <option key={t.id} value={t.id}>{lbl(t)}</option>)}</select>
+            {guess.length === 1 && <button type="button" className="btn sm ghost" style={{ marginTop: 4 }} onClick={() => set(fd.k, guess[0].id)}><L.Link2 size={13} />Gợi ý: {lbl(guess[0])}</button>}
+          </>
+        )
+      }
       case 'user': return <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn người —</option>{users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
       case 'date': return <input className="input" type="date" value={v} onChange={(e) => set(fd.k, e.target.value)} />
       case 'time': return <input className="input" type="time" value={v} onChange={(e) => set(fd.k, e.target.value)} />
@@ -2628,6 +2650,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
         </div>
       )}
       {item.id && <RelatedPanel item={{ ...f, id: item.id, module: item.module || m.id, projectId: item.projectId || project.id }} items={allItems || []} projectId={project.id} />}
+      {item.id && m.id === 'trips' && <TripLinkBox trip={{ ...item, ...f, id: item.id, projectId: item.projectId || project.id }} items={allItems || []} project={project} onClose={onClose} />}
       {sections.map((sec, si) => (
         <FormSection key={sec.title} no={si + 1} title={sec.title} aside={si === 0 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
           {packRows(sec.fields).map(({ fd, span }) => (

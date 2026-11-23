@@ -27,6 +27,7 @@ const inWin = (date, w, pad = 1) => !!date && !!w.from && date >= addDays(w.from
 
 /* Khoản chi → đoàn công tác: cùng họ GV trong nội dung/người nhận; ưu tiên trùng file chứng từ, sau đó gần ngày nhất */
 export function expenseTrips(exp, trips) {
+  if (exp.tripId) { const t = trips.find((x) => x.id === exp.tripId); if (t) return [t] } // gắn trực tiếp (mục 08 → đoàn)
   const txt = textOf(exp, ['item', 'payee', 'note', 'files', 'voucher', 'invoiceNo'])
   const cands = trips.filter((t) => hasWord(txt, surname(t.lecturer)))
   if (cands.length <= 1) return cands
@@ -141,6 +142,9 @@ export const COHORT_TERMS = {
     { code: 'HK1 (HKC2026)', start: '2026-09-07', end: '2026-12-27' },
     { code: 'HK2 (HKĐ2027)', start: '2027-01-04', end: '2027-06-27' },
     { code: 'HK3 (HKC2027)', start: '2027-07-05', end: '2027-12-26' },
+    { code: 'HK4 (HKĐ2028)', start: '2028-01-03', end: '2028-06-25' },
+    { code: 'HK5 (HKC2028)', start: '2028-07-03', end: '2028-12-24' },
+    { code: 'HK6 (HKĐ2029)', start: '2029-01-01', end: '2029-06-24' },
   ],
   AF003: AF_TERMS, AF004: AF_TERMS, AF005: AF_TERMS,
 }
