@@ -340,8 +340,8 @@ function renderPayTable(d) {
   const wordsEn = (isEur ? 'Euro ' : 'Vietnamese Dong ') + title(enWords(whole)) + (cents ? ' and ' + title(enWords(cents)) + ' Cents' : '') + ' Only.'
   const prepEn = d.preparerNameEn || enName(d.preparerName)
   const headEn = d.headNameEn || enName(d.headName).replace(/^Dr\.\s*/, 'Dr. ')
-  const th = 'border:1px solid #222;padding:5px 4px;text-align:center;font-weight:bold;vertical-align:middle'
-  const td = 'border:1px solid #222;padding:5px 6px;vertical-align:middle'
+  const th = 'border:1px solid #000;padding:3px 4px;text-align:center;font-weight:bold;vertical-align:middle'
+  const td = 'border:1px solid #000;padding:3px 6px;vertical-align:middle'
   const tdn = td + ';text-align:right;white-space:nowrap'
   const p = (t) => `<p style="margin:0 0 4px;text-align:justify;text-indent:1cm">${t}</p>`
 
@@ -460,7 +460,7 @@ function renderHotel(d) {
   const pad2 = (n) => (n === '' || n == null ? '' : String(n).padStart(2, '0'))
   const full = d.service === 'full'
   const guests = (Array.isArray(d.guestList) ? d.guestList : []).filter((g) => (g.name || '').trim())
-  const td = 'border:1px solid #222;padding:6px 8px'
+  const td = 'border:1px solid #000;padding:3px 6px'
   return `
 <div style="font-size:13pt;line-height:1.45">
 <div style="text-align:center;margin:6px 0 18px"><b style="font-size:14pt">PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL</b><br><i>UEH Boutique Hotel Reservation Form</i></div>

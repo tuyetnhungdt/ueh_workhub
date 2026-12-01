@@ -87,7 +87,7 @@ export function DeadlineHeatmap({ tasks }) {
           const list = byDay[iso] || []
           const late = list.some(isOverdue)
           return (
-            <button key={iso} className={cx('hc', iso === todayStr() && 'today', sel === iso && 'sel')} style={{ background: late ? '#f3b4b4' : heat(list.length, max) }}
+            <button key={iso} className={cx('hc', iso === todayStr() && 'today', iso < todayStr() && !late && 'past', sel === iso && 'sel')} style={{ background: late ? '#f3b4b4' : heat(list.length, max) }}
               title={`${fmtShort(iso)} · ${list.length} việc đến hạn`} onClick={() => setSel(sel === iso ? null : iso)}>
               <span style={{ color: list.length >= max * 0.6 && !late ? '#fff' : undefined }}>{+iso.slice(8)}</span>
             </button>

@@ -1022,101 +1022,33 @@ export function sortItemsPendingFirst(list, m) {
 function ExpenseCard({ r, isDone, onOpen }) {
   const checkCount = r.checks?.length || 0
   const doneChecks = r.checks ? r.checks.filter((c) => c.done).length : 0
-  const pct = checkCount > 0 ? Math.round((doneChecks / checkCount) * 100) : 100
-  const isPending = !isDone
+  const fileCount = r.files?.length || 0
 
   return (
-    <div
-      className={cx('ws-item-card', isDone && 'is-done')}
-      onClick={() => onOpen(r)}
-      title="Bấm để xem chi tiết / duyệt chi"
-    >
-      <div className="card-top-row">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: isDone ? '#94a3b8' : 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <L.Calendar size={12} />
-            {r.date ? r.date.split('-').reverse().join('/') : '—'}
-          </span>
-          {r.category && (
-            <span
-              className="chip"
-              style={{
-                fontSize: 10.5,
-                padding: '1px 7px',
-                background: isDone ? '#e2e8f0' : '#e0f2fe',
-                color: isDone ? '#64748b' : '#0369a1',
-                fontWeight: 600,
-              }}
-            >
-              {r.category}
-            </span>
-          )}
-        </div>
+    <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / duyệt chi">
+      <div className="wc-head">
         <div>
-          <span
-            className="chip"
-            style={{
-              fontSize: 10.5,
-              padding: '1px 8px',
-              fontWeight: 700,
-              background: isDone ? '#f1f5f9' : (r.status === 'Đang giải ngân' ? '#fef3c7' : '#ecfdf5'),
-              color: isDone ? '#64748b' : (r.status === 'Đang giải ngân' ? '#b45309' : '#047857'),
-              border: isDone ? '1px solid #e2e8f0' : (r.status === 'Đang giải ngân' ? '1px solid #fde68a' : '1px solid #a7f3d0'),
-            }}
-          >
-            {isPending && <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#f59e0b', marginRight: 4 }} />}
-            {r.status || 'Đề nghị'}
-          </span>
+          <b className="wc-title">{r.item || 'Khoản chi'}</b>
+          <div className="wc-sub">{[r.category, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
+        <Pill v={r.status || 'Đề nghị'} />
       </div>
 
-      <div className="card-title" title={r.item}>
-        {r.item}
+      <div className="wc-line">
+        <L.User size={16} color="var(--teal-700)" />
+        <div className="grow"><b title={r.payee}>{r.payee || '—'}</b><div className="small muted">Người nhận / đơn vị thụ hưởng</div></div>
       </div>
 
-      <div className="card-amount">
-        {r.amount != null && !isNaN(+r.amount) ? (+r.amount).toLocaleString('vi-VN') + ' đ' : '0 đ'}
+      <div className="wc-kv">
+        <span>Chứng từ <b>{checkCount ? `${doneChecks}/${checkCount}` : (r.voucher || '—')}</b></span>
+        <span>Hóa đơn <b style={{ fontFamily: 'monospace' }} title={r.invoiceNo}>{r.invoiceNo || '—'}</b></span>
       </div>
 
-      {r.payee && (
-        <div style={{ fontSize: 11.5, color: isDone ? '#94a3b8' : '#475569', display: 'flex', alignItems: 'center', gap: 5 }}>
-          <L.User size={12} color={isDone ? '#94a3b8' : 'var(--teal-600)'} />
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {r.payee}
-          </span>
-        </div>
-      )}
-
-      <div className="card-meta-row">
-        {checkCount > 0 ? (
-          <div className="card-meta-item" title={`Hồ sơ chứng từ: ${doneChecks}/${checkCount} đã kiểm tra`}>
-            <span className="check-bar">
-              <i style={{ width: `${pct}%`, background: isDone ? '#94a3b8' : (pct === 100 ? '#10b981' : '#f59e0b') }} />
-            </span>
-            <span style={{ fontSize: 11, fontWeight: 600, color: isDone ? '#94a3b8' : (pct === 100 ? '#059669' : '#d97706') }}>
-              {doneChecks}/{checkCount} chứng từ
-            </span>
-          </div>
-        ) : (
-          <div className="card-meta-item">
-            <span>{r.voucher || '—'}</span>
-          </div>
-        )}
-
-        {r.invoiceNo && (
-          <div className="card-meta-item" style={{ marginLeft: 'auto' }} title={`Số hóa đơn VAT: ${r.invoiceNo}`}>
-            <L.Receipt size={12} />
-            <span style={{ fontSize: 11, fontFamily: 'monospace' }}>{r.invoiceNo}</span>
-          </div>
-        )}
-
-        {r.files?.length > 0 && (
-          <div className="card-meta-item" title={`${r.files.length} file đính kèm`} style={{ marginLeft: r.invoiceNo ? 0 : 'auto' }}>
-            <L.Paperclip size={12} />
-            <span>{r.files.length}</span>
-          </div>
-        )}
+      <div className="wc-foot">
+        <span className="small muted">Số tiền (VND)</span>
+        <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(r.amount) || 0}</b>
       </div>
+      {fileCount > 0 && <div className="wc-foot" style={{ marginTop: 0, paddingTop: 0 }}><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
   )
 }
@@ -1171,155 +1103,48 @@ function DocCard({ r, isDone, onOpen }) {
 }
 
 function ExamCard({ r, isDone, onOpen }) {
-  const isPending = !isDone
-
   return (
-    <div
-      className={cx('ws-item-card', isDone && 'is-done')}
-      onClick={() => onOpen(r)}
-      title="Bấm để xem chi tiết / điều phối kỳ thi"
-    >
-      <div className="card-top-row">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {r.examType && (
-            <span
-              className="chip"
-              style={{
-                fontSize: 10.5,
-                padding: '1px 7px',
-                background: isDone ? '#e2e8f0' : '#f0fdf4',
-                color: isDone ? '#64748b' : '#166534',
-                fontWeight: 700,
-              }}
-            >
-              {r.examType}
-            </span>
-          )}
-          <span style={{ fontSize: 11.5, color: isDone ? '#94a3b8' : 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <L.Calendar size={12} />
-            {r.date ? r.date.split('-').reverse().join('/') : '—'} {r.start ? `(${r.start})` : ''}
-          </span>
-        </div>
+    <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / điều phối kỳ thi">
+      <div className="wc-head">
         <div>
-          <span
-            className="chip"
-            style={{
-              fontSize: 10.5,
-              padding: '1px 8px',
-              fontWeight: 700,
-              background: isDone ? '#f1f5f9' : (r.status === 'Đã có kết quả' ? '#ecfdf5' : '#e0f2fe'),
-              color: isDone ? '#64748b' : (r.status === 'Đã có kết quả' ? '#047857' : '#0369a1'),
-              border: isDone ? '1px solid #e2e8f0' : (r.status === 'Đã có kết quả' ? '1px solid #a7f3d0' : '1px solid #bae6fd'),
-            }}
-          >
-            {isPending && <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#0284c7', marginRight: 4 }} />}
-            {r.status || 'Dự kiến'}
-          </span>
+          <b className="wc-title">{r.course || 'Kỳ thi'}</b>
+          <div className="wc-sub">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' · ' + r.start : '') : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
+        <Pill v={r.status || 'Dự kiến'} />
       </div>
 
-      <div className="card-title" title={r.course}>
-        {r.course}
+      <div className="wc-line">
+        <L.DoorOpen size={16} color="var(--teal-700)" />
+        <div className="grow"><b>{r.room ? 'Phòng ' + r.room : 'Chưa xếp phòng'}</b><div className="small muted">{[r.className, r.count ? r.count + ' SV' : null].filter(Boolean).join(' · ') || '—'}</div></div>
+      </div>
+      <div className="wc-line">
+        <L.UserCheck size={16} color="var(--orange-600)" />
+        <div className="grow"><b title={r.proctor}>{r.proctor || 'Chưa phân công'}</b><div className="small muted">Cán bộ coi thi</div></div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 11.5, color: isDone ? '#94a3b8' : '#475569' }}>
-        {r.className && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <L.Users size={12} color={isDone ? '#94a3b8' : 'var(--teal-600)'} />
-            {r.className}
-          </span>
-        )}
-        {r.room && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <L.DoorOpen size={12} color={isDone ? '#94a3b8' : 'var(--teal-600)'} />
-            Phòng: <b>{r.room}</b>
-          </span>
-        )}
-        {r.count && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <b>{r.count}</b> SV
-          </span>
-        )}
-      </div>
-
-      <div className="card-meta-row">
-        {r.paperStatus && (
-          <div className="card-meta-item" title={`Tình trạng đề thi: ${r.paperStatus}`}>
-            <L.FileCheck size={12} color={r.paperStatus.includes('niêm phong') ? '#10b981' : '#f59e0b'} />
-            <span style={{ fontSize: 11, fontWeight: 600, color: isDone ? '#94a3b8' : (r.paperStatus.includes('niêm phong') ? '#059669' : '#d97706') }}>
-              {r.paperStatus}
-            </span>
-          </div>
-        )}
-        {r.proctor && (
-          <div className="card-meta-item" style={{ marginLeft: 'auto' }} title={`Cán bộ coi thi: ${r.proctor}`}>
-            <L.UserCheck size={12} />
-            <span style={{ fontSize: 11 }}>{r.proctor}</span>
-          </div>
-        )}
+      <div className="wc-foot">
+        <span className="small muted">Đề thi</span>
+        {r.paperStatus ? <Pill v={r.paperStatus} /> : <span className="small faint">—</span>}
       </div>
     </div>
   )
 }
 
 function GenericItemCard({ r, isDone, m, onOpen, users }) {
-  const isPending = !isDone
   const titleVal = r[m.title] || '(Chưa đặt tên)'
-  const statusField = m.status && fieldOf(m, m.status)
-  const dateField = m.date && fieldOf(m, m.date)
+  const fileCount = r.files?.length || 0
 
   return (
-    <div
-      className={cx('ws-item-card', isDone && 'is-done')}
-      onClick={() => onOpen(r)}
-      title={`Bấm để mở ${m.item}`}
-    >
-      <div className="card-top-row">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {dateField && r[m.date] && (
-            <span style={{ fontSize: 11.5, color: isDone ? '#94a3b8' : 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <L.Calendar size={12} />
-              {String(r[m.date]).split('-').reverse().join('/')}
-            </span>
-          )}
+    <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title={`Bấm để mở ${m.item}`}>
+      <div className="wc-head">
+        <div>
+          <b className="wc-title">{titleVal}</b>
+          {m.date && r[m.date] && <div className="wc-sub">{fmtDate(String(r[m.date]))}</div>}
         </div>
-        {statusField && r[m.status] && (
-          <div>
-            <span
-              className="chip"
-              style={{
-                fontSize: 10.5,
-                padding: '1px 8px',
-                fontWeight: 700,
-                background: isDone ? '#f1f5f9' : '#eff6ff',
-                color: isDone ? '#64748b' : '#1d4ed8',
-                border: isDone ? '1px solid #e2e8f0' : '1px solid #bfdbfe',
-              }}
-            >
-              {isPending && <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', marginRight: 4 }} />}
-              {r[m.status]}
-            </span>
-          </div>
-        )}
+        {m.status && r[m.status] && <Pill v={r[m.status]} />}
       </div>
-
-      <div className="card-title" title={titleVal}>
-        {titleVal}
-      </div>
-
-      <div className="card-meta-row">
-        {r.files?.length > 0 && (
-          <div className="card-meta-item" title={`${r.files.length} file`}>
-            <L.Paperclip size={12} />
-            <span>{r.files.length}</span>
-          </div>
-        )}
-        {r.note && (
-          <div className="card-meta-item" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span style={{ fontSize: 11, color: '#64748b' }}>{r.note}</span>
-          </div>
-        )}
-      </div>
+      {r.note && <div className="small muted ellipsis" title={r.note}>{r.note}</div>}
+      {fileCount > 0 && <div className="wc-foot"><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
   )
 }
@@ -1371,85 +1196,34 @@ function StudentCard({ r, isDone, onOpen }) {
 }
 
 function TransferCard({ r, isDone, onOpen }) {
-  const isConfirmed = r.status === 'Rennes đã xác nhận'
   const steps = r.steps || []
   const doneSteps = steps.filter((s) => s.done).length
+  const totalEur = +r.studentCount * +r.feePerStudent || 0
+  const debt = +r.debt || 0
 
   return (
-    <div
-      className={cx('ws-item-card', isDone && 'is-done')}
-      onClick={() => onOpen(r)}
-      title="Bấm để xem và sửa chi tiết đợt chuyển tiền"
-      style={{
-        background: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderRadius: 12,
-        padding: '14px 16px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-        cursor: 'pointer',
-      }}
-    >
-      <div className="card-top-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <L.Coins size={16} color="var(--teal-700)" />
-          <b style={{ fontSize: 15, color: '#0f172a' }}>{r.term || 'Đợt chuyển tiền'}</b>
+    <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem và sửa chi tiết đợt chuyển tiền">
+      <div className="wc-head">
+        <div>
+          <b className="wc-title">{r.term || 'Đợt chuyển tiền'}</b>
+          <div className="wc-sub">{r.transferDate ? `Ngày chuyển ${fmtDate(r.transferDate)}` : `Đề nghị ${fmtDate(r.requestDate || todayStr())}`}</div>
         </div>
-        <span
-          className="badge"
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            padding: '2px 8px',
-            background: isConfirmed ? '#ecfdf5' : '#fef3c7',
-            color: isConfirmed ? '#047857' : '#b45309',
-            border: `1px solid ${isConfirmed ? '#a7f3d0' : '#fde68a'}`,
-          }}
-        >
-          {r.status || 'Đề nghị'}
-        </span>
+        <Pill v={r.status || 'Đề nghị'} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, margin: '10px 0', background: '#f8fafc', padding: '10px 12px', borderRadius: 8 }}>
-        <div>
-          <div style={{ fontSize: 11, color: '#64748b' }}>Số sinh viên & Phí</div>
-          <b style={{ fontSize: 12.5, color: '#0f172a' }}>{r.studentCount || 0} SV · € {money(r.feePerStudent || 900)}/SV</b>
-        </div>
-        <div>
-          <div style={{ fontSize: 11, color: '#64748b' }}>Tổng tiền chuyển</div>
-          <b style={{ fontSize: 13, color: 'var(--teal-800)' }}>
-            € {(+r.studentCount * +r.feePerStudent || 0).toLocaleString('vi-VN')}
-          </b>
-        </div>
-        <div>
-          <div style={{ fontSize: 11, color: '#64748b' }}>Quy đổi VNĐ</div>
-          <b style={{ fontSize: 12.5, color: '#334155' }}>
-            {money((+r.studentCount * +r.feePerStudent * (r.fx || 27500)) || 0)} ₫
-          </b>
-        </div>
-        <div>
-          <div style={{ fontSize: 11, color: '#64748b' }}>Công nợ còn lại</div>
-          <b style={{ fontSize: 12.5, color: +r.debt > 0 ? '#dc2626' : '#16a34a' }}>
-            {+r.debt > 0 ? `€ ${(+r.debt).toLocaleString('vi-VN')}` : '0 € (Hết nợ)'}
-          </b>
-        </div>
+      <div className="wc-kv">
+        <span>Số SV <b>{r.studentCount || 0}</b></span>
+        <span>Phí/SV <b>€ {money(r.feePerStudent || 900)}</b></span>
+        <span>Quy đổi <b>{money(totalEur * (r.fx || 27500)) || 0}</b></span>
+        <span>Công nợ <b style={{ color: debt > 0 ? 'var(--danger)' : 'var(--success)' }}>{debt > 0 ? `€ ${debt.toLocaleString('vi-VN')}` : 'Hết nợ'}</b></span>
       </div>
+      {r.note && <div className="small muted ellipsis" title={r.note}>{r.note}</div>}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, color: '#64748b', marginTop: 6 }}>
-        <div>
-          {r.transferDate ? `Ngày chuyển: ${fmtDate(r.transferDate)}` : `Ngày đề nghị: ${fmtDate(r.requestDate || todayStr())}`}
-        </div>
-        {steps.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
-            <L.CheckSquare size={13} color="var(--teal-700)" />
-            <span>Quy trình: {doneSteps}/{steps.length} bước</span>
-          </div>
-        )}
+      <div className="wc-foot">
+        <span className="small muted">Tổng chuyển (EUR)</span>
+        <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>€ {totalEur.toLocaleString('vi-VN')}</b>
       </div>
-      {r.note && (
-        <div style={{ marginTop: 8, fontSize: 11, color: '#64748b', background: '#f1f5f9', padding: '4px 8px', borderRadius: 4 }} className="ellipsis">
-          {r.note}
-        </div>
-      )}
+      {steps.length > 0 && <div className="wc-foot" style={{ marginTop: 0, paddingTop: 0 }}><span className="small muted">Quy trình</span><span className="small" style={{ fontWeight: 600 }}>{doneSteps}/{steps.length} bước</span></div>}
     </div>
   )
 }
@@ -3698,6 +3472,9 @@ const computeSessionIndexMap = (allRows) => {
 }
 
 /* ---------- Lịch giảng dạng lịch tháng ---------- */
+/* Tên GV ngắn cho lịch: bỏ học hàm, lấy họ (vd. 'GS. Christophe Tavera' → 'Tavera') */
+const shortLecturer = (n = '') => { const t = n.replace(/^(Prof\.|Dr\.|TS\.|ThS\.|PGS\.|GS\.)\s*/i, '').trim().split(/\s+/); return t.length > 1 ? t[t.length - 1] : t[0] || '' }
+
 function SessionCalendar({ rows, project, onOpen }) {
   const [off, setOff] = useState(0)
   const [cohortFilter, setCohortFilter] = useState('all') // 'all' | 'K50–K51' | 'K52'
@@ -3764,7 +3541,7 @@ function SessionCalendar({ rows, project, onOpen }) {
           const iso = toISODate(d)
           const list = (by[iso] || []).sort((a, b) => (a.start || '').localeCompare(b.start || ''))
           return (
-            <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', wkEmpty && 'wk-empty')}>
+            <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', iso < todayStr() && 'past', wkEmpty && 'wk-empty')}>
               <span className="dn">{d.getDate()}</span>
               {list.map((r) => {
                 const sessNo = sessionIndexMap[r.id] || 1
@@ -3786,12 +3563,12 @@ function SessionCalendar({ rows, project, onOpen }) {
                     }}
                     title={`Buổi (${sessNo}): ${r.start || ''}–${r.end || ''} · ${r.course} · ${r.lecturer || ''} · ${isRennes(r) ? 'Đại học Rennes' : 'UEH'} · Bấm để đổi Hoàn thành / Hủy`}
                   >
-                    <b>{r.start}</b> {r.course} ({sessNo})
+                    <div className="ev-l1"><span className="t">{r.start}</span><span className="c">{r.course} ({sessNo})</span></div>
                     <div className="sess-sub">
-                      {r.room ? 'P.' + r.room : ''}{r.lecturer ? ' · ' + r.lecturer : ''}
-                      {isDone && <span style={{ color: '#16a34a', marginLeft: 4, fontWeight: 700 }}>✓ Đã dạy</span>}
-                      {isPostponed && <span style={{ color: '#b45309', marginLeft: 4, fontWeight: 700 }}>⚠ Dời lịch</span>}
-                      {isCancel && <span style={{ color: '#dc2626', marginLeft: 4, fontWeight: 700 }}>✕ Đã hủy</span>}
+                      <span className="r">{[r.room && 'P.' + r.room, shortLecturer(r.lecturer)].filter(Boolean).join(' · ')}</span>
+                      {isDone && <span className="st" style={{ color: '#16a34a' }} title="Đã dạy">✓</span>}
+                      {isPostponed && <span className="st" style={{ color: '#b45309' }} title="Dời lịch">⚠ Dời</span>}
+                      {isCancel && <span className="st" style={{ color: '#dc2626' }} title="Đã hủy">✕ Hủy</span>}
                     </div>
                   </div>
                 )
@@ -4271,12 +4048,12 @@ function Inbox({ project, m, rows, users }) {
             <input className="input" placeholder="Ghi chú xử lý (VD: đã gọi điện SV, đã gửi IT Rennes…)" value={note} onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && note.trim()) { upd({}, note.trim()); setNote('') } }} />
             <button className="btn primary" disabled={!note.trim()} onClick={() => { upd({}, note.trim()); setNote('') }}>Ghi</button>
           </div>
-          <div className="row" style={{ gap: 8, marginTop: 12 }}>
+          <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
             <a className="btn sm" href={`mailto:${r.fromEmail}?subject=${encodeURIComponent('Re: ' + r.subject)}`}><L.Reply size={14} />Trả lời bằng email</a>
             <select className="select sm" value="" onChange={(e) => e.target.value && reply(e.target.value)} title="Mở email trả lời với nội dung soạn sẵn (đã sao chép vào clipboard)">
               <option value="">Trả lời theo mẫu…</option>{Object.entries(REPLIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
-            {r.status !== 'Đã giải quyết' && <button className="btn sm success" onClick={() => upd({ status: 'Đã giải quyết' }, 'đánh dấu đã giải quyết')}><L.Check size={14} />Đã giải quyết</button>}
+            {r.status !== 'Đã giải quyết' && <button className="btn sm success" style={{ marginLeft: 'auto' }} onClick={() => upd({ status: 'Đã giải quyết' }, 'đánh dấu đã giải quyết')}><L.Check size={14} />Đã giải quyết</button>}
           </div>
         </div>
       )}

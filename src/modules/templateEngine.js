@@ -297,8 +297,8 @@ export function renderTemplateHtml(templateId, data = {}) {
   `
 
   const tableCss = `style="width:100%;border-collapse:collapse;margin:12px 0;font-size:12pt"`
-  const tdCss = `style="border:1px solid #333;padding:6px 10px;vertical-align:top"`
-  const tdKeyCss = `style="border:1px solid #333;padding:6px 10px;width:34%;background:#f8fafc;font-weight:600;vertical-align:top"`
+  const tdCss = `style="border:1px solid #000;padding:3px 6px;vertical-align:top"`
+  const tdKeyCss = `style="border:1px solid #000;padding:3px 6px;width:34%;font-weight:bold;vertical-align:top"`
 
   if (templateId === 'flightReq') {
     return `

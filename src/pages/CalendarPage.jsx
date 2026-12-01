@@ -50,7 +50,7 @@ export default function CalendarPage() {
           const list = (byDay[iso] || []).sort((a, b) => (a.status === 'done') - (b.status === 'done'))
           const show = expanded === iso ? list : list.slice(0, 3)
           return (
-            <div key={iso} className={cx('cell', d.getMonth() !== m && 'out', iso === todayStr() && 'today', wkEmpty && 'wk-empty')}>
+            <div key={iso} className={cx('cell', d.getMonth() !== m && 'out', iso === todayStr() && 'today', iso < todayStr() && 'past', wkEmpty && 'wk-empty')}>
               <span className="dn">{d.getDate()}</span>
               {show.map((t) => {
                 const late = isOverdue(t)

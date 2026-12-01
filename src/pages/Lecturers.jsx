@@ -980,7 +980,7 @@ function Courses({ l, sessions, onSave, projectId }) {
             const iso = toISODate(d)
             const list = (byDate[iso] || []).sort((a, b) => (a.start || '').localeCompare(b.start || ''))
             return (
-              <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', wkEmpty && 'wk-empty')}>
+              <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', iso < todayStr() && 'past', wkEmpty && 'wk-empty')}>
                 <span className="dn">{d.getDate()}</span>
                 {list.map((s) => {
                   const sCohort = getSessionCohort(s)
@@ -1196,7 +1196,7 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
             const iso = toISODate(d)
             const list = (by[iso] || []).sort((a, b) => (a.start || '').localeCompare(b.start || ''))
             return (
-              <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', wkEmpty && 'wk-empty')}>
+              <div key={iso} className={cx('cell', d.getMonth() !== mo && 'out', iso === todayStr() && 'today', iso < todayStr() && 'past', wkEmpty && 'wk-empty')}>
                 <span className="dn">{d.getDate()}</span>
                 {list.map((s) => {
                   const isRennesSess = s.side === 'Rennes' || s._lec?.side === 'Rennes'

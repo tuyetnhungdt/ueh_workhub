@@ -649,3 +649,21 @@ i.lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 }
 
 
+
+/* Ngày đã qua trên lịch: nền xám nhạt, sự kiện mờ để phân biệt với ngày sắp tới */
+.cal .cell.past { background: #f4f6f7; }
+.cal .cell.past .dn { color: #9aa6a9; }
+.cal .cell.past .ev { filter: grayscale(1); opacity: .6; }
+.cal .cell.past .ev:hover { filter: none; opacity: 1; }
+.cal .cell.out.past { background: #f4f6f7; }
+/* Thẻ buổi học gọn: 2 dòng, không xuống dòng lung tung */
+.cal .cell .ev.sess { white-space: nowrap; padding: 4px 7px; line-height: 1.35; }
+.cal .ev.sess .ev-l1 { display: flex; gap: 4px; align-items: baseline; min-width: 0; }
+.cal .ev.sess .ev-l1 .t { flex-shrink: 0; font-weight: 700; }
+.cal .ev.sess .ev-l1 .c { overflow: hidden; min-width: 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.cal .ev.sess .sess-sub { display: flex; gap: 4px; align-items: center; overflow: hidden; }
+.cal .ev.sess .sess-sub .r { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cal .ev.sess .st { margin-left: auto; flex-shrink: 0; font-weight: 700; }
+/* Lịch deadline: ngày đã qua mờ đi */
+.hc.past { filter: grayscale(1); opacity: .45; }
+.hc.past:hover { opacity: .8; }

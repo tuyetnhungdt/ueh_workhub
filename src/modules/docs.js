@@ -72,9 +72,9 @@ const CSS = `
 .hdr{display:flex;justify-content:space-between;text-align:center;font-size:12pt;line-height:1.35}
 .hdr b{display:block} .hdr .r{font-weight:bold}
 h1{font-size:15pt;text-align:center;margin:22px 0 4px;text-transform:uppercase} .sub{text-align:center;font-style:italic;margin-bottom:16px}
-table{width:100%;border-collapse:collapse;margin:10px 0} td,th{border:1px solid #333;padding:6px 8px;vertical-align:top;font-size:12.5pt} th{background:#f2f2f2}
-td.n{text-align:right;white-space:nowrap} tr.tot td{font-weight:bold;background:#fafafa}
-.kv td:first-child{width:38%;background:#f7f7f7}
+table{width:100%;border-collapse:collapse;margin:10px 0} td,th{border:1px solid #000;padding:3px 6px;vertical-align:top;font-size:12.5pt} th{font-weight:bold;text-align:center;vertical-align:middle}
+td.n{text-align:right;white-space:nowrap} tr.tot td{font-weight:bold}
+.kv td:first-child{width:38%;font-weight:bold}
 .sign{display:flex;justify-content:space-between;text-align:center;margin-top:30px} .sign div{width:32%} .sign i{display:block;font-size:11pt;margin-bottom:70px}
 .note{font-size:11.5pt;color:#444;margin-top:8px}
 .words{margin-top:10px} .words .en{font-size:10.5pt;font-style:italic;color:#555;margin-top:2px}
