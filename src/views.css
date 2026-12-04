@@ -667,3 +667,10 @@ i.lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 /* Lịch deadline: ngày đã qua mờ đi */
 .hc.past { filter: grayscale(1); opacity: .45; }
 .hc.past:hover { opacity: .8; }
+
+/* Nhật ký theo trường: cũ → mới */
+.act-diff { list-style: none; margin: 4px 0 2px; padding: 6px 8px; background: #f7fafa; border-radius: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.act-diff li { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.act-diff .k { color: var(--muted); min-width: 110px; }
+.act-diff s { color: #9aa6a9; text-decoration: line-through; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-diff b { color: var(--text); font-weight: 600; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

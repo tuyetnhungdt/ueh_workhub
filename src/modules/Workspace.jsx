@@ -20,6 +20,8 @@ import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { RelatedPanel, CohortTripBoard } from './TeachingViews.jsx'
 import { PairingOptimizer, TripLinkBox, ExpensesByTrip } from './OptimizerViews.jsx'
 import { expenseTrips } from './links.js'
+import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox } from './FlowPanels.jsx'
+import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
 
@@ -1045,7 +1047,7 @@ function ExpenseCard({ r, isDone, onOpen }) {
       </div>
 
       <div className="wc-foot">
-        <span className="small muted">Số tiền (VND)</span>
+        <span className="small muted">Số tiền ({r.currency || 'VND'})</span>
         <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(r.amount) || 0}</b>
       </div>
       {fileCount > 0 && <div className="wc-foot" style={{ marginTop: 0, paddingTop: 0 }}><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
@@ -1270,7 +1272,8 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     return (
       <div className="ws-card-view">
         {groups.map((g) => {
-          const totalAmount = g.rows.reduce((s, r) => s + (+r.amount || 0), 0)
+          // cộng riêng từng loại tiền, không cộng lẫn EUR với VND
+          const byCur = g.rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {})
           const pendingList = g.rows.filter((r) => isItemPending(m, r))
           const doneList = g.rows.filter((r) => !isItemPending(m, r))
 
@@ -1286,7 +1289,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span className="badge" style={{ background: '#f1f5f9', color: '#0f172a', fontWeight: 800, fontSize: 13 }}>
-                    Tổng: {totalAmount.toLocaleString('vi-VN')} đ
+                    Tổng: {Object.entries(byCur).map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ')}
                   </span>
                   <span className="badge" style={{ background: '#e2e8f0', color: '#475569', fontSize: 11.5 }}>
                     {g.rows.length} khoản chi
@@ -1399,7 +1402,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1420,7 +1423,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1856,7 +1859,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.id === 'expenses' && view === 'Theo đoàn công tác' ? <ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
-        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards m={m} rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
+        : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
@@ -2210,6 +2215,7 @@ const guessTopic = (t) => {
 /* ---------- Form một bản ghi ---------- */
 export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpenDocStudio, onOpenFlightWorkflow, onOpenTicketImport, onClose, onSave, onDelete }) {
   const { state: st, me, saveItem } = useStore()
+  const myRole = getUserProjectRole(project, me) || 'member'
   const [ckNew, setCkNew] = useState({})
   const toast = useToast()
   const [f, setF] = useState({ ...item })
@@ -2223,7 +2229,27 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
     return null
   })
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
+  // bấm chuyển bước / duyệt: cập nhật form và lưu ngay (có ghi nhật ký)
+  const applyStep = (patch, label) => {
+    const next = { ...f, ...patch }
+    setF(next)
+    if (item.id) { saveItem(project.id, m.id, { ...next, id: item.id }, label); toast('Đã lưu: ' + label) }
+  }
   const [touched, setTouched] = useState({})
+  // mở từ màn hình "Hôm nay": cuộn tới đúng ô cần sửa và tô sáng
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.hash.split('?')[1] || '').get('field')
+    if (!k) return
+    const tm = setTimeout(() => {
+      const el = document.querySelector(`.modal [data-field="${k}"]`)
+      if (!el) return
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el.classList.add('field-focus')
+      el.querySelector('input,select,textarea')?.focus({ preventScroll: true })
+      setTimeout(() => el.classList.remove('field-focus'), 2600)
+    }, 350)
+    return () => clearTimeout(tm)
+  }, [])
   const [attempted, setAttempted] = useState(false)
   const sections = useMemo(() => buildSections(m), [m])
   const labelOf = (k) => m.fields.find((x) => x.k === k)?.label || k
@@ -2369,6 +2395,9 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
         <button className="btn ghost" onClick={onClose}>Hủy</button>
         <button className="btn primary" disabled={busy} title={errKeys.length ? 'Cần kiểm tra: ' + errKeys.map(labelOf).join(', ') : ''} onClick={trySave}><L.Save size={15} />Lưu</button>
       </>}>
+      {m.id === 'trips' && <TripStagePanel f={f} role={myRole} me={me} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onApply={applyStep} />}
+      {m.id === 'sessions' && item.id && <SessionVersionBox f={f} />}
+      {m.id === 'expenses' && <ExpenseFlowPanel f={f} role={myRole} me={me} onApply={applyStep} />}
       {['trips', 'gl_trips'].includes(m.id) && (
         <div style={{ background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: 10, padding: '10px 14px', marginBottom: 14 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--teal-900)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -2417,12 +2446,8 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
           ))}
         </div>
       )}
-      {m.computed && ['trips', 'transfers'].includes(m.id) && (
-        <div className="calc-box">
-          <div className="small muted" style={{ marginBottom: 6 }}><L.Calculator size={13} style={{ verticalAlign: -2 }} /> {m.id === 'trips' ? 'Tự tính theo MOA Phụ lục 2 – thay đổi số giờ, ngày, tỷ giá ở dưới là cập nhật ngay' : 'Tự tính: số SV × phí/SV (MOA: €900/SV năm 3 = €175 lệ phí + €725 quản lý văn bằng) × tỷ giá'}</div>
-          <div className="calc-grid">{Object.entries(m.computed).map(([k, c]) => <div key={k}><span>{c.label}</span><b>{fmtC(c, c.fn(f))}</b></div>)}</div>
-        </div>
-      )}
+      {m.id === 'trips' && <TripFinancePanel f={f} />}
+      {m.id === 'transfers' && <TransferPanel f={f} setF={setF} students={(allItems || []).filter((x) => x.module === 'students')} />}
       {item.id && <RelatedPanel item={{ ...f, id: item.id, module: item.module || m.id, projectId: item.projectId || project.id }} items={allItems || []} projectId={project.id} />}
       {item.id && m.id === 'trips' && <TripLinkBox trip={{ ...item, ...f, id: item.id, projectId: item.projectId || project.id }} items={allItems || []} project={project} onClose={onClose} />}
       {sections.map((sec, si) => (
@@ -4061,47 +4086,6 @@ function Inbox({ project, m, rows, users }) {
   )
 }
 
-/* ---------- Thẻ chuyến công tác ---------- */
-function TripCards({ m, rows, onOpen, lecturers = [] }) {
-  if (!rows.length) return <div className="card"><Empty icon="Plane" text="Chưa có chuyến công tác." /></div>
-  return (
-    <div className="trip-grid">
-      {rows.map((r) => {
-        const total = m.computed.total.fn(r)
-        return (
-          <div key={r.id} className="card trip" onClick={() => onOpen(r)}>
-            <div className="row between"><div><b style={{ fontSize: 15 }}>{r.lecturer}</b><div className="small muted">{r.course}</div></div><Pill v={r.status} /></div>
-            <div className="flight">
-              <L.PlaneLanding size={16} color="var(--teal-700)" />
-              <div className="grow"><b>{r.outFlight || '—'}</b><div className="small muted">Khởi hành {fmtDT(r.departAt) || '—'} → đến {fmtDT(r.arriveAt) || '—'}</div></div>
-            </div>
-            <div className="flight">
-              <L.PlaneTakeoff size={16} color="var(--orange-600)" />
-              <div className="grow"><b>{r.returnFlight || '—'}</b><div className="small muted">Bay về {fmtDT(r.returnAt) || '—'}</div></div>
-            </div>
-            <div className="flight">
-              <L.Hotel size={16} color="var(--teal-700)" />
-              <div className="grow"><b>{r.hotel || '—'}</b><div className="small muted">{fmtDate(r.checkIn)} → {fmtDate(r.checkOut)} · Visa: {r.visa || '—'}</div></div>
-            </div>
-            {r.pickup && <div className="small muted" style={{ margin: '4px 0 0 26px' }}>🚗 {r.pickup}</div>}
-            {(() => { const lec = lecturers.find((x) => sameName(x.fullName, r.lecturer)); const t = prefsText(lec); return t ? <div className="pref-line" style={{ marginTop: 8 }}><L.Utensils size={14} />{t}</div> : null })()}
-            <div className="trip-cost">
-              {(() => { const c = tripCalc(r); return <>
-                <span>Thù lao (thực nhận) <b>€ {c.net.toLocaleString('vi-VN')}</b></span><span>Thuế TNCN <b>€ {c.taxAmt.toLocaleString('vi-VN')}</b></span>
-                <span>Phụ cấp lưu trú <b>€ {c.perDiem.toLocaleString('vi-VN')}</b></span><span>TGV <b>€ {(+r.tgvEur || 0).toLocaleString('vi-VN')}</b></span>
-                <span>Vé máy bay <b>{money(r.ticketCost) || 0}</b></span><span>Khách sạn <b>{money(r.hotelCost) || 0}</b></span>
-              </> })()}
-            </div>
-            <div className="row wrap small" style={{ gap: 6, marginTop: 8 }}><span className="muted">Đặt phòng:</span><Pill v={r.hotelStatus} />{r.bookingCode && <span className="chip">{r.bookingCode}</span>}{(r.steps || []).length > 0 && <span className="muted" style={{ marginLeft: 'auto' }}>Việc cần làm {(r.steps || []).filter((x) => x.done).length}/{r.steps.length}</span>}</div>
-            <div className="row between" style={{ marginTop: 10 }}><span className="small muted">Tổng (VND)</span><b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(total)}</b></div>
-            <div className="row between small" style={{ marginTop: 6 }}><Pill v={r.payStatus} />{(r.files || []).length > 0 && <span className="row" style={{ gap: 4, color: 'var(--teal-700)' }}><L.Paperclip size={13} />{r.files.length} file</span>}</div>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 /* ---------- Báo cáo tổng hợp ---------- */
 function Report({ project, items }) {
   const { state } = useStore()
@@ -4232,7 +4216,7 @@ function Report({ project, items }) {
             </Box>
             <Box title="Hoạt động giảng dạy" icon="Plane">
               <Line k="Số chuyến" v={tr.length} />
-              <Line k="Tổng chi phí (VND)" v={money(tr.reduce((s, r) => s + tripCalc(r).vnd, 0))} />
+              <Line k="Chi phí VND (vé, khách sạn, khác)" v={money(tr.reduce((s, r) => s + (+r.ticketCost || 0) + (+r.hotelCost || 0) + (+r.otherCost || 0), 0))} />
               <Line k="Tổng EUR chi GV" v={'€ ' + tr.reduce((s, r) => s + tripCalc(r).eurTotal, 0).toLocaleString('vi-VN')} />
               <Line k="Phiếu đặt phòng chưa duyệt" v={tr.filter((r) => ['Chưa đặt', 'Đã gửi phiếu'].includes(r.hotelStatus) && r.status !== 'Hủy').length} tone="warn" />
               <Line k="Tạm ứng chưa hoàn" v={'€ ' + tr.filter((r) => r.advanceStatus === 'Đã tạm ứng').reduce((s, r) => s + (+r.advanceEur || 0), 0).toLocaleString('vi-VN')} tone="warn" />

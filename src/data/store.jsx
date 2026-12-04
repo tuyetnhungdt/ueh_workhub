@@ -186,6 +186,43 @@ const adapter = MODE === 'supabase' ? supabaseAdapter : localAdapter
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
 
+/* ---------- Nhật ký theo từng trường + phiên bản lịch giảng ---------- */
+const NO_TRACK = new Set(['updatedAt', 'updatedBy', 'createdAt', 'createdBy', 'fieldAt', 'id', 'projectId', 'module', 'version', 'uehConfirmedV', 'rennesConfirmedV'])
+const brief = (v) => {
+  if (v == null || v === '') return '—'
+  if (Array.isArray(v)) return v.length ? v.map((x) => (x && typeof x === 'object' ? x.name || x.text || '' : String(x))).filter(Boolean).slice(0, 4).join(', ') + (v.length > 4 ? ` (+${v.length - 4})` : '') : '—'
+  if (typeof v === 'object') return JSON.stringify(v).slice(0, 80)
+  const t = String(v)
+  return t.length > 90 ? t.slice(0, 90) + '…' : t
+}
+export function diffItem(old, rec) {
+  if (!old) return []
+  const out = []
+  for (const k of new Set([...Object.keys(old), ...Object.keys(rec)])) {
+    if (NO_TRACK.has(k)) continue
+    if (JSON.stringify(old[k] ?? '') === JSON.stringify(rec[k] ?? '')) continue
+    out.push({ k, from: brief(old[k]), to: brief(rec[k]) })
+  }
+  return out
+}
+const SESSION_SCHEDULE = ['date', 'start', 'end', 'room']
+// Ghi thời điểm sửa từng ô (để báo tệp đã cũ); lịch giảng: đổi giờ/phòng → lên phiên bản mới, hai bên xác nhận lại
+function stampItem(old, rec, at) {
+  const changed = diffItem(old, rec).map((c) => c.k)
+  if (changed.length) { rec.fieldAt = { ...(old?.fieldAt || {}) }; changed.forEach((k) => { rec.fieldAt[k] = at }) }
+  if (rec.module === 'sessions') {
+    if (!rec.version) rec.version = 1
+    if (old && changed.some((k) => SESSION_SCHEDULE.includes(k))) {
+      rec.version = (old.version || 1) + 1
+      if (!changed.includes('uehConfirmed')) rec.uehConfirmed = 'Chưa xác nhận'
+      if (!changed.includes('rennesConfirmed')) rec.rennesConfirmed = 'Chưa xác nhận'
+    }
+    if (rec.uehConfirmed === 'Đã xác nhận' && (changed.includes('uehConfirmed') || !rec.uehConfirmedV)) rec.uehConfirmedV = rec.version
+    if (rec.rennesConfirmed === 'Đã xác nhận' && (changed.includes('rennesConfirmed') || !rec.rennesConfirmedV)) rec.rennesConfirmedV = rec.version
+  }
+  return rec
+}
+
 export function StoreProvider({ children }) {
   const [state, setState] = useState(null)
   const [error, setError] = useState(null)
@@ -254,7 +291,7 @@ export function StoreProvider({ children }) {
     const S = () => stateRef.current
     const now = () => new Date().toISOString()
     const userName = (id) => S().users.find((u) => u.id === id)?.name || 'Ai đó'
-    const act = (projectId, taskId, text) => ({ op: 'put', kind: 'activities', data: { id: uid('a'), projectId, taskId, userId: myId, text, createdAt: now() } })
+    const act = (projectId, taskId, text, extra = {}) => ({ op: 'put', kind: 'activities', data: { id: uid('a'), projectId, taskId, userId: myId, text, createdAt: now(), ...extra } })
     const notify = (userIds, projectId, taskId, text) =>
       [...new Set(userIds)].filter((u) => u && u !== myId).map((userId) => ({ op: 'put', kind: 'notifications', data: { id: uid('n'), userId, projectId, taskId, text, read: false, createdAt: now() } }))
     const projectManagers = (pid) => (S().projects.find((p) => p.id === pid)?.members || []).filter((m) => m.role === 'manager').map((m) => m.userId)
@@ -733,16 +770,18 @@ export function StoreProvider({ children }) {
       // opts.silent: lưu không ghi nhật ký hoạt động (dùng cho tự động lưu nháp)
       saveItem(projectId, module, data, label, opts = {}) {
         const old = data.id && S().items.find((x) => x.id === data.id)
-        const rec = { ...(old || {}), ...data, id: data.id || uid('i'), projectId, module, updatedAt: now(), updatedBy: myId, createdAt: old?.createdAt || now(), createdBy: old?.createdBy || myId }
-        dispatch([{ op: 'put', kind: 'items', data: rec }, ...(opts.silent ? [] : [act(projectId, null, `${old ? 'cập nhật' : 'thêm'} ${label || 'bản ghi'}`)])])
+        const rec = stampItem(old, { ...(old || {}), ...data, id: data.id || uid('i'), projectId, module, updatedAt: now(), updatedBy: myId, createdAt: old?.createdAt || now(), createdBy: old?.createdBy || myId }, now())
+        const changes = diffItem(old, rec)
+        const log = opts.silent || (old && !changes.length) ? [] : [act(projectId, null, `${old ? 'cập nhật' : 'thêm'} ${label || 'bản ghi'}`, { module, itemId: rec.id, changes })]
+        dispatch([{ op: 'put', kind: 'items', data: rec }, ...log])
         return rec.id
       },
       saveItems(projectId, module, list, summary) {
         const ops = list.map((d) => {
           const old = d.id && S().items.find((x) => x.id === d.id)
-          return { op: 'put', kind: 'items', data: { ...(old || {}), ...d, id: d.id || uid('i'), projectId, module, updatedAt: now(), updatedBy: myId, createdAt: old?.createdAt || now(), createdBy: old?.createdBy || myId } }
+          return { op: 'put', kind: 'items', data: stampItem(old, { ...(old || {}), ...d, id: d.id || uid('i'), projectId, module, updatedAt: now(), updatedBy: myId, createdAt: old?.createdAt || now(), createdBy: old?.createdBy || myId }, now()) }
         })
-        dispatch([...ops, act(projectId, null, summary)])
+        dispatch([...ops, act(projectId, null, summary, { module })])
       },
       deleteItems(projectId, ids, summary) {
         dispatch([...ids.map((id) => ({ op: 'del', kind: 'items', id })), act(projectId, null, summary)])

@@ -16,6 +16,7 @@ import UserApprovalModal from '../components/UserApprovalModal.jsx'
 import { JoinCodeCard } from '../components/JoinProject.jsx'
 import ProjectWorkflow from './ProjectWorkflow.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import { MODULE } from '../modules/schema.js'
 
 export function FilterBar({ f, setF, members, project, extra }) {
   return (
@@ -310,22 +311,56 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
 
 function ActivityTab({ p }) {
   const { state } = useStore()
-  const { openTask } = useUI()
+  const { openTask, go } = useUI()
   const [n, setN] = useState(40)
-  const list = state.activities.filter((a) => a.projectId === p.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  const [kind, setKind] = useState('all')
+  const all = state.activities.filter((a) => a.projectId === p.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  // lọc theo loại đối tượng: công việc hoặc từng phân hệ
+  const kinds = useMemo(() => {
+    const c = {}
+    all.forEach((a) => { const k = a.module || (a.taskId ? 'task' : 'other'); c[k] = (c[k] || 0) + 1 })
+    return Object.entries(c).sort((x, y) => y[1] - x[1])
+  }, [all])
+  const kindName = (k) => (k === 'task' ? 'Công việc' : k === 'other' ? 'Khác' : MODULE[k]?.name || k)
+  const list = kind === 'all' ? all : all.filter((a) => (a.module || (a.taskId ? 'task' : 'other')) === kind)
   const groups = {}
   list.slice(0, n).forEach((a) => { const d = (a.createdAt || '').slice(0, 10); if (d) (groups[d] ||= []).push(a) })
+  const fieldName = (mod, k) => MODULE[mod]?.fields?.find((f) => f.k === k)?.label || k
+  const openAct = (a) => {
+    if (a.taskId && state.tasks.some((t) => t.id === a.taskId)) return openTask(a.taskId)
+    if (a.itemId && a.module && state.items.some((x) => x.id === a.itemId)) go(`/projects/${p.id}/work/${a.module}?item=${a.itemId}`)
+  }
   return (
     <div className="card card-pad">
-      <div className="callout info" style={{ marginBottom: 14 }}><L.Eye size={18} color="var(--teal-700)" />Mọi thay đổi trong dự án (giao việc, đổi hạn, trạng thái, bình luận, duyệt) đều được ghi lại và hiển thị cho tất cả {(p?.members || []).length} thành viên.</div>
+      <div className="row between wrap" style={{ gap: 10, marginBottom: 14 }}>
+        <div className="small muted"><L.Lock size={13} style={{ verticalAlign: -2 }} /> Nhật ký chỉ ghi thêm, không ai sửa hoặc xóa được. Mỗi lần lưu ghi rõ từng ô: giá trị cũ → mới.</div>
+        <select className="select sm" style={{ maxWidth: 260 }} value={kind} onChange={(e) => { setKind(e.target.value); setN(40) }}>
+          <option value="all">Tất cả loại ({all.length})</option>
+          {kinds.map(([k, c]) => <option key={k} value={k}>{kindName(k)} ({c})</option>)}
+        </select>
+      </div>
       {Object.entries(groups).map(([d, items]) => (
         <div key={d}>
           <div className="section-title" style={{ marginTop: 10 }}>{fmtDate(d)}</div>
           <ul className="feed">
             {items.map((a) => {
               const u = state.users.find((x) => x.id === a.userId)
-              const ok = a.taskId && state.tasks.some((t) => t.id === a.taskId)
-              return <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openTask(a.taskId)}><Avatar user={u} size={30} /><div><div className="txt"><b>{u?.name}</b> {a.text}</div><div className="when">{timeAgo(a.createdAt)}</div></div></li>
+              const ok = (a.taskId && state.tasks.some((t) => t.id === a.taskId)) || (a.itemId && state.items.some((x) => x.id === a.itemId))
+              return (
+                <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)}>
+                  <Avatar user={u} size={30} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="txt"><b>{u?.name}</b> {a.text}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
+                    {a.changes?.length > 0 && (
+                      <ul className="act-diff">
+                        {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{c.from}</s><L.ArrowRight size={11} /><b>{c.to}</b></li>)}
+                        {a.changes.length > 8 && <li className="faint">+{a.changes.length - 8} ô khác</li>}
+                      </ul>
+                    )}
+                    <div className="when">{timeAgo(a.createdAt)}</div>
+                  </div>
+                </li>
+              )
             })}
           </ul>
         </div>

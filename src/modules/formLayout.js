@@ -19,11 +19,12 @@ export const FORM_SECTIONS = {
     ['Hồ sơ & ghi chú', ['syllabi', 'docs', 'files', 'note']],
   ],
   trips: [
-    ['Giảng viên & học phần', ['lecturer', 'course', 'className', 'teachFrom', 'teachTo', 'teachHours', 'contractNo']],
+    ['Giảng viên & học phần', ['lecturer', 'delegation', 'course', 'className', 'teachFrom', 'teachTo', 'teachHours', 'contractNo']],
     ['Chuyến bay', ['outFlight', 'departAt', 'arriveAt', 'returnFlight', 'returnAt']],
     ['Khách sạn, visa & đón tiễn', ['hotel', 'bookingCode', 'hotelStatus', 'checkIn', 'checkOut', 'visa', 'pickup']],
     ['Định mức chi phí (MOA)', ['rateEur', 'taxRate', 'perDiemDays', 'perDiemRate', 'tgvEur', 'fx', 'ticketCost', 'hotelCost', 'otherCost']],
-    ['Tạm ứng & thanh toán', ['advanceBy', 'advanceEur', 'advanceStatus', 'status', 'payStatus']],
+    ['Tạm ứng & thanh toán', ['advanceBy', 'advanceEur', 'advanceStatus', 'payStatus']],
+    ['Bước của đoàn & phê duyệt', ['status', 'tripApprovedBy', 'tripApprovedAt']],
     ['Việc cần làm & hồ sơ', ['steps', 'files', 'note']],
   ],
   students: [
@@ -39,6 +40,18 @@ export const FORM_SECTIONS = {
     ['Thời gian & địa điểm', ['date', 'start', 'end', 'room', 'mode']],
     ['Xác nhận lịch', ['status', 'uehConfirmed', 'rennesConfirmed', 'scheduleVersion']],
     ['Ghi chú', ['note']],
+  ],
+  expenses: [
+    ['Nội dung chi', ['date', 'item', 'category', 'tripId', 'amount', 'currency', 'payee']],
+    ['Chứng từ & hóa đơn', ['voucher', 'invoiceNo', 'invoiceDate', 'vendorTax', 'pitWithheld', 'settleBatch']],
+    ['Duyệt & chi', ['status', 'approvedBy', 'approvedAt', 'rejectReason', 'paidAt', 'settledAt']],
+    ['Kiểm tra chứng từ & file', ['checks', 'files', 'note']],
+  ],
+  transfers: [
+    ['Đợt chuyển & danh sách SV', ['term', 'cohortScope', 'studentCount', 'feePerStudent', 'fx', 'requestDate']],
+    ['Duyệt & chuyển tiền', ['proposalNo', 'approvedBy', 'approvedAt', 'transferDate', 'beneficiary', 'swiftRef', 'status']],
+    ['Đối soát với Rennes', ['rennesConfirmedAt', 'receivedEur', 'debt']],
+    ['Quy trình, file & ghi chú', ['steps', 'files', 'note']],
   ],
   docs: [
     ['Thông tin văn bản', ['title', 'docType', 'number', 'date', 'expiry', 'partner', 'status', 'owner']],
