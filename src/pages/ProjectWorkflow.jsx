@@ -13,7 +13,8 @@ import { isOverdue } from '../lib/utils.js'
  * QUẢN LÝ ➔ NHÂN SỰ CẤP 1 (CHUYÊN VIÊN CHÍNH) ➔ CÁC ĐẦU MỤC CÔNG VIỆC ➔ TRỢ LÝ DỰ ÁN
  * Tự động đồng bộ hai chiều (2-way sync) với vai trò và quyền hạn của dự án.
  */
-export default function ProjectWorkflow({ projectId, project: propProject, isEmbedded = false }) {
+export default function ProjectWorkflow({ projectId, project: propProject, isEmbedded = false, onOpenMembers }) {
+  const [diagramOpen, setDiagramOpen] = useState(!isEmbedded) // trong tab Tiến độ: thu gọn mặc định
   const { state, me, setMember, removeMember, updateProject, saveCategories } = useStore()
   const { go, openTask } = useUI()
   const toast = useToast()
@@ -312,61 +313,21 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBottom: isEmbedded ? 0 : 40 }}>
-      {/* 1. Header Banner: Tiêu đề "Workflow" + Nút thao tác */}
-      <div
-        className="card"
-        style={{
-          padding: '16px 20px',
-          borderRadius: 14,
-          background: '#ffffff',
-          border: '1px solid var(--border)',
-        }}
-      >
-        <div className="row between wrap" style={{ gap: 12, alignItems: 'center' }}>
-          <div>
-            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <L.GitFork size={19} color="var(--teal-700)" />
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--teal-950, #012f34)' }}>
-                Sơ đồ & Workflow phân cấp: {project.name}
-              </h2>
-            </div>
-            <div className="small faint" style={{ marginTop: 2 }}>
-              Phân cấp 4 tầng Line of Sight · <b>Kéo thả các box đầu mục</b> (hoặc chọn menu "Gắn cho") để di chuyển và gắn trực tiếp cho nhân sự tương ứng.
-            </div>
+      <div className="card card-pad">
+        <div className="row between wrap" style={{ gap: 10, alignItems: 'center' }}>
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ margin: 0, fontSize: 15, display: 'flex', gap: 8, alignItems: 'center' }}><L.GitFork size={17} color="var(--teal-700)" />Sơ đồ phân công</h3>
+            <div className="small muted" style={{ marginTop: 2 }}>Ai phụ trách hạng mục nào · kéo thả hạng mục sang người khác để giao lại</div>
           </div>
-
           <div className="row wrap" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn sm"
-              style={{ background: '#ffffff', border: '1px solid var(--border)' }}
-              onClick={() => setScopeMatrixModal(true)}
-              title="Xem và chỉnh sửa ma trận phân quyền theo phân hệ"
-            >
-              <L.SlidersHorizontal size={14} /> Phân quyền phân hệ
-            </button>
-            {isMgr && (
-              <button
-                type="button"
-                className="btn sm primary"
-                onClick={() => setAddMemberModal(true)}
-              >
-                <L.UserPlus size={15} /> Thêm nhân sự vào sơ đồ
-              </button>
-            )}
-            {!isEmbedded && (
-              <button
-                type="button"
-                className="btn sm ghost"
-                onClick={() => go(`/projects/${projId}`)}
-              >
-                <L.ArrowLeft size={14} /> Về Bàn làm việc
-              </button>
-            )}
+            {isMgr && onOpenMembers && <button type="button" className="btn sm ghost" onClick={onOpenMembers}><L.Users size={14} />Thành viên & phân quyền</button>}
+            {isEmbedded && <button type="button" className="btn sm" onClick={() => setDiagramOpen(!diagramOpen)}>{diagramOpen ? <><L.ChevronUp size={14} />Thu gọn</> : <><L.ChevronDown size={14} />Mở sơ đồ</>}</button>}
+            {!isEmbedded && <button type="button" className="btn sm ghost" onClick={() => go(`/projects/${projId}`)}><L.ArrowLeft size={14} />Về Bàn làm việc</button>}
           </div>
         </div>
       </div>
 
+      {diagramOpen && (<>
       {/* 2. Sơ đồ Luồng phân cấp 4 tầng dạng Line of Sight: Quản lý ➔ Nhân sự cấp 1 ➔ Các đầu mục công việc ➔ Trợ lý */}
       <div
         className="card"
@@ -1272,6 +1233,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           </div>
         </Modal>
       )}
+      </>)}
     </div>
   )
 }

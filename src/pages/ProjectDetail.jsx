@@ -213,8 +213,6 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
 
   return (
     <div className="stack">
-      {/* 1. Phần Sơ đồ & Workflow */}
-      <ProjectWorkflow projectId={p.id} project={p} isEmbedded={true} />
 
       {/* 2. Phần Chỉ số & Báo cáo tiến độ */}
       <>
@@ -244,6 +242,8 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
             <div className="card-head"><h3>Thành viên & khối lượng công việc</h3>{isMgr && <button className="link" onClick={onOpenProjectMembers}>Thêm, đổi vai trò thành viên</button>}</div>
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
           </div>
+
+          <ProjectWorkflow projectId={p.id} project={p} isEmbedded onOpenMembers={isMgr ? onOpenProjectMembers : null} />
         </>
       </div>
   )
