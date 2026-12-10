@@ -358,6 +358,7 @@ export const MODULES = [
       { k: 'tripId', label: 'Thuộc đoàn công tác (mục 06)', type: 'ref', ref: 'trips' },
       { k: 'amount', label: 'Số tiền', type: 'money' },
       { k: 'currency', label: 'Loại tiền', type: 'select', options: S('VND', 'EUR', 'USD') },
+      { k: 'detail', label: 'Diễn giải số tiền', type: 'text', ph: 'VD: 2 cái × 66.000 ₫, VAT 8%' },
       { k: 'payee', label: 'Người/đơn vị nhận', type: 'text' },
       { k: 'voucher', label: 'Số chứng từ', type: 'text' },
       { k: 'invoiceNo', label: 'Số hóa đơn VAT', type: 'text' },

@@ -11,7 +11,7 @@ export const SEED_USERS = [
   { id: 'u4', name: 'Đào Thị Tuyết Nhung', email: 'tuyetnhungdt@ueh.edu.vn', role: ROLES.ASSISTANT, status: USER_STATUS.ACTIVE, title: 'Trợ lý', color: '#0891b2' },
 ]
 
-export const SEED_V = 46 // 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
+export const SEED_V = 47 // 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
 
 export function buildSeed() {
   const projects = [

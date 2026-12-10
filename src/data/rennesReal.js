@@ -1734,7 +1734,8 @@ export const REAL_TRIPS = [
 export const REAL_EXPENSES = [
  {
   "date": "2026-06-19",
-  "item": "In hồ sơ chương trình (2 bộ × 226.000 ₫, VAT 8%)",
+  "item": "In hồ sơ chương trình",
+  "detail": "2 bộ × 226.000 ₫, VAT 8%",
   "category": "Khác",
   "tripId": null,
   "amount": 488160,
@@ -1757,7 +1758,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-06-22",
-  "item": "Bìa còng 90F4 FO-BC10 xanh đậm (2 cái × 66.000 ₫, VAT 8%)",
+  "item": "Bìa còng 90F4 FO-BC10 xanh đậm",
+  "detail": "2 cái × 66.000 ₫, VAT 8%",
   "category": "Văn phòng phẩm",
   "tripId": null,
   "amount": 142560,
@@ -1780,7 +1782,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-08-14",
-  "item": "Photo đề thi KGTK – GV Poutineau (VAT 8%)",
+  "item": "Photo đề thi KGTK – GV Poutineau",
+  "detail": "VAT 8%",
   "category": "Khác",
   "tripId": "i_trip_poutineau_2026_07",
   "amount": 237600,
@@ -1826,7 +1829,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-06-03",
-  "item": "Tiền phòng Triple 204 (26/07 – 02/08/2026, giảm 20%) – GV Poutineau",
+  "item": "Tiền phòng Triple 204 – GV Poutineau",
+  "detail": "26/07 – 02/08/2026, giảm 20%",
   "category": "Khách sạn",
   "tripId": "i_trip_poutineau_2026_07",
   "amount": 6552000,
@@ -1895,7 +1899,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-11-02",
-  "item": "Sinh hoạt phí 7 ngày × 150 € – GV Tavera",
+  "item": "Sinh hoạt phí – GV Tavera",
+  "detail": "7 ngày × 150 €",
   "category": "Khác",
   "tripId": "i_trip_tavera_2026_10",
   "amount": 1050,
@@ -1941,7 +1946,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-11-30",
-  "item": "Sinh hoạt phí 7 ngày × 150 € – GV Martin",
+  "item": "Sinh hoạt phí – GV Martin",
+  "detail": "7 ngày × 150 €",
   "category": "Khác",
   "tripId": "i_trip_martin_2026_11",
   "amount": 1050,
@@ -1987,7 +1993,8 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-12-07",
-  "item": "Sinh hoạt phí 7 ngày × 150 € – GV Rondeau",
+  "item": "Sinh hoạt phí – GV Rondeau",
+  "detail": "7 ngày × 150 €",
   "category": "Khác",
   "tripId": "i_trip_rondeau_2026_12",
   "amount": 1050,

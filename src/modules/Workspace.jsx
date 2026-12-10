@@ -4,7 +4,7 @@ import { useStore, projectRole } from '../data/store.jsx'
 import { canAccessModule, getRoleConfig, getUserProjectRole } from '../data/rbac.js'
 import { getProjectConfiguredModules } from './moduleCatalog.js'
 import { useUI } from '../App.jsx'
-import { useToast, Avatar, Icon, Modal, Empty } from '../components/ui.jsx'
+import { useToast, Avatar, Icon, Modal, Empty, StatusCircle } from '../components/ui.jsx'
 import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, tripCalc, MOA, matchItem, prefsText, sameName, getLegalRank } from './schema.js'
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import DocComments from '../components/DocComments.jsx'
@@ -955,6 +955,22 @@ export function sortItemsPendingFirst(list, m) {
   })
 }
 
+/* Vòng tròn trạng thái trên card (giống vòng trạng thái công việc): rỗng → 1 phần → gần đầy → đầy ✓.
+   Mức độ suy từ vị trí trạng thái trong danh sách lựa chọn của phân hệ; chưa ghi trạng thái → vòng nét đứt. */
+const STOP = ['Hủy', 'Từ chối', 'Hết hiệu lực']
+function CardStatus({ mid, r, isDone }) {
+  const m = MODULE[mid]
+  const v = m?.status ? r[m.status] : ''
+  if (!m?.status) return <StatusCircle status={isDone ? 'done' : 'todo'} size={20} />
+  if (!v) return <span className="scircle" title="Chưa ghi trạng thái" style={{ width: 20, height: 20, flexShrink: 0 }}><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#9fb0b2" strokeWidth="1.6" strokeDasharray="3 2.6" /></svg></span>
+  if (isDone) return <StatusCircle status="done" size={20} title={v} />
+  if (STOP.includes(v)) return <span title={v} style={{ display: 'inline-flex', flexShrink: 0 }}><L.XCircle size={20} color="#b91c1c" /></span>
+  const opts = ((m.fields || []).find((f) => f.k === m.status)?.options || []).filter((o) => !STOP.includes(o))
+  const pos = opts.length > 1 ? Math.max(0, opts.indexOf(v)) / (opts.length - 1) : 0
+  const st = pos >= 1 ? 'done' : pos >= 0.6 ? 'review' : pos > 0 ? 'doing' : 'todo'
+  return <StatusCircle status={st} size={20} title={v} />
+}
+
 function ExpenseCard({ r, isDone, onOpen }) {
   const checkCount = r.checks?.length || 0
   const doneChecks = r.checks ? r.checks.filter((c) => c.done).length : 0
@@ -963,7 +979,8 @@ function ExpenseCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / duyệt chi">
       <div className="wc-head">
-        <div>
+        <CardStatus mid={'expenses'} r={r} isDone={isDone} />
+        <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.item || 'Khoản chi'}</b>
           <div className="wc-sub">{[r.category, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
@@ -984,6 +1001,7 @@ function ExpenseCard({ r, isDone, onOpen }) {
         <span className="small muted">Số tiền ({r.currency || 'VND'})</span>
         <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(r.amount) || 0}</b>
       </div>
+      {r.detail && <div className="small muted" style={{ textAlign: 'right', marginTop: -4 }}>{r.detail}</div>}
       {fileCount > 0 && <div className="wc-foot" style={{ marginTop: 0, paddingTop: 0 }}><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
   )
@@ -998,7 +1016,8 @@ function DocCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / phê duyệt văn bản">
       <div className="wc-head">
-        <div>
+        <CardStatus mid={'docs'} r={r} isDone={isDone} />
+        <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.title || 'Văn bản chưa đặt tên'}</b>
           <div className="wc-sub">{[r.docType, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
@@ -1042,7 +1061,8 @@ function ExamCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / điều phối kỳ thi">
       <div className="wc-head">
-        <div>
+        <CardStatus mid={'exams'} r={r} isDone={isDone} />
+        <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.course || 'Kỳ thi'}</b>
           <div className="wc-sub">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' · ' + r.start : '') : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
@@ -1073,7 +1093,8 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title={`Bấm để mở ${m.item}`}>
       <div className="wc-head">
-        <div>
+        <CardStatus mid={m.id} r={r} isDone={isDone} />
+        <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{titleVal}</b>
           {m.date && r[m.date] && <div className="wc-sub">{fmtDate(String(r[m.date]))}</div>}
         </div>
@@ -1096,6 +1117,7 @@ function StudentCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem và sửa chi tiết sinh viên">
       <div className="wc-head">
+        <CardStatus mid={'students'} r={r} isDone={isDone} />
         <div className="row" style={{ gap: 10, alignItems: 'center', minWidth: 0 }}>
           <span style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--teal-700)', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{initials(r.fullName)}</span>
           <div style={{ minWidth: 0 }}>
@@ -1140,7 +1162,8 @@ function TransferCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem và sửa chi tiết đợt chuyển tiền">
       <div className="wc-head">
-        <div>
+        <CardStatus mid={'transfers'} r={r} isDone={isDone} />
+        <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.term || 'Đợt chuyển tiền'}</b>
           <div className="wc-sub">{r.transferDate ? `Ngày chuyển ${fmtDate(r.transferDate)}` : `Đề nghị ${fmtDate(r.requestDate || todayStr())}`}</div>
         </div>
