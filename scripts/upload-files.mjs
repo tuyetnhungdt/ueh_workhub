@@ -10,6 +10,7 @@
 //      Chạy thật:               node scripts/upload-files.mjs
 //      Thư mục khác:            node scripts/upload-files.mjs --dir "D:/duong/dan/Rennes"
 //      Tải lại file đã có:      thêm --force
+//      Mạng yếu/hay báo "fetch failed": thêm --concurrency=1 (tải từng file một, chậm hơn nhưng ổn định hơn)
 //   4. Xong thì xóa file .env.upload.local (khóa này có toàn quyền trên cơ sở dữ liệu).
 //
 // Script KHÔNG in khóa ra màn hình, KHÔNG tải hộ chiếu (tên file có "passport" / "hộ chiếu") và bỏ qua thư mục bàn giao.
@@ -31,7 +32,8 @@ const FORCE = args.includes('--force')
 const dirArg = args.indexOf('--dir')
 const ROOT = path.resolve(dirArg >= 0 ? args[dirArg + 1] : 'D:/ueh_isb/Jobs/Admin/Rennes')
 const SKIP = [/passport/i, /hộ chiếu/i, /ho chieu/i, /^UEH_Rennes_Web_Handover/i]
-const CONCURRENCY = 8 // số file tải / số bản ghi lưu cùng lúc
+const concArg = args.find((a) => a.startsWith('--concurrency='))
+const CONCURRENCY = Math.max(1, +(concArg ? concArg.split('=')[1] : 4) || 4) // số file tải / số bản ghi lưu cùng lúc
 
 // chạy fn(item) cho từng phần tử, tối đa `limit` việc cùng lúc, trả về theo đúng thứ tự
 async function pMap(items, limit, fn) {
@@ -46,6 +48,26 @@ async function pMap(items, limit, fn) {
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
   return out
 }
+
+// gọi lại tối đa 3 lần nếu gặp lỗi mạng tạm thời (vd. "fetch failed" do mạng chập chờn/VPN/antivirus chặn TLS)
+// — không gọi lại nếu Supabase trả lỗi rõ ràng (sai quyền, sai khóa…)
+const isNetworkError = (e) => /fetch failed/i.test(e?.message || '') || ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT'].includes(e?.cause?.code)
+async function withRetry(fn, label, tries = 3) {
+  let lastErr
+  for (let i = 1; i <= tries; i++) {
+    const r = await fn()
+    if (!r.error) return r
+    lastErr = r.error
+    if (i < tries && isNetworkError(r.error)) {
+      console.log(`  … mạng lỗi tạm thời ở ${label} (lần ${i}/${tries}: ${r.error.cause?.code || r.error.message}), thử lại sau ${i}s`)
+      await new Promise((res) => setTimeout(res, i * 1000))
+      continue
+    }
+    return r
+  }
+  return { error: lastErr }
+}
+const errText = (e) => e?.message + (e?.cause ? ` (nguyên nhân: ${e.cause.code || e.cause.message || e.cause})` : '')
 
 // ---- đọc cấu hình từ biến môi trường hoặc các file .env trong thư mục đang chạy ----
 const env = { ...process.env }
@@ -92,8 +114,8 @@ for (const rel of local.keys()) { const n = path.posix.basename(rel); byName.set
 // ---- 2. Đọc bản ghi của dự án ----
 const records = []
 for (let from = 0; ; from += 1000) {
-  const { data, error } = await sb.from('records').select('kind,id,data').eq('data->>projectId', PID).range(from, from + 999)
-  if (error) die('Không đọc được bảng records: ' + error.message)
+  const { data, error } = await withRetry(() => sb.from('records').select('kind,id,data').eq('data->>projectId', PID).range(from, from + 999), 'đọc records')
+  if (error) die('Không đọc được bảng records: ' + errText(error))
   records.push(...data)
   if (data.length < 1000) break
 }
