@@ -157,7 +157,7 @@ if (!DRY && recs.length) {
   })
 } else if (DRY) nRec = recs.length
 
-console.log(`\n${DRY ? 'CHẠY THỬ – chưa tải gì. ' : ''}Đã tải ${nUp} file${nFail ? ` (${nFail} lỗi)` : ''}, gắn vào ${nRec} bản ghi; ${nKeep} file đã có sẵn trong kho (bỏ qua, không tải lại).`)
+console.log(`\n${DRY ? 'CHẠY THỬ – chưa tải gì. ' : ''}Đã tải ${nUp} file${nFail ? ` (${nFail} lỗi)` : ''}, gắn vào ${nRec} bản ghi; ${nKeep} file đã có sẵn trong kho (bỏ qua, không tải lại)${nSkippedPrivate ? `; ${nSkippedPrivate} lượt bỏ qua vì là hộ chiếu/giấy tờ cá nhân` : ''}.`)
 if (missing.length) { console.log(`\nKhông tìm thấy file gốc cho ${missing.length} mục (văn bản sẽ hiện "Chưa tải file lên"):`); missing.forEach((m) => console.log('  - ' + m)) }
 const orphan = [...local.keys()].filter((rel) => !used.has(rel) && !skipped(rel))
 if (orphan.length) { console.log(`\nFile gốc chưa gắn với bản ghi nào (${orphan.length}) – không tải:`); orphan.forEach((m) => console.log('  - ' + m)) }
