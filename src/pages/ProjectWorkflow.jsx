@@ -206,7 +206,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           paths.push({
             id: `line-mgr-spec-${s.userId}`,
             d: `M ${mgrPort.x} ${mgrPort.y} C ${mgrPort.x + dx} ${mgrPort.y}, ${specIn.x - dx} ${specIn.y}, ${specIn.x} ${specIn.y}`,
-            color: '#ea580c',
+            color: '#d4712f',
           })
         }
       })
@@ -219,7 +219,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           paths.push({
             id: `line-mgr-cat-${cat.id}`,
             d: `M ${mgrPort.x} ${mgrPort.y} C ${mgrPort.x + dx} ${mgrPort.y}, ${catIn.x - dx} ${catIn.y}, ${catIn.x} ${catIn.y}`,
-            color: '#ea580c',
+            color: '#d4712f',
           })
         }
       })
@@ -237,7 +237,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           paths.push({
             id: `line-spec-${s.userId}-cat-${cat.id}`,
             d: `M ${specOut.x} ${specOut.y} C ${specOut.x + dx} ${specOut.y}, ${catIn.x - dx} ${catIn.y}, ${catIn.x} ${catIn.y}`,
-            color: '#0d9488',
+            color: '#0b7480',
           })
         }
       })
@@ -255,7 +255,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           paths.push({
             id: `line-cat-${cat.id}-ast-${s.userId}`,
             d: `M ${catOut.x} ${catOut.y} C ${catOut.x + dx} ${catOut.y}, ${astIn.x - dx} ${astIn.y}, ${astIn.x} ${astIn.y}`,
-            color: '#38bdf8',
+            color: '#0b7480',
           })
         }
       })
@@ -271,7 +271,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           paths.push({
             id: `line-mgr-cat-${cat.id}-ast`,
             d: `M ${catOut.x} ${catOut.y} C ${catOut.x + dx} ${catOut.y}, ${mgrAstIn.x - dx} ${mgrAstIn.y}, ${mgrAstIn.x} ${mgrAstIn.y}`,
-            color: '#38bdf8',
+            color: '#0b7480',
           })
         }
       })
@@ -326,12 +326,12 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
           <div>
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
               <L.GitFork size={19} color="var(--teal-700)" />
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--teal-950, #042f2e)' }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--teal-950, #012f34)' }}>
                 Sơ đồ & Workflow phân cấp: {project.name}
               </h2>
             </div>
             <div className="small faint" style={{ marginTop: 2 }}>
-              Phân cấp 4 tầng Line of Sight · 💡 <b>Kéo thả các box đầu mục</b> (hoặc chọn menu "Gắn cho") để di chuyển và gắn trực tiếp cho nhân sự tương ứng.
+              Phân cấp 4 tầng Line of Sight · <b>Kéo thả các box đầu mục</b> (hoặc chọn menu "Gắn cho") để di chuyển và gắn trực tiếp cho nhân sự tương ứng.
             </div>
           </div>
 
@@ -389,19 +389,19 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
             minWidth: 1310,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#c2410c', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#b85a1d', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             1. Quản lý dự án
           </div>
-          <div style={{ textAlign: 'center', color: '#94a3b8' }}><L.ArrowRight size={15} /></div>
+          <div style={{ textAlign: 'center', color: '#8fa1a3' }}><L.ArrowRight size={15} /></div>
           <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--teal-800)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             2. Nhân sự chính
           </div>
-          <div style={{ textAlign: 'center', color: '#94a3b8' }}><L.ArrowRight size={15} /></div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ textAlign: 'center', color: '#8fa1a3' }}><L.ArrowRight size={15} /></div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#03616a', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             3. Đầu mục công việc ({categories.length} mục)
           </div>
-          <div style={{ textAlign: 'center', color: '#94a3b8' }}><L.ArrowRight size={15} /></div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#0891b2', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ textAlign: 'center', color: '#8fa1a3' }}><L.ArrowRight size={15} /></div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#0b7480', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             4. Trợ lý
           </div>
         </div>
@@ -467,8 +467,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                   style={{
                     padding: '16px 14px',
                     borderRadius: 12,
-                    background: dragOverTarget === primaryManager.userId ? '#ffedd5' : '#fff7ed',
-                    border: dragOverTarget === primaryManager.userId ? '2px dashed #ea580c' : '1.5px solid #fdba74',
+                    background: dragOverTarget === primaryManager.userId ? '#fcebdc' : '#fef6ef',
+                    border: dragOverTarget === primaryManager.userId ? '2px dashed #d4712f' : '1.5px solid #f2c9a8',
                     boxShadow: dragOverTarget === primaryManager.userId ? '0 0 0 4px rgba(234, 88, 12, 0.2)' : '0 3px 10px rgba(234, 88, 12, 0.08)',
                     position: 'relative',
                     transition: 'all 0.15s ease',
@@ -477,7 +477,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                   <div className="row" style={{ gap: 10, alignItems: 'center', marginBottom: 10 }}>
                     <Avatar user={primaryManager.user} size={42} />
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: '#9a3412', lineHeight: 1.25 }}>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#b85a1d', lineHeight: 1.25 }}>
                         {primaryManager.user.name}
                       </div>
                       <div className="small faint" style={{ fontSize: 11 }}>
@@ -490,16 +490,16 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                     <span
                       className="chip"
                       style={{
-                        background: '#ffedd5',
-                        color: '#c2410c',
+                        background: '#fcebdc',
+                        color: '#b85a1d',
                         fontSize: 10.5,
                         fontWeight: 700,
-                        border: '1px solid #fed7aa',
+                        border: '1px solid #f2c9a8',
                       }}
                     >
                       Quản lý dự án
                     </span>
-                    <span className="badge" style={{ background: '#ffffff', color: '#c2410c', fontSize: 10, fontWeight: 700 }}>
+                    <span className="badge" style={{ background: '#ffffff', color: '#b85a1d', fontSize: 10, fontWeight: 700 }}>
                       {categories.filter((c) => c.ownerId === primaryManager.userId).length > 0
                         ? `${categories.filter((c) => c.ownerId === primaryManager.userId).length} đầu mục trực tiếp`
                         : `${categories.length} đầu mục`}
@@ -507,13 +507,13 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                   </div>
 
                   {draggedCatId && (
-                    <div style={{ marginTop: 8, padding: '5px 8px', borderRadius: 6, background: '#fff', border: '1px dashed #ea580c', color: '#c2410c', fontWeight: 700, fontSize: 10.5, textAlign: 'center' }}>
-                      {dragOverTarget === primaryManager.userId ? '✨ Thả để gắn cho Quản lý' : '⬇️ Kéo vào để gắn cho Quản lý'}
+                    <div style={{ marginTop: 8, padding: '5px 8px', borderRadius: 6, background: '#fff', border: '1px dashed #d4712f', color: '#b85a1d', fontWeight: 700, fontSize: 10.5, textAlign: 'center' }}>
+                      {dragOverTarget === primaryManager.userId ? 'Thả để gắn cho Quản lý' : 'Kéo vào để gắn cho Quản lý'}
                     </div>
                   )}
 
                   {!draggedCatId && (
-                    <div className="small faint" style={{ marginTop: 8, fontSize: 11, borderTop: '1px dashed #fed7aa', paddingTop: 6 }}>
+                    <div className="small faint" style={{ marginTop: 8, fontSize: 11, borderTop: '1px dashed #f2c9a8', paddingTop: 6 }}>
                       Chỉ đạo toàn diện & Ký duyệt đề án
                     </div>
                   )}
@@ -530,7 +530,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       height: 10,
                       borderRadius: '50%',
                       background: '#ffffff',
-                      border: '2px solid #ea580c',
+                      border: '2px solid #d4712f',
                       boxShadow: '0 0 0 2px rgba(234, 88, 12, 0.15)',
                       zIndex: 3,
                     }}
@@ -556,10 +556,10 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       display: 'grid',
                       gridTemplateColumns: '280px 50px 340px 50px 270px',
                       alignItems: 'center',
-                      background: '#fafbfc',
+                      background: '#f7fafa',
                       padding: '14px 16px',
                       borderRadius: 14,
-                      border: '1px solid #f1f5f9',
+                      border: '1px solid #eef3f3',
                       position: 'relative',
                     }}
                   >
@@ -577,8 +577,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       onDrop={(e) => handleDropOnPerson(e, specialist.userId)}
                       style={{
                         borderRadius: 10,
-                        background: dragOverTarget === specialist.userId ? 'var(--teal-50, #f0fdfa)' : '#ffffff',
-                        border: dragOverTarget === specialist.userId ? '2px dashed var(--teal-700)' : '1px solid var(--teal-200, #ccfbf1)',
+                        background: dragOverTarget === specialist.userId ? 'var(--teal-50, #f1f8f8)' : '#ffffff',
+                        border: dragOverTarget === specialist.userId ? '2px dashed var(--teal-700)' : '1px solid var(--teal-200, #e1f1f2)',
                         borderLeft: '4px solid var(--teal-700)',
                         padding: '12px 14px',
                         boxShadow: dragOverTarget === specialist.userId ? '0 0 0 4px rgba(13, 148, 136, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
@@ -642,7 +642,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                         </select>
                       </div>
 
-                      <div className="row between" style={{ alignItems: 'center', paddingTop: 6, borderTop: '1px solid #f1f5f9' }}>
+                      <div className="row between" style={{ alignItems: 'center', paddingTop: 6, borderTop: '1px solid #eef3f3' }}>
                         <span className="badge" style={{ background: 'var(--teal-50)', color: 'var(--teal-800)', fontSize: 10.5, fontWeight: 700 }}>
                           {specCats.length} đầu mục phụ trách
                         </span>
@@ -658,8 +658,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       </div>
 
                       {draggedCatId && (
-                        <div style={{ marginTop: 6, padding: '4px 6px', borderRadius: 6, background: dragOverTarget === specialist.userId ? 'var(--teal-100)' : '#f0fdfa', border: '1px dashed var(--teal-600)', color: 'var(--teal-800)', fontWeight: 700, fontSize: 10, textAlign: 'center' }}>
-                          {dragOverTarget === specialist.userId ? `✨ Thả để gắn cho ${specialist.user.name}` : `⬇️ Thả vào để gắn cho ${specialist.user.name}`}
+                        <div style={{ marginTop: 6, padding: '4px 6px', borderRadius: 6, background: dragOverTarget === specialist.userId ? 'var(--teal-100)' : '#f1f8f8', border: '1px dashed var(--teal-600)', color: 'var(--teal-800)', fontWeight: 700, fontSize: 10, textAlign: 'center' }}>
+                          {dragOverTarget === specialist.userId ? `Thả để gắn cho ${specialist.user.name}` : `Thả vào để gắn cho ${specialist.user.name}`}
                         </div>
                       )}
 
@@ -724,8 +724,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                             style={{
                               borderRadius: 9,
                               background: '#ffffff',
-                              border: `1px solid ${hasLate ? '#fca5a5' : '#e2e8f0'}`,
-                              borderLeft: `4px solid ${hasLate ? 'var(--danger)' : '#0284c7'}`,
+                              border: `1px solid ${hasLate ? '#f3b4b4' : '#e3eaeb'}`,
+                              borderLeft: `4px solid ${hasLate ? 'var(--danger)' : '#03616a'}`,
                               padding: '9px 12px',
                               boxShadow: draggedCatId === cat.id ? '0 6px 16px rgba(0,0,0,0.12)' : '0 1px 3px rgba(0,0,0,0.03)',
                               position: 'relative',
@@ -743,7 +743,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                                   position: 'absolute',
                                   top: 8,
                                   right: 6,
-                                  color: '#94a3b8',
+                                  color: '#8fa1a3',
                                   cursor: 'grab',
                                   display: 'flex',
                                   alignItems: 'center',
@@ -766,7 +766,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                                 height: 10,
                                 borderRadius: '50%',
                                 background: '#ffffff',
-                                border: '2px solid #0284c7',
+                                border: '2px solid #03616a',
                                 boxShadow: '0 0 0 2px rgba(2, 132, 199, 0.15)',
                                 zIndex: 3,
                               }}
@@ -778,8 +778,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                                   style={{
                                     fontSize: 10.5,
                                     fontWeight: 800,
-                                    color: '#0284c7',
-                                    background: '#e0f2fe',
+                                    color: '#03616a',
+                                    background: '#e1f1f2',
                                     padding: '1px 5px',
                                     borderRadius: 4,
                                   }}
@@ -796,8 +796,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                                 style={{
                                   fontSize: 10,
                                   fontWeight: 700,
-                                  background: catRate === 100 ? '#dcfce7' : hasLate ? '#fee2e2' : '#f1f5f9',
-                                  color: catRate === 100 ? '#166534' : hasLate ? '#991b1b' : '#334155',
+                                  background: catRate === 100 ? '#e2f4e9' : hasLate ? '#fdecec' : '#eef3f3',
+                                  color: catRate === 100 ? '#1e8a4c' : hasLate ? '#c62828' : '#10282b',
                                 }}
                               >
                                 {catDone}/{catTasks.length} việc ({catRate}%)
@@ -816,7 +816,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                                 height: 10,
                                 borderRadius: '50%',
                                 background: '#ffffff',
-                                border: '2px solid #0284c7',
+                                border: '2px solid #03616a',
                                 boxShadow: '0 0 0 2px rgba(2, 132, 199, 0.15)',
                                 zIndex: 3,
                               }}
@@ -826,7 +826,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       })}
                       {draggedCatId && (
                         <div style={{ padding: '8px 10px', border: '1.5px dashed var(--teal-600)', background: 'var(--teal-50)', borderRadius: 8, textAlign: 'center', color: 'var(--teal-800)', fontWeight: 700, fontSize: 11 }}>
-                          ➕ Thả vào đây để gắn cho {specialist.user.name}
+                          Thả vào đây để gắn cho {specialist.user.name}
                         </div>
                       )}
                     </div>
@@ -848,7 +848,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                           height: 10,
                           borderRadius: '50%',
                           background: '#ffffff',
-                          border: '2px solid #0891b2',
+                          border: '2px solid #0b7480',
                           boxShadow: '0 0 0 2px rgba(8, 145, 178, 0.15)',
                           zIndex: 3,
                         }}
@@ -869,8 +869,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                           style={{
                             borderRadius: 10,
                             background: dragOverTarget === `ast-${specialist.userId}` ? '#ecfeff' : '#ffffff',
-                            border: dragOverTarget === `ast-${specialist.userId}` ? '2px dashed #0891b2' : '1px solid #bae6fd',
-                            borderLeft: '4px solid #0891b2',
+                            border: dragOverTarget === `ast-${specialist.userId}` ? '2px dashed #0b7480' : '1px solid #b9dde0',
+                            borderLeft: '4px solid #0b7480',
                             padding: '11px 13px',
                             boxShadow: dragOverTarget === `ast-${specialist.userId}` ? '0 0 0 4px rgba(8, 145, 178, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
                             transition: 'all 0.15s ease',
@@ -908,14 +908,14 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                           </div>
 
                           {draggedCatId && (
-                            <div style={{ marginTop: 6, padding: '4px 6px', borderRadius: 6, background: dragOverTarget === `ast-${specialist.userId}` ? '#cffafe' : '#f0fdfa', border: '1px dashed #0891b2', color: '#0e7490', fontWeight: 700, fontSize: 10, textAlign: 'center' }}>
-                              {dragOverTarget === `ast-${specialist.userId}` ? `✨ Thả để phân công cho ${defaultAssistant.user.name}` : `⬇️ Thả vào để gắn cho Trợ lý`}
+                            <div style={{ marginTop: 6, padding: '4px 6px', borderRadius: 6, background: dragOverTarget === `ast-${specialist.userId}` ? '#cffafe' : '#f1f8f8', border: '1px dashed #0b7480', color: '#0e7490', fontWeight: 700, fontSize: 10, textAlign: 'center' }}>
+                              {dragOverTarget === `ast-${specialist.userId}` ? `Thả để phân công cho ${defaultAssistant.user.name}` : `Thả vào để gắn cho Trợ lý`}
                             </div>
                           )}
 
                           {/* Phân công trợ lý khác nếu có nhiều trợ lý */}
                           {assistants.length > 1 && isMgr && (
-                            <div className="row between" style={{ marginTop: 6, paddingTop: 4, borderTop: '1px dashed #e2e8f0', fontSize: 10.5 }}>
+                            <div className="row between" style={{ marginTop: 6, paddingTop: 4, borderTop: '1px dashed #e3eaeb', fontSize: 10.5 }}>
                               <span className="faint">Đổi trợ lý:</span>
                               <select
                                 className="select sm"
@@ -936,10 +936,10 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                         <div
                           style={{
                             padding: '12px 14px',
-                            border: '1px dashed #cbd5e1',
+                            border: '1px dashed #c3cfd0',
                             borderRadius: 8,
                             textAlign: 'center',
-                            color: '#94a3b8',
+                            color: '#8fa1a3',
                             fontSize: 11.5,
                           }}
                         >
@@ -961,7 +961,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                     background: '#fffbf5',
                     padding: '12px 16px',
                     borderRadius: 14,
-                    border: '1px solid #fed7aa',
+                    border: '1px solid #f2c9a8',
                     position: 'relative',
                   }}
                 >
@@ -969,15 +969,15 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                     style={{
                       borderRadius: 10,
                       background: '#ffffff',
-                      border: '1.5px solid #fdba74',
-                      borderLeft: '4px solid #ea580c',
+                      border: '1.5px solid #f2c9a8',
+                      borderLeft: '4px solid #d4712f',
                       padding: '10px 12px',
                     }}
                   >
                     <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                       <Avatar user={primaryManager.user} size={30} />
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#9a3412' }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#b85a1d' }}>
                           {primaryManager.user.name}
                         </div>
                         <div className="small faint" style={{ fontSize: 10.5 }}>
@@ -987,7 +987,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'center', color: '#ea580c' }}>
+                  <div style={{ textAlign: 'center', color: '#d4712f' }}>
                     <L.ArrowRight size={14} />
                   </div>
 
@@ -1008,8 +1008,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       gap: 8,
                       padding: 6,
                       borderRadius: 10,
-                      background: dragOverTarget === primaryManager.userId ? '#ffedd5' : 'transparent',
-                      border: dragOverTarget === primaryManager.userId ? '1.5px dashed #ea580c' : '1.5px dashed transparent',
+                      background: dragOverTarget === primaryManager.userId ? '#fcebdc' : 'transparent',
+                      border: dragOverTarget === primaryManager.userId ? '1.5px dashed #d4712f' : '1.5px dashed transparent',
                       transition: 'all 0.15s ease',
                       minHeight: 60,
                     }}
@@ -1023,8 +1023,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                         style={{
                           padding: '9px 12px',
                           background: '#ffffff',
-                          border: '1px solid #fed7aa',
-                          borderLeft: '4px solid #ea580c',
+                          border: '1px solid #f2c9a8',
+                          borderLeft: '4px solid #d4712f',
                           borderRadius: 9,
                           display: 'flex',
                           flexDirection: 'column',
@@ -1044,7 +1044,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                             position: 'absolute',
                             top: 8,
                             right: 6,
-                            color: '#94a3b8',
+                            color: '#8fa1a3',
                             cursor: 'grab',
                             display: 'flex',
                             alignItems: 'center',
@@ -1066,7 +1066,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                             height: 10,
                             borderRadius: '50%',
                             background: '#ffffff',
-                            border: '2px solid #ea580c',
+                            border: '2px solid #d4712f',
                             boxShadow: '0 0 0 2px rgba(234, 88, 12, 0.15)',
                             zIndex: 3,
                           }}
@@ -1074,14 +1074,14 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
 
                         <div className="row between" style={{ alignItems: 'center', paddingRight: 12 }}>
                           <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-                            <span style={{ fontSize: 10.5, fontWeight: 800, color: '#c2410c', background: '#ffedd5', padding: '1px 5px', borderRadius: 4 }}>
+                            <span style={{ fontSize: 10.5, fontWeight: 800, color: '#b85a1d', background: '#fcebdc', padding: '1px 5px', borderRadius: 4 }}>
                               {cat.no}
                             </span>
                             <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text)' }}>
                               {cat.name}
                             </span>
                           </div>
-                          <span className="badge" style={{ background: '#ffedd5', color: '#c2410c', fontSize: 10, fontWeight: 700 }}>
+                          <span className="badge" style={{ background: '#fcebdc', color: '#b85a1d', fontSize: 10, fontWeight: 700 }}>
                             Chỉ đạo
                           </span>
                         </div>
@@ -1098,7 +1098,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                             height: 10,
                             borderRadius: '50%',
                             background: '#ffffff',
-                            border: '2px solid #ea580c',
+                            border: '2px solid #d4712f',
                             boxShadow: '0 0 0 2px rgba(234, 88, 12, 0.15)',
                             zIndex: 3,
                           }}
@@ -1106,13 +1106,13 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                       </div>
                     ))}
                     {draggedCatId && (
-                      <div style={{ padding: '8px 10px', border: '1.5px dashed #ea580c', background: '#fff7ed', borderRadius: 8, textAlign: 'center', color: '#c2410c', fontWeight: 700, fontSize: 11 }}>
-                        ➕ Thả vào đây để gắn cho Quản lý ({primaryManager.user.name})
+                      <div style={{ padding: '8px 10px', border: '1.5px dashed #d4712f', background: '#fef6ef', borderRadius: 8, textAlign: 'center', color: '#b85a1d', fontWeight: 700, fontSize: 11 }}>
+                        Thả vào đây để gắn cho Quản lý ({primaryManager.user.name})
                       </div>
                     )}
                   </div>
 
-                  <div style={{ textAlign: 'center', color: '#ea580c' }}>
+                  <div style={{ textAlign: 'center', color: '#d4712f' }}>
                     <L.ArrowRight size={14} />
                   </div>
 
@@ -1128,13 +1128,13 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                         height: 10,
                         borderRadius: '50%',
                         background: '#ffffff',
-                        border: '2px solid #0891b2',
+                        border: '2px solid #0b7480',
                         boxShadow: '0 0 0 2px rgba(8, 145, 178, 0.15)',
                         zIndex: 3,
                       }}
                     />
                     {defaultAssistant && (
-                      <div style={{ padding: '8px 12px', background: '#ffffff', borderRadius: 8, border: '1px solid #bae6fd', fontSize: 11 }}>
+                      <div style={{ padding: '8px 12px', background: '#ffffff', borderRadius: 8, border: '1px solid #b9dde0', fontSize: 11 }}>
                         <b>{defaultAssistant.user.name}</b> hỗ trợ thu thập & tổng hợp số liệu báo cáo
                       </div>
                     )}
@@ -1239,9 +1239,9 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                     className="row between"
                     style={{
                       padding: '10px 12px',
-                      background: '#f8fafc',
+                      background: '#f7fafa',
                       borderRadius: 8,
-                      border: `1px solid ${late ? '#fca5a5' : '#e2e8f0'}`,
+                      border: `1px solid ${late ? '#f3b4b4' : '#e3eaeb'}`,
                       cursor: 'pointer',
                     }}
                     onClick={() => {
@@ -1328,10 +1328,10 @@ function ScopeMatrixModal({ project, onClose, onSave }) {
           Thay đổi sẽ có hiệu lực tức thì cho toàn bộ nhân sự giữ vai trò đó.
         </div>
 
-        <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 8 }}>
+        <div style={{ overflowX: 'auto', border: '1px solid #e3eaeb', borderRadius: 8 }}>
           <table className="table" style={{ fontSize: 12.5, margin: 0 }}>
             <thead>
-              <tr style={{ background: '#f8fafc' }}>
+              <tr style={{ background: '#f7fafa' }}>
                 <th style={{ width: 180 }}>Vai trò</th>
                 {configuredModules.map((m) => (
                   <th key={m.moduleKey || m.id} style={{ textAlign: 'center', minWidth: 90 }}>

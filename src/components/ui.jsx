@@ -22,7 +22,7 @@ export function AvatarStack({ users, size = 26, max = 4 }) {
   return (
     <span className="avatars">
       {shown.map((u) => <Avatar key={u.id} user={u} size={size} />)}
-      {users.length > max && <span className="avatar" style={{ width: size, height: size, background: '#94a3b8', fontSize: size * 0.36 }}>+{users.length - max}</span>}
+      {users.length > max && <span className="avatar" style={{ width: size, height: size, background: '#8fa1a3', fontSize: size * 0.36 }}>+{users.length - max}</span>}
     </span>
   )
 }
@@ -148,7 +148,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastCtx.Provider value={setMsg}>
       {children}
-      {msg && <div className="toast"><L.CheckCircle2 size={17} color="#ffb27a" />{msg}</div>}
+      {msg && <div className="toast"><L.CheckCircle2 size={17} color="#f2c9a8" />{msg}</div>}
     </ToastCtx.Provider>
   )
 }

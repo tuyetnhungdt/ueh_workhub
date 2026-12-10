@@ -113,7 +113,7 @@ export function CurriculumCoursesTab() {
         </div>
 
         {activeFilterCount > 0 && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: 99, border: '1px solid #fde68a' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>
             <L.Filter size={12} color="#b45309" strokeWidth={2.4} />
             <span style={{ fontWeight: 600 }}>Đang lọc {activeFilterCount} cột</span>
             <button
@@ -129,13 +129,13 @@ export function CurriculumCoursesTab() {
         )}
 
         {sortConfig.key && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: 99, border: '1px solid #bae6fd' }}>
-            <L.ArrowUpDown size={12} color="#0369a1" />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e1f1f2', color: '#03616a', padding: '3px 10px', borderRadius: 99, border: '1px solid #b9dde0' }}>
+            <L.ArrowUpDown size={12} color="#03616a" />
             <span>Sắp xếp: <b>{courseCols.find((c) => c.k === sortConfig.key)?.label || sortConfig.key}</b> ({sortConfig.direction === 'asc' ? 'Tăng dần' : 'Giảm dần'})</span>
             <button
               type="button"
               className="btn sm ghost"
-              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#0369a1' }}
+              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#03616a' }}
               onClick={() => setSortConfig({ key: null, direction: 'asc' })}
             >
               <L.X size={12} />
@@ -144,7 +144,7 @@ export function CurriculumCoursesTab() {
         )}
 
         <div className="row" style={{ gap: 8, marginLeft: 'auto' }}>
-          <span className="chip" style={{ background: '#f0fdfa', color: '#0f766e', fontWeight: 600, border: '1px solid #ccfbf1' }}>
+          <span className="chip" style={{ background: '#f1f8f8', color: '#03616a', fontWeight: 600, border: '1px solid #e1f1f2' }}>
             ⭐ 8 học phần Rennes trực tiếp giảng dạy
           </span>
           <span className="small muted">
@@ -157,7 +157,7 @@ export function CurriculumCoursesTab() {
       <div className="card table-wrap" style={{ overflowX: 'auto', background: '#fff' }}>
         <table className="table" style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#f8fafc', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+            <tr style={{ background: '#f7fafa', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
               {courseCols.map((col) => (
                 <th
                   key={col.k}
@@ -201,24 +201,24 @@ export function CurriculumCoursesTab() {
                 key={c.stt}
                 style={{
                   borderBottom: '1px solid var(--border)',
-                  background: c.isRennes ? '#f0fdfa' : 'transparent',
+                  background: c.isRennes ? '#f1f8f8' : 'transparent',
                 }}
               >
                 <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>{c.stt}</td>
-                <td style={{ padding: '10px 14px', fontWeight: 600, color: '#334155' }}>
+                <td style={{ padding: '10px 14px', fontWeight: 600, color: '#10282b' }}>
                   {c.sem.replace(/·.*/, '').trim()}
                 </td>
                 <td style={{ padding: '10px 14px' }}>
-                  <b style={{ color: c.isRennes ? 'var(--teal-900)' : '#0f172a' }}>{c.nameVi}</b>
+                  <b style={{ color: c.isRennes ? 'var(--teal-900)' : '#10282b' }}>{c.nameVi}</b>
                   {c.isRennes && (
                     <span
                       className="badge"
                       style={{
                         marginLeft: 8,
                         fontSize: 10.5,
-                        background: '#ffedd5',
-                        color: '#c2410c',
-                        border: '1px solid #fed7aa',
+                        background: '#fcebdc',
+                        color: '#b85a1d',
+                        border: '1px solid #f2c9a8',
                         fontWeight: 700,
                         padding: '1px 6px',
                         borderRadius: 4,
@@ -228,16 +228,16 @@ export function CurriculumCoursesTab() {
                     </span>
                   )}
                 </td>
-                <td style={{ padding: '10px 14px', color: '#64748b', fontStyle: 'italic' }}>{c.nameEn}</td>
+                <td style={{ padding: '10px 14px', color: '#5d7275', fontStyle: 'italic' }}>{c.nameEn}</td>
                 <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600 }}>{c.credits}</td>
-                <td style={{ padding: '10px 14px', color: '#475569' }}>{c.typeVi}</td>
+                <td style={{ padding: '10px 14px', color: '#5d7275' }}>{c.typeVi}</td>
                 <td style={{ padding: '10px 14px' }}>
                   <span
                     className="badge"
                     style={{
-                      background: c.isRennes ? '#f0fdfa' : '#f8fafc',
-                      color: c.isRennes ? '#0f766e' : '#64748b',
-                      border: c.isRennes ? '1px solid #99f6e4' : '1px solid var(--border)',
+                      background: c.isRennes ? '#f1f8f8' : '#f7fafa',
+                      color: c.isRennes ? '#03616a' : '#5d7275',
+                      border: c.isRennes ? '1px solid #b9dde0' : '1px solid var(--border)',
                       fontWeight: 600,
                     }}
                   >
@@ -281,19 +281,19 @@ export function CurriculumGradingTab() {
           </div>
         </div>
 
-        <div style={{ background: '#f0fdfa', border: '1px solid #ccfbf1', padding: '10px 14px', borderRadius: 8, fontSize: 12.5, marginBottom: 14, color: '#0f766e' }}>
+        <div style={{ background: '#f1f8f8', border: '1px solid #e1f1f2', padding: '10px 14px', borderRadius: 8, fontSize: 12.5, marginBottom: 14, color: '#03616a' }}>
           <b>Cơ quan ban hành:</b> {selectedPolicy.authority} · <b>Ngày hiệu lực:</b> {selectedPolicy.approvedDate} · <b>Ngưỡng đạt:</b> ≥ {selectedPolicy.passMark20}/20
         </div>
 
         <div className="table-wrap">
           <table className="table" style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: '#f8fafc', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '10px 14px', color: '#0f172a' }}>Thang điểm Pháp (UR)</th>
-                <th style={{ padding: '10px 14px', color: '#0f172a' }}>Thang điểm 10 (UEH)</th>
-                <th style={{ padding: '10px 14px', width: 90, textAlign: 'center', color: '#0f172a' }}>Điểm chữ</th>
-                <th style={{ padding: '10px 14px', color: '#0f172a' }}>Xếp loại học vụ</th>
-                <th style={{ padding: '10px 14px', width: 140, color: '#0f172a' }}>Trạng thái</th>
+              <tr style={{ background: '#f7fafa', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                <th style={{ padding: '10px 14px', color: '#10282b' }}>Thang điểm Pháp (UR)</th>
+                <th style={{ padding: '10px 14px', color: '#10282b' }}>Thang điểm 10 (UEH)</th>
+                <th style={{ padding: '10px 14px', width: 90, textAlign: 'center', color: '#10282b' }}>Điểm chữ</th>
+                <th style={{ padding: '10px 14px', color: '#10282b' }}>Xếp loại học vụ</th>
+                <th style={{ padding: '10px 14px', width: 140, color: '#10282b' }}>Trạng thái</th>
               </tr>
             </thead>
             <tbody>
@@ -307,9 +307,9 @@ export function CurriculumGradingTab() {
                       <span
                         className="badge"
                         style={{
-                          background: isPass ? '#f0fdfa' : '#fef2f2',
-                          color: isPass ? '#0f766e' : '#b91c1c',
-                          border: isPass ? '1px solid #99f6e4' : '1px solid #fecaca',
+                          background: isPass ? '#f1f8f8' : '#fdecec',
+                          color: isPass ? '#03616a' : '#c62828',
+                          border: isPass ? '1px solid #b9dde0' : '1px solid #f3b4b4',
                           fontWeight: 700,
                           fontSize: 12,
                           padding: '2px 8px',
@@ -318,13 +318,13 @@ export function CurriculumGradingTab() {
                         {m.letter}
                       </span>
                     </td>
-                    <td style={{ padding: '11px 14px', color: '#334155' }}>{m.rank}</td>
+                    <td style={{ padding: '11px 14px', color: '#10282b' }}>{m.rank}</td>
                     <td style={{ padding: '11px 14px' }}>
                       <span
                         className="badge"
                         style={{
-                          background: isPass ? '#dcfce7' : '#fee2e2',
-                          color: isPass ? '#15803d' : '#991b1b',
+                          background: isPass ? '#e2f4e9' : '#fdecec',
+                          color: isPass ? '#1e8a4c' : '#c62828',
                           fontWeight: 600,
                           fontSize: 11,
                           padding: '2px 8px',
@@ -471,17 +471,17 @@ export default function CurriculumView({
             Giảng viên & Hợp đồng
           </span>
 
-          <span style={{ color: '#cbd5e1' }}>|</span>
+          <span style={{ color: '#c3cfd0' }}>|</span>
 
           {/* Inline compact KPI chips */}
           <div className="row wrap" style={{ gap: 6, alignItems: 'center', fontSize: 12 }}>
             <span
               style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: '#f7fafa',
+                border: '1px solid #e3eaeb',
                 padding: '2px 8px',
                 borderRadius: 12,
-                color: '#334155',
+                color: '#10282b',
                 fontWeight: 600,
               }}
               title="Tổng số giảng viên"
@@ -490,11 +490,11 @@ export default function CurriculumView({
             </span>
             <span
               style={{
-                background: '#ecfdf5',
-                border: '1px solid #a7f3d0',
+                background: '#e2f4e9',
+                border: '1px solid #bfe3cc',
                 padding: '2px 8px',
                 borderRadius: 12,
-                color: '#047857',
+                color: '#1e8a4c',
                 fontWeight: 600,
               }}
               title="Đã ký hợp đồng"
@@ -504,11 +504,11 @@ export default function CurriculumView({
             {stats.noContract > 0 && (
               <span
                 style={{
-                  background: '#fff7ed',
-                  border: '1px solid #fed7aa',
+                  background: '#fef6ef',
+                  border: '1px solid #f2c9a8',
                   padding: '2px 8px',
                   borderRadius: 12,
-                  color: '#c2410c',
+                  color: '#b85a1d',
                   fontWeight: 600,
                 }}
                 title="Chưa có hợp đồng thỉnh giảng"
@@ -519,11 +519,11 @@ export default function CurriculumView({
             {stats.inSigning > 0 && (
               <span
                 style={{
-                  background: '#fefce8',
-                  border: '1px solid #fef08a',
+                  background: '#fff4e0',
+                  border: '1px solid #f5d9a8',
                   padding: '2px 8px',
                   borderRadius: 12,
-                  color: '#a16207',
+                  color: '#b45309',
                   fontWeight: 600,
                 }}
                 title="Đang trình ký hợp đồng"
@@ -533,8 +533,8 @@ export default function CurriculumView({
             )}
             <span
               style={{
-                background: '#f0fdfa',
-                border: '1px solid #99f6e4',
+                background: '#f1f8f8',
+                border: '1px solid #b9dde0',
                 padding: '2px 8px',
                 borderRadius: 12,
                 color: 'var(--teal-800)',
@@ -549,7 +549,7 @@ export default function CurriculumView({
 
         <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
           {/* View mode switcher: Chi tiết / Dạng bảng / Lịch giảng toàn khóa */}
-          <div className="row" style={{ background: '#f1f5f9', padding: 2, borderRadius: 8, gap: 2 }}>
+          <div className="row" style={{ background: '#eef3f3', padding: 2, borderRadius: 8, gap: 2 }}>
             <button
               type="button"
               className={cx('btn sm', viewMode === 'detail' ? 'primary' : 'ghost')}
@@ -583,7 +583,7 @@ export default function CurriculumView({
             type="button"
             className="btn sm accent"
             onClick={() => onOpenDocStudio && onOpenDocStudio({ template: 'contractInfo', item: selectedLecturer || mergedLecturers[0] })}
-            style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fed7aa', fontWeight: 600, fontSize: 12 }}
+            style={{ background: '#fef6ef', color: '#b85a1d', borderColor: '#f2c9a8', fontWeight: 600, fontSize: 12 }}
           >
             <L.FileSignature size={14} /> Mẫu biểu & HĐ
           </button>
@@ -698,7 +698,7 @@ export default function CurriculumView({
               </div>
 
               {activeFilterCount > 0 && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: 99, border: '1px solid #fde68a' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>
                   <L.Filter size={12} color="#b45309" strokeWidth={2.4} />
                   <span style={{ fontWeight: 600 }}>Đang lọc {activeFilterCount} cột</span>
                   <button
@@ -714,13 +714,13 @@ export default function CurriculumView({
               )}
 
               {lecSortConfig.key && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: 99, border: '1px solid #bae6fd' }}>
-                  <L.ArrowUpDown size={12} color="#0369a1" />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e1f1f2', color: '#03616a', padding: '3px 10px', borderRadius: 99, border: '1px solid #b9dde0' }}>
+                  <L.ArrowUpDown size={12} color="#03616a" />
                   <span>Sắp xếp: <b>{lecTableCols.find((c) => c.k === lecSortConfig.key)?.label || lecSortConfig.key}</b> ({lecSortConfig.direction === 'asc' ? 'Tăng dần' : 'Giảm dần'})</span>
                   <button
                     type="button"
                     className="btn sm ghost"
-                    style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#0369a1' }}
+                    style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#03616a' }}
                     onClick={() => setLecSortConfig({ key: null, direction: 'asc' })}
                   >
                     <L.X size={12} />
@@ -737,7 +737,7 @@ export default function CurriculumView({
               <div className="tbl-wrap" style={{ margin: 0 }}>
                 <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border)' }}>
+                    <tr style={{ background: '#f7fafa', borderBottom: '1px solid var(--border)' }}>
                       {lecTableCols.map((col) => (
                         <th
                           key={col.k}
@@ -782,14 +782,14 @@ export default function CurriculumView({
                       return (
                         <tr
                           key={l.stt || idx}
-                          style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}
+                          style={{ borderBottom: '1px solid #eef3f3', cursor: 'pointer' }}
                         className="row-hover"
                         onClick={() => {
                           setSelectedLecturer(l)
                           setViewMode('detail')
                         }}
                       >
-                        <td style={{ textAlign: 'center', color: '#64748b', fontWeight: 600 }}>
+                        <td style={{ textAlign: 'center', color: '#5d7275', fontWeight: 600 }}>
                           {l.stt || idx + 1}
                         </td>
                         <td style={{ padding: '10px 12px' }}>
@@ -799,7 +799,7 @@ export default function CurriculumView({
                                 width: 28,
                                 height: 28,
                                 borderRadius: '50%',
-                                background: isRennes ? '#ea580c' : '#03616a',
+                                background: isRennes ? '#d4712f' : '#03616a',
                                 color: '#fff',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -812,16 +812,16 @@ export default function CurriculumView({
                               {l.fullName.trim().split(' ').pop().slice(0, 2).toUpperCase()}
                             </span>
                             <div>
-                              <b style={{ color: '#0f172a', fontSize: 13.5 }}>{l.fullName}</b>
+                              <b style={{ color: '#10282b', fontSize: 13.5 }}>{l.fullName}</b>
                               <div className="row" style={{ gap: 6, marginTop: 2, alignItems: 'center' }}>
                                 <span
                                   className="badge"
                                   style={{
                                     fontSize: 10,
                                     padding: '1px 5px',
-                                    background: isRennes ? '#fff7ed' : '#f0fdfa',
-                                    color: isRennes ? '#c2410c' : '#0f766e',
-                                    border: isRennes ? '1px solid #fed7aa' : '1px solid #99f6e4',
+                                    background: isRennes ? '#fef6ef' : '#f1f8f8',
+                                    color: isRennes ? '#b85a1d' : '#03616a',
+                                    border: isRennes ? '1px solid #f2c9a8' : '1px solid #b9dde0',
                                   }}
                                 >
                                   {isRennes ? 'Rennes (Pháp)' : 'UEH'}
@@ -833,17 +833,17 @@ export default function CurriculumView({
                             </div>
                           </div>
                         </td>
-                        <td style={{ padding: '10px 12px', color: '#334155' }}>
+                        <td style={{ padding: '10px 12px', color: '#10282b' }}>
                           <div>{l.degree || '—'}</div>
                           <span className="small muted" style={{ fontSize: 11 }}>Ngoại ngữ: {l.lang || 'C1'}</span>
                         </td>
-                        <td style={{ padding: '10px 12px', color: '#334155', maxWidth: 280 }}>
+                        <td style={{ padding: '10px 12px', color: '#10282b', maxWidth: 280 }}>
                           <div style={{ fontWeight: 500, wordBreak: 'break-word' }}>{l.coursesAssigned}</div>
                           <span className="small muted" style={{ fontSize: 11 }}>{l.coursesCount} học phần</span>
                         </td>
                         <td style={{ padding: '10px 12px', textAlign: 'center' }}>
                           <span style={{ fontWeight: 600, color: 'var(--teal-800)' }}>{l.hoursDone || 0}</span>
-                          <span style={{ color: '#94a3b8' }}> / {l.hoursPlanned || 0}h</span>
+                          <span style={{ color: '#8fa1a3' }}> / {l.hoursPlanned || 0}h</span>
                         </td>
                         <td style={{ padding: '10px 12px', textAlign: 'center' }}>
                           <span
@@ -854,22 +854,22 @@ export default function CurriculumView({
                               fontWeight: 600,
                               background:
                                 l.contractStatus === 'Đã ký HĐ'
-                                  ? '#ecfdf5'
+                                  ? '#e2f4e9'
                                   : l.contractStatus === 'Đang trình ký'
-                                  ? '#fefce8'
-                                  : '#fff7ed',
+                                  ? '#fff4e0'
+                                  : '#fef6ef',
                               color:
                                 l.contractStatus === 'Đã ký HĐ'
-                                  ? '#047857'
+                                  ? '#1e8a4c'
                                   : l.contractStatus === 'Đang trình ký'
-                                  ? '#a16207'
-                                  : '#c2410c',
+                                  ? '#b45309'
+                                  : '#b85a1d',
                               border:
                                 l.contractStatus === 'Đã ký HĐ'
-                                  ? '1px solid #a7f3d0'
+                                  ? '1px solid #bfe3cc'
                                   : l.contractStatus === 'Đang trình ký'
-                                  ? '1px solid #fef08a'
-                                  : '1px solid #fed7aa',
+                                  ? '1px solid #f5d9a8'
+                                  : '1px solid #f2c9a8',
                             }}
                           >
                             {l.contractStatus}
@@ -895,7 +895,7 @@ export default function CurriculumView({
                                 className="iconbtn sm"
                                 onClick={() => onOpenDocStudio({ template: 'contractInfo', item: l })}
                                 title="Soạn hợp đồng / thông tin thù lao"
-                                style={{ color: '#ea580c' }}
+                                style={{ color: '#d4712f' }}
                               >
                                 <L.FileSignature size={15} />
                               </button>
@@ -907,7 +907,7 @@ export default function CurriculumView({
                   })}
                   {tableRows.length === 0 && (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: 'center', padding: '36px 16px', color: '#64748b' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '36px 16px', color: '#5d7275' }}>
                         Không tìm thấy giảng viên phù hợp với bộ lọc.
                       </td>
                     </tr>
@@ -944,7 +944,7 @@ export default function CurriculumView({
           width={640}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div className="row between" style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--border)' }}>
+            <div className="row between" style={{ background: '#f7fafa', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--border)' }}>
               <div>
                 <b style={{ fontSize: 16 }}>{selectedLecturer.fullName}</b>
                 <div className="small muted">{selectedLecturer.degree} · Đơn vị: {selectedLecturer.side === 'Rennes' ? 'Đại học Rennes (Pháp)' : 'UEH'}</div>
@@ -952,8 +952,8 @@ export default function CurriculumView({
               <span
                 className="badge"
                 style={{
-                  background: selectedLecturer.side === 'Rennes' ? '#fff7ed' : '#f0fdfa',
-                  color: selectedLecturer.side === 'Rennes' ? '#c2410c' : '#0f766e',
+                  background: selectedLecturer.side === 'Rennes' ? '#fef6ef' : '#f1f8f8',
+                  color: selectedLecturer.side === 'Rennes' ? '#b85a1d' : '#03616a',
                   fontSize: 11.5,
                   padding: '3px 8px',
                 }}

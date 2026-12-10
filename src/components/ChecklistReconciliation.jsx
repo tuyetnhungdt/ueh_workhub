@@ -130,7 +130,7 @@ export default function ChecklistReconciliation({ project }) {
       <div className="card table-wrap" style={{ overflowX: 'auto' }}>
         <table className="table" style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: 'var(--gray-50, #f8fafc)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+            <tr style={{ background: 'var(--gray-50, #f7fafa)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
               <th style={{ padding: '10px 12px', width: 85 }}>Mã nguồn</th>
               <th style={{ padding: '10px 12px', minWidth: 260 }}>Đầu việc & Chi tiết nguồn</th>
               <th style={{ padding: '10px 12px', width: 90 }}>Hạng mục</th>
@@ -159,7 +159,7 @@ export default function ChecklistReconciliation({ project }) {
                     {item.sourceCode}
                   </td>
                   <td style={{ padding: '10px 12px' }}>
-                    <b style={{ color: 'var(--gray-900, #0f172a)' }}>{item.title}</b>
+                    <b style={{ color: 'var(--gray-900, #10282b)' }}>{item.title}</b>
                     {item.detail && (
                       <div className="small muted" style={{ marginTop: 3, lineHeight: 1.45 }}>
                         {item.detail}
@@ -175,7 +175,7 @@ export default function ChecklistReconciliation({ project }) {
                     {item.legacyRole || '—'}
                   </td>
                   <td style={{ padding: '10px 12px', fontSize: 12 }}>
-                    <span className="chip" style={{ background: 'var(--gray-100, #f1f5f9)', fontSize: 11 }}>
+                    <span className="chip" style={{ background: 'var(--gray-100, #eef3f3)', fontSize: 11 }}>
                       {item.timelineOriginal || '—'}
                     </span>
                   </td>

@@ -118,7 +118,7 @@ export default function TaskDrawer({ id, onClose }) {
                 </div>
               )}
               {t.verification && (
-                <div style={{ marginTop: 6, color: '#9a3412', background: 'rgba(212, 113, 47, 0.08)', padding: '6px 8px', borderRadius: 4 }}>
+                <div style={{ marginTop: 6, color: '#b85a1d', background: 'rgba(212, 113, 47, 0.08)', padding: '6px 8px', borderRadius: 4 }}>
                   <b>Xác minh tiến độ thực tế:</b> {t.verification}
                 </div>
               )}

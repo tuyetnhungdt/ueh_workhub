@@ -71,9 +71,9 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
           display: 'inline-flex',
           alignItems: 'center',
           gap: 7,
-          background: open ? '#f1f5f9' : 'transparent',
+          background: open ? '#eef3f3' : 'transparent',
           border: '1.5px solid',
-          borderColor: open ? 'var(--teal-600, #0d9488)' : 'transparent',
+          borderColor: open ? 'var(--teal-600, #0b7480)' : 'transparent',
           borderRadius: 8,
           padding: '2px 8px 2px 4px',
           cursor: 'pointer',
@@ -82,8 +82,8 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
         }}
         onMouseEnter={(e) => {
           if (!open) {
-            e.currentTarget.style.background = '#f8fafc'
-            e.currentTarget.style.borderColor = '#cbd5e1'
+            e.currentTarget.style.background = '#f7fafa'
+            e.currentTarget.style.borderColor = '#c3cfd0'
           }
         }}
         onMouseLeave={(e) => {
@@ -94,13 +94,13 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
         }}
         title="Bấm để tìm kiếm hoặc đổi hồ sơ giảng viên khác (66 GV)"
       >
-        <h2 style={{ fontSize: 20, margin: 0, color: '#0f172a', fontWeight: 700, letterSpacing: '-0.01em' }}>
+        <h2 style={{ fontSize: 20, margin: 0, color: '#10282b', fontWeight: 700, letterSpacing: '-0.01em' }}>
           {curLec?.fullName || 'Chọn giảng viên'}
         </h2>
         <L.ChevronDown
           size={18}
           style={{
-            color: '#64748b',
+            color: '#5d7275',
             transform: open ? 'rotate(180deg)' : 'none',
             transition: 'transform 0.15s ease',
           }}
@@ -117,7 +117,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
             maxWidth: '92vw',
             background: '#ffffff',
             borderRadius: 12,
-            border: '1px solid #cbd5e1',
+            border: '1px solid #c3cfd0',
             boxShadow: '0 12px 28px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06)',
             zIndex: 1000,
             padding: 10,
@@ -128,7 +128,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
         >
           {/* Ô tìm kiếm */}
           <div className="search sm" style={{ width: '100%', margin: 0 }}>
-            <L.Search size={14} style={{ color: '#64748b' }} />
+            <L.Search size={14} style={{ color: '#5d7275' }} />
             <input
               ref={inputRef}
               className="input"
@@ -150,7 +150,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
           </div>
 
           {/* Tab chọn trường */}
-          <div className="row" style={{ gap: 4, paddingBottom: 6, borderBottom: '1px solid #f1f5f9' }}>
+          <div className="row" style={{ gap: 4, paddingBottom: 6, borderBottom: '1px solid #eef3f3' }}>
             {[
               ['', `Tất cả (${lecs.length})`],
               ['Rennes', `ĐH Rennes (${lecs.filter((x) => x.side === 'Rennes').length})`],
@@ -197,11 +197,11 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
                     padding: '7px 8px',
                     borderRadius: 7,
                     cursor: 'pointer',
-                    background: isSelected ? 'var(--teal-50, #f0fdfa)' : 'transparent',
-                    border: isSelected ? '1px solid var(--teal-200, #99f6e4)' : '1px solid transparent',
+                    background: isSelected ? 'var(--teal-50, #f1f8f8)' : 'transparent',
+                    border: isSelected ? '1px solid var(--teal-200, #b9dde0)' : '1px solid transparent',
                   }}
                   onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = '#f8fafc'
+                    if (!isSelected) e.currentTarget.style.background = '#f7fafa'
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) e.currentTarget.style.background = 'transparent'
@@ -243,7 +243,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
                         {lec.side === 'Rennes' ? 'UR' : 'UEH'}
                       </span>
                     </div>
-                    <div style={{ fontSize: 11, color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: 11, color: '#5d7275', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {lec.courses || lec.specialization || '—'}
                     </div>
                   </div>
@@ -252,7 +252,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
               )
             })}
             {!filtered.length && (
-              <div style={{ padding: '24px 8px', textAlign: 'center', color: '#64748b', fontSize: 12 }}>
+              <div style={{ padding: '24px 8px', textAlign: 'center', color: '#5d7275', fontSize: 12 }}>
                 Không tìm thấy giảng viên nào phù hợp.
               </div>
             )}
@@ -336,7 +336,7 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
 
                 <div className="row wrap" style={{ gap: 8, alignSelf: 'flex-start', alignItems: 'center' }}>
                   {/* Điều hướng giảng viên trước / sau */}
-                  <div className="row" style={{ gap: 2, alignItems: 'center', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '2px 4px' }}>
+                  <div className="row" style={{ gap: 2, alignItems: 'center', background: '#f7fafa', border: '1px solid #e3eaeb', borderRadius: 8, padding: '2px 4px' }}>
                     <button
                       type="button"
                       className="iconbtn sm"
@@ -347,7 +347,7 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                     >
                       <L.ChevronLeft size={16} />
                     </button>
-                    <span style={{ fontSize: 11.5, fontWeight: 700, color: '#475569', minWidth: 54, textAlign: 'center' }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, color: '#5d7275', minWidth: 54, textAlign: 'center' }}>
                       {curIndex >= 0 ? `${curIndex + 1} / ${lecs.length}` : '—'}
                     </span>
                     <button
@@ -366,7 +366,7 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                     <button
                       className="btn sm accent"
                       onClick={() => onOpenDocStudio({ template: 'contractInfo', item: l })}
-                      style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fed7aa', fontWeight: 600 }}
+                      style={{ background: '#fef6ef', color: '#b85a1d', borderColor: '#f2c9a8', fontWeight: 600 }}
                       title="Xuất hợp đồng hoặc thông tin thù lao giảng viên"
                     >
                       <L.FileSignature size={15} /> Mẫu biểu & HĐ
@@ -441,8 +441,8 @@ function Profile({ l, onEdit, onSave, projectId }) {
           alignItems: isLong ? 'flex-start' : 'baseline',
         }}
       >
-        <span style={{ color: '#64748b', fontSize: 12, fontWeight: 500, flexShrink: 0 }}>{k}</span>
-        <b style={{ color: '#0f172a', fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.45, fontSize: 12.5 }}>
+        <span style={{ color: '#5d7275', fontSize: 12, fontWeight: 500, flexShrink: 0 }}>{k}</span>
+        <b style={{ color: '#10282b', fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.45, fontSize: 12.5 }}>
           {v || <span className="faint">—</span>}
         </b>
       </div>
@@ -803,7 +803,7 @@ function Courses({ l, sessions, onSave, projectId }) {
             <L.BookOpen size={17} color="var(--teal-700)" />
             Học phần phụ trách
           </h3>
-          <span className="chip" style={{ background: '#f8fafc', color: '#475569', fontWeight: 600 }}>
+          <span className="chip" style={{ background: '#f7fafa', color: '#5d7275', fontWeight: 600 }}>
             Khóa/lớp: {cohortDisplay}
           </span>
         </div>
@@ -833,13 +833,13 @@ function Courses({ l, sessions, onSave, projectId }) {
               return (
                 <tr key={r.course + (r.cls || i)}>
                   <td data-l="Học phần" className="td-title">
-                    <span style={{ color: '#0f172a', fontWeight: 500 }}>{r.course}</span>
+                    <span style={{ color: '#10282b', fontWeight: 500 }}>{r.course}</span>
                   </td>
                   <td data-l="Lớp / khóa">
                     <span className="small">{r.cls || cohortDisplay}</span>
                   </td>
                   <td data-l="Thời gian">
-                    <span className="small" style={{ color: live.length ? '#03616a' : '#64748b', fontWeight: live.length ? 500 : 400 }}>
+                    <span className="small" style={{ color: live.length ? '#03616a' : '#5d7275', fontWeight: live.length ? 500 : 400 }}>
                       {timeStr}
                     </span>
                   </td>
@@ -868,9 +868,9 @@ function Courses({ l, sessions, onSave, projectId }) {
                           type="button"
                           className="btn sm"
                           style={{
-                            color: '#b91c1c',
-                            background: '#fef2f2',
-                            border: '1px solid #fecaca',
+                            color: '#c62828',
+                            background: '#fdecec',
+                            border: '1px solid #f3b4b4',
                             fontWeight: 600,
                             padding: '4px 10px',
                             gap: 6,
@@ -883,7 +883,7 @@ function Courses({ l, sessions, onSave, projectId }) {
                           onClick={() => setViewingPdfModal(syllabusFile)}
                           title={`Bấm để mở xem full PDF: ${syllabusFile.name}`}
                         >
-                          <L.FileText size={15} color="#dc2626" style={{ flexShrink: 0 }} />
+                          <L.FileText size={15} color="#c62828" style={{ flexShrink: 0 }} />
                           <span className="ellipsis" style={{ maxWidth: 175 }}>{syllabusFile.name || 'Syllabus.pdf'}</span>
                         </button>
                         <button
@@ -897,7 +897,7 @@ function Courses({ l, sessions, onSave, projectId }) {
                         </button>
                       </div>
                     ) : (
-                      <label className="btn sm dashed" style={{ cursor: 'pointer', padding: '3px 8px', fontSize: 11.5, gap: 4, color: '#64748b' }}>
+                      <label className="btn sm dashed" style={{ cursor: 'pointer', padding: '3px 8px', fontSize: 11.5, gap: 4, color: '#5d7275' }}>
                         <L.Upload size={12} />
                         <span>Tải syllabus</span>
                         <input
@@ -1142,7 +1142,7 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
             UEH ({rawList.filter((x) => x.side === 'UEH').length})
           </button>
           <div className="search sm" style={{ minWidth: 170, height: 28, margin: 0 }}>
-            <L.Search size={13} style={{ color: '#64748b' }} />
+            <L.Search size={13} style={{ color: '#5d7275' }} />
             <input
               className="input"
               placeholder="Tìm theo GV, môn..."
@@ -1193,7 +1193,7 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
         </span>
       </div>
       {!chosen.length ? (
-        <div style={{ padding: '40px 16px', textAlign: 'center', color: '#64748b' }}>
+        <div style={{ padding: '40px 16px', textAlign: 'center', color: '#5d7275' }}>
           <L.CalendarX size={36} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
           <div style={{ fontWeight: 600, fontSize: 14 }}>Không tìm thấy giảng viên nào</div>
           <div className="small muted">Vui lòng kiểm tra lại bộ lọc hoặc từ khóa tìm kiếm.</div>

@@ -68,10 +68,10 @@ export default function Login() {
         <h1 style={{ position: 'relative', zIndex: 1 }}>Điều phối công việc<br /><em>phân quyền rõ vai trò.</em></h1>
         <p style={{ position: 'relative', zIndex: 1 }}>UEH WorkHub tích hợp hệ thống phân quyền 4 vai trò: Quản lý dự án, Quản trị đào tạo, Điều phối viên và Giảng viên — kiểm soát truy cập và phê duyệt thành viên trước khi gán vào dự án.</p>
         <div className="login-feats">
-          <div><L.ShieldCheck size={18} color="#ffb27a" />Phân quyền hệ thống 4 vai trò</div>
-          <div><L.UserCheck size={18} color="#ffb27a" />Quy trình duyệt thành viên chờ phê duyệt</div>
-          <div><L.FolderKanban size={18} color="#ffb27a" />Phân lập dữ liệu theo dự án</div>
-          <div><L.BadgeCheck size={18} color="#ffb27a" />Quy trình gửi & phê duyệt công việc</div>
+          <div><L.ShieldCheck size={18} color="#f2c9a8" />Phân quyền hệ thống 4 vai trò</div>
+          <div><L.UserCheck size={18} color="#f2c9a8" />Quy trình duyệt thành viên chờ phê duyệt</div>
+          <div><L.FolderKanban size={18} color="#f2c9a8" />Phân lập dữ liệu theo dự án</div>
+          <div><L.BadgeCheck size={18} color="#f2c9a8" />Quy trình gửi & phê duyệt công việc</div>
         </div>
       </div>
       <div className="login-form">
@@ -79,7 +79,7 @@ export default function Login() {
           <>
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div>
-                <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>Chào mừng trở lại 👋</h2>
+                <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>Chào mừng trở lại</h2>
                 <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>
                   {quick ? 'Bấm vào tên của bạn để vào làm việc.' : 'Bản chạy trên máy (chưa nối Supabase): chọn tài khoản để đăng nhập.'}
                 </p>
@@ -87,7 +87,7 @@ export default function Login() {
               {!quick && <button
                 type="button"
                 className="btn sm"
-                style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0', fontWeight: 600 }}
+                style={{ background: '#e2f4e9', color: '#1e8a4c', borderColor: '#bfe3cc', fontWeight: 600 }}
                 onClick={() => setRegModal(true)}
               >
                 <L.UserPlus size={14} />
@@ -108,12 +108,12 @@ export default function Login() {
                       <div className="row" style={{ gap: 6, alignItems: 'center' }}>
                         <b>{u.name}</b>
                         {isPending && (
-                          <span className="badge" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', fontSize: 10 }}>
+                          <span className="badge" style={{ background: '#fff4e0', color: '#b45309', border: '1px solid #f5d9a8', fontSize: 10 }}>
                             ⏳ Chờ duyệt
                           </span>
                         )}
                         {isRejected && (
-                          <span className="badge" style={{ background: '#fee2e2', color: '#dc2626', fontSize: 10 }}>
+                          <span className="badge" style={{ background: '#fdecec', color: '#c62828', fontSize: 10 }}>
                             Từ chối
                           </span>
                         )}
@@ -123,9 +123,9 @@ export default function Login() {
                     <span
                       className="badge"
                       style={{
-                        background: isPending ? '#fef3c7' : roleCfg.bg,
-                        color: isPending ? '#92400e' : roleCfg.color,
-                        border: `1px solid ${isPending ? '#fde68a' : roleCfg.borderColor}`,
+                        background: isPending ? '#fff4e0' : roleCfg.bg,
+                        color: isPending ? '#b45309' : roleCfg.color,
+                        border: `1px solid ${isPending ? '#f5d9a8' : roleCfg.borderColor}`,
                         fontSize: 10.5,
                         fontWeight: 600,
                       }}

@@ -56,8 +56,8 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
         className="row between wrap"
         style={{
           padding: '14px 18px',
-          background: 'linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%)',
-          borderBottom: '1px solid var(--teal-200, #ccfbf1)',
+          background: '#fff',
+          borderBottom: '1px solid var(--teal-200, #e1f1f2)',
           gap: 12,
           alignItems: 'center',
         }}
@@ -95,7 +95,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
           </div>
 
           <div style={{ marginLeft: 6 }}>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--teal-900, #042f2e)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--teal-900, #012f34)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <L.CalendarDays size={18} color="var(--teal-700)" />
               <span>{startDateStr} – {endDateStr}</span>
               <span className="badge" style={{ background: 'var(--teal-100)', color: 'var(--teal-800)', fontSize: 11, fontWeight: 600, textTransform: 'capitalize' }}>
@@ -105,9 +105,9 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
                 <span
                   className="badge"
                   style={{
-                    background: project.color ? `${project.color}15` : '#f1f5f9',
+                    background: project.color ? `${project.color}15` : '#eef3f3',
                     color: project.color || 'var(--text)',
-                    border: `1px solid ${project.color || '#cbd5e1'}40`,
+                    border: `1px solid ${project.color || '#c3cfd0'}40`,
                     fontSize: 11.5,
                     fontWeight: 700,
                     display: 'inline-flex',
@@ -125,7 +125,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
 
         {/* Legend & Tóm tắt số liệu tuần */}
         <div className="row wrap" style={{ gap: 10, alignItems: 'center', fontSize: 12 }}>
-          <span className="badge" style={{ background: '#f8fafc', color: 'var(--muted)', border: '1px solid var(--border)', fontSize: 11.5, fontWeight: 600 }}>
+          <span className="badge" style={{ background: '#f7fafa', color: 'var(--muted)', border: '1px solid var(--border)', fontSize: 11.5, fontWeight: 600 }}>
             {allWeekTasks.length} deadline tuần này{project ? ` (${project.code})` : ''}
           </span>
           {overdueCount > 0 && (
@@ -151,7 +151,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
           display: 'grid',
           gridTemplateColumns: 'repeat(7, minmax(160px, 1fr))',
           gap: 1,
-          background: '#e2e8f0',
+          background: '#e3eaeb',
           overflowX: 'auto',
           minHeight: 460,
         }}
@@ -167,7 +167,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
             <div
               key={iso}
               style={{
-                background: isToday ? '#f0fdfa' : isWeekend ? '#fbfcfe' : '#ffffff',
+                background: isToday ? '#f1f8f8' : isWeekend ? '#fbfcfe' : '#ffffff',
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 160,
@@ -178,8 +178,8 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
               <div
                 style={{
                   padding: '10px 12px',
-                  background: isToday ? 'rgba(3, 97, 106, 0.08)' : '#f8fafc',
-                  borderBottom: '1px solid #e2e8f0',
+                  background: isToday ? 'rgba(3, 97, 106, 0.08)' : '#f7fafa',
+                  borderBottom: '1px solid #e3eaeb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -212,8 +212,8 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
                   {dayTasks.length > 0 && (
                     <span
                       style={{
-                        background: isToday ? 'var(--teal-200)' : '#e2e8f0',
-                        color: isToday ? 'var(--teal-900)' : '#475569',
+                        background: isToday ? 'var(--teal-200)' : '#e3eaeb',
+                        color: isToday ? 'var(--teal-900)' : '#5d7275',
                         fontSize: 11,
                         fontWeight: 700,
                         padding: '1px 6px',
@@ -229,7 +229,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
               {/* Day Task List */}
               <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1 }}>
                 {dayTasks.length === 0 ? (
-                  <div style={{ padding: '24px 8px', textAlign: 'center', color: '#94a3b8', fontSize: 11.5, fontStyle: 'italic' }}>
+                  <div style={{ padding: '24px 8px', textAlign: 'center', color: '#8fa1a3', fontSize: 11.5, fontStyle: 'italic' }}>
                     {project ? `Không có hạn chót (${project.code})` : 'Không có hạn chót'}
                   </div>
                 ) : (
@@ -238,17 +238,17 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
                     const isDone = t.status === 'done'
                     const p = state.projects?.find((x) => x.id === t.projectId)
                     const isMine = t.assigneeIds?.includes(me.id)
-                    const prio = PRIORITY[t.priority] || { label: 'Bình thường', color: '#64748b' }
-                    const st = STATUS[t.status] || { label: t.status, color: '#64748b' }
+                    const prio = PRIORITY[t.priority] || { label: 'Bình thường', color: '#5d7275' }
+                    const st = STATUS[t.status] || { label: t.status, color: '#5d7275' }
 
                     return (
                       <div
                         key={t.id}
                         onClick={() => openWork(t)}
                         style={{
-                          background: isDone ? '#f8fafc' : '#ffffff',
-                          border: `1px solid ${late ? '#fca5a5' : isMine ? 'var(--teal-300, #5eead4)' : '#e2e8f0'}`,
-                          borderLeft: `3px solid ${late ? 'var(--danger)' : isMine ? 'var(--teal-700)' : '#94a3b8'}`,
+                          background: isDone ? '#f7fafa' : '#ffffff',
+                          border: `1px solid ${late ? '#f3b4b4' : isMine ? 'var(--teal-300, #b9dde0)' : '#e3eaeb'}`,
+                          borderLeft: `3px solid ${late ? 'var(--danger)' : isMine ? 'var(--teal-700)' : '#8fa1a3'}`,
                           borderRadius: 8,
                           padding: '9px 10px',
                           cursor: 'pointer',

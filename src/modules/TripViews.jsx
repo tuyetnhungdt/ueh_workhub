@@ -10,7 +10,7 @@ import { fileUrl } from './io.js'
 import { TRIP_STAGES, tripStageInfo, tripFinance, stayCheck, staleFiles, groupDelegations, nightsWithoutRoom, docStatus, DOC_COLS, ddmm, todayISO } from './tripFlow.js'
 import './flow.css'
 
-const TONE = { ok: ['#1e8a4c', '#e2f4e9'], warn: ['#b45309', '#fff4e0'], danger: ['#c62828', '#fdecec'], info: ['#03616a', '#e1f1f2'], muted: ['#64748b', '#eef2f6'] }
+const TONE = { ok: ['#1e8a4c', '#e2f4e9'], warn: ['#b45309', '#fff4e0'], danger: ['#c62828', '#fdecec'], info: ['#03616a', '#e1f1f2'], muted: ['#5d7275', '#eef3f3'] }
 const Pill = ({ v }) => { if (!v) return null; const [c, b] = TONE[STATUS_TONE[v] || 'muted']; return <span className="badge" style={{ color: c, background: b }}>{v}</span> }
 const fmtDT = (s) => (s ? `${fmtDate(s.slice(0, 10))} ${s.slice(11, 16)}` : '')
 const eur = (n) => '€ ' + (Math.round((+n || 0) * 100) / 100).toLocaleString('vi-VN')

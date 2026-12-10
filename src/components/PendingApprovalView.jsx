@@ -22,7 +22,7 @@ export default function PendingApprovalView() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%)',
+        background: 'var(--bg)',
         padding: 24,
       }}
     >
@@ -33,7 +33,7 @@ export default function PendingApprovalView() {
           width: '100%',
           boxShadow: '0 12px 36px rgba(0, 0, 0, 0.08)',
           borderRadius: 16,
-          border: '1px solid #e2e8f0',
+          border: '1px solid #e3eaeb',
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
@@ -46,8 +46,8 @@ export default function PendingApprovalView() {
         {isPending && (
           <div
             style={{
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
+              background: '#fff4e0',
+              border: '1px solid #f5d9a8',
               borderRadius: 12,
               padding: 16,
               marginBottom: 20,
@@ -61,17 +61,17 @@ export default function PendingApprovalView() {
                 width: 40,
                 height: 40,
                 borderRadius: '50%',
-                background: '#fef3c7',
+                background: '#fff4e0',
                 display: 'grid',
                 placeItems: 'center',
-                color: '#d97706',
+                color: '#b45309',
                 flexShrink: 0,
               }}
             >
               <L.Clock size={22} />
             </div>
             <div>
-              <div style={{ fontWeight: 800, color: '#92400e', fontSize: 16 }}>
+              <div style={{ fontWeight: 800, color: '#b45309', fontSize: 16 }}>
                 Tài khoản đang chờ phê duyệt
               </div>
               <div style={{ color: '#b45309', fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
@@ -84,8 +84,8 @@ export default function PendingApprovalView() {
         {isRejected && (
           <div
             style={{
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
+              background: '#fdecec',
+              border: '1px solid #f3b4b4',
               borderRadius: 12,
               padding: 16,
               marginBottom: 20,
@@ -99,20 +99,20 @@ export default function PendingApprovalView() {
                 width: 40,
                 height: 40,
                 borderRadius: '50%',
-                background: '#fee2e2',
+                background: '#fdecec',
                 display: 'grid',
                 placeItems: 'center',
-                color: '#dc2626',
+                color: '#c62828',
                 flexShrink: 0,
               }}
             >
               <L.AlertTriangle size={22} />
             </div>
             <div>
-              <div style={{ fontWeight: 800, color: '#991b1b', fontSize: 16 }}>
+              <div style={{ fontWeight: 800, color: '#c62828', fontSize: 16 }}>
                 Yêu cầu truy cập chưa được chấp thuận (Access Rejected)
               </div>
-              <div style={{ color: '#b91c1c', fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
+              <div style={{ color: '#c62828', fontSize: 13, marginTop: 4, lineHeight: 1.5 }}>
                 Rất tiếc, yêu cầu tham gia hệ thống của bạn đã bị từ chối bởi Quản trị viên.
                 {me.rejectionReason && (
                   <div style={{ marginTop: 6, fontWeight: 600 }}>
@@ -127,8 +127,8 @@ export default function PendingApprovalView() {
         {/* User Registration Details Card */}
         <div
           style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: '#f7fafa',
+            border: '1px solid #e3eaeb',
             borderRadius: 12,
             padding: 16,
             marginBottom: 20,
@@ -171,7 +171,7 @@ export default function PendingApprovalView() {
                 <span
                   key={p.id}
                   className="chip"
-                  style={{ fontSize: 11.5, background: '#fff', border: '1px solid #cbd5e1' }}
+                  style={{ fontSize: 11.5, background: '#fff', border: '1px solid #c3cfd0' }}
                 >
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: p.color, display: 'inline-block', marginRight: 4 }} />
                   {p.name} ({p.code})
@@ -181,7 +181,7 @@ export default function PendingApprovalView() {
           </div>
 
           {me.note && (
-            <div style={{ marginTop: 12, fontSize: 12.5, color: '#475569' }}>
+            <div style={{ marginTop: 12, fontSize: 12.5, color: '#5d7275' }}>
               <span className="muted" style={{ display: 'block', fontSize: 12 }}>Ghi chú của người đăng ký:</span>
               <i>"{me.note}"</i>
             </div>
@@ -192,8 +192,8 @@ export default function PendingApprovalView() {
         {mode === 'demo' && (
           <div
             style={{
-              background: '#f0fdf4',
-              border: '1px dashed #86efac',
+              background: '#e2f4e9',
+              border: '1px dashed #bfe3cc',
               borderRadius: 10,
               padding: '12px 14px',
               marginBottom: 16,
@@ -203,14 +203,14 @@ export default function PendingApprovalView() {
               gap: 12,
             }}
           >
-            <div className="small" style={{ color: '#166534' }}>
+            <div className="small" style={{ color: '#1e8a4c' }}>
               <L.Zap size={15} style={{ verticalAlign: 'middle', marginRight: 4, display: 'inline' }} />
               <b>Thao tác nhanh cho người đánh giá:</b> Đăng nhập ngay với tư cách <b>Quản lý dự án</b> để mở màn hình phê duyệt và duyệt thành viên này.
             </div>
             <button
               type="button"
               className="btn sm primary"
-              style={{ background: '#059669', borderColor: '#059669', flexShrink: 0 }}
+              style={{ background: '#1e8a4c', borderColor: '#1e8a4c', flexShrink: 0 }}
               onClick={() => loginAs('u1')}
             >
               Chuyển sang Quản lý dự án

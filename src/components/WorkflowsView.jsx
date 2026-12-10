@@ -28,7 +28,7 @@ export default function WorkflowsView({ project, onOpenFlightWorkflow }) {
   return (
     <div className="workflows-view" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Banner giới thiệu */}
-      <div className="card" style={{ padding: 20, background: 'linear-gradient(135deg, rgba(3, 97, 106, 0.06), rgba(212, 113, 47, 0.06))', borderLeft: '4px solid var(--teal-700)' }}>
+      <div className="card" style={{ padding: 20, background: '#fff', borderLeft: '4px solid var(--teal-700)' }}>
         <div className="row between wrap" style={{ gap: 12 }}>
           <div>
             <div className="row" style={{ gap: 8, marginBottom: 4 }}>
@@ -97,9 +97,9 @@ export default function WorkflowsView({ project, onOpenFlightWorkflow }) {
               </div>
 
               {/* Đầu vào & Đầu ra */}
-              <div style={{ background: 'var(--gray-50, #f8fafc)', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ background: 'var(--gray-50, #f7fafa)', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div>
-                  <b style={{ color: 'var(--gray-600, #475569)' }}>Đầu vào: </b>
+                  <b style={{ color: 'var(--gray-600, #5d7275)' }}>Đầu vào: </b>
                   <span>{wf.input}</span>
                 </div>
                 <div>
@@ -154,7 +154,7 @@ export default function WorkflowsView({ project, onOpenFlightWorkflow }) {
                   borderRadius: 4,
                   fontSize: 11.5,
                   lineHeight: 1.45,
-                  color: '#9a3412',
+                  color: '#b85a1d',
                 }}
               >
                 <b>Quy tắc kiểm soát:</b> {wf.businessRule}

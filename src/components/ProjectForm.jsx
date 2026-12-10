@@ -6,6 +6,7 @@ import { useToast, Avatar, Modal } from './ui.jsx'
 import { TAG_COLORS, addDays, todayStr, uid, formatProjectCode } from '../lib/utils.js'
 import ProjectModuleSettings from './ProjectModuleSettings.jsx'
 import ProjectRolePermissions from './ProjectRolePermissions.jsx'
+import ProjectMembers from './ProjectMembers.jsx'
 import { PROJECT_TEMPLATES } from '../modules/moduleCatalog.js'
 import { getDefaultRolePermissions } from '../data/rbac.js'
 
@@ -109,13 +110,18 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
     >
       <div className="seg" style={{ alignSelf: 'flex-start', marginBottom: 14 }}>
         <button className={tab === 'info' ? 'on' : ''} onClick={() => setTab('info')}>
-          Thông tin chung
+          Thông tin
         </button>
         <button className={tab === 'modules' ? 'on' : ''} onClick={() => setTab('modules')}>
-          Phân hệ Bàn làm việc ({modulesConfig.filter((m) => m.isEnabled !== false).length})
+          Phân hệ ({modulesConfig.filter((m) => m.isEnabled !== false).length})
         </button>
+        {project && (
+          <button className={tab === 'members' ? 'on' : ''} onClick={() => setTab('members')}>
+            Thành viên ({project.members?.length || 0})
+          </button>
+        )}
         <button className={tab === 'permissions' ? 'on' : ''} onClick={() => setTab('permissions')}>
-          Phân quyền đề mục ({Object.keys(rolePermissions).length} vai trò)
+          Phân quyền
         </button>
         {project && (
           <>
@@ -264,6 +270,10 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
           value={modulesConfig}
           onChange={setModulesConfig}
         />
+      )}
+
+      {tab === 'members' && project && (
+        <ProjectMembers p={state.projects.find((x) => x.id === project.id) || project} isMgr onOpenPermissions={() => setTab('permissions')} />
       )}
 
       {/* TAB PHÂN QUYỀN ĐỀ MỤC THEO VAI TRÒ */}

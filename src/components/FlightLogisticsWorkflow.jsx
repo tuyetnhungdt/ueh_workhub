@@ -111,7 +111,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           airline: 'Vietnam Airlines',
           airlineCode: 'VN',
           logoText: 'VNA',
-          color: '#00558f',
+          color: '#03616a',
           badge: 'Khuyến nghị số 1 · Hãng hàng không Quốc gia',
           isPreferred: true,
           isDirect: true,
@@ -185,7 +185,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           airline: 'Bamboo Airways',
           airlineCode: 'QH',
           logoText: 'BAV',
-          color: '#0f766e',
+          color: '#03616a',
           badge: 'Dịch vụ chất lượng cao',
           isPreferred: false,
           isDirect: true,
@@ -225,7 +225,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
         airline: 'Vietnam Airlines',
         airlineCode: 'VN',
         logoText: 'VNA',
-        color: '#00558f',
+        color: '#03616a',
         badge: 'Khuyến nghị số 1 · Đối tác chiến lược UEH',
         isPreferred: true,
         isDirect: true,
@@ -527,7 +527,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
         </div>
 
         {/* Stepper Progress Bar */}
-        <div style={{ background: '#f8fafc', padding: '12px 24px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ background: '#f7fafa', padding: '12px 24px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           {[
             { num: 1, title: 'Khóa học & Học phần', icon: 'GraduationCap' },
             { num: 2, title: 'Giảng viên & Đợt công tác', icon: 'UserCheck' },
@@ -549,7 +549,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
               >
                 <div style={{
                   width: 28, height: 28, borderRadius: '50%',
-                  background: isDone ? '#1e8a4c' : isCurrent ? '#03616a' : '#cbd5e1',
+                  background: isDone ? '#1e8a4c' : isCurrent ? '#03616a' : '#c3cfd0',
                   color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontWeight: 700, fontSize: 13
                 }}>
@@ -573,7 +573,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           {/* ================= BƯỚC 1: KHÓA HỌC & HỌC PHẦN ================= */}
           {step === 1 && (
             <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f8fafc' }}>
+              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f7fafa' }}>
                 <h3 style={{ margin: 0, fontSize: 16, color: 'var(--teal-900)' }}>Bước 1: Lựa chọn Khóa đào tạo và Học phần thỉnh giảng</h3>
                 <div className="small muted" style={{ marginTop: 4 }}>
                   Chọn khóa sinh viên thụ hưởng và học phần thuộc 8 môn giảng dạy chuyên môn của Đại học Rennes (Giai đoạn 2 song bằng).
@@ -623,7 +623,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
                         style={{
                           padding: 12,
                           border: isSelected ? '2px solid var(--teal-700)' : '1px solid var(--border)',
-                          background: isSelected ? '#f0fdf4' : '#fff'
+                          background: isSelected ? '#e2f4e9' : '#fff'
                         }}
                         onClick={() => {
                           setSelectedCourse(crs)
@@ -650,7 +650,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           {/* ================= BƯỚC 2: GIẢNG VIÊN & ĐỢT CÔNG TÁC ================= */}
           {step === 2 && (
             <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f8fafc' }}>
+              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f7fafa' }}>
                 <h3 style={{ margin: 0, fontSize: 16, color: 'var(--teal-900)' }}>Bước 2: Phân công Giảng viên Đại học Rennes & Thiết lập Đợt công tác</h3>
                 <div className="small muted" style={{ marginTop: 4 }}>
                   Học phần: <b>{selectedCourse.nameVi}</b> ({selectedCourse.credits} tín chỉ) · Khóa: <b>{cohort}</b> ({teachingGroup})
@@ -688,7 +688,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
               </div>
 
               {/* Hồ sơ tự động điền của giảng viên đã chọn */}
-              <div className="card" style={{ padding: 16, background: '#fafbfc' }}>
+              <div className="card" style={{ padding: 16, background: '#f7fafa' }}>
                 <div className="row between" style={{ marginBottom: 10 }}>
                   <b style={{ fontSize: 13.5, color: 'var(--teal-800)' }}>Thông tin pháp lý & Hồ sơ nhân thân giảng viên:</b>
                   <span className="badge" style={{ background: '#e2f4e9', color: '#1e8a4c' }}>✓ Đã đồng bộ hồ sơ</span>
@@ -719,7 +719,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           {/* ================= BƯỚC 3: LỊCH DẠY & KHUNG THỜI GIAN ================= */}
           {step === 3 && (
             <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f8fafc' }}>
+              <div className="card" style={{ padding: 18, borderLeft: '4px solid var(--teal-700)', background: '#f7fafa' }}>
                 <h3 style={{ margin: 0, fontSize: 16, color: 'var(--teal-900)' }}>Bước 3: Thiết lập Lịch giảng dạy & Khung thời gian cần có mặt</h3>
                 <div className="small muted" style={{ marginTop: 4 }}>
                   Xác định thời gian giảng dạy trực tiếp tại UEH để hệ thống tính toán thời điểm bay và đặt phòng khách sạn tối ưu.
@@ -758,22 +758,22 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
               </div>
 
               {/* Khung thời gian di chuyển tự động (Jet lag buffer) */}
-              <div className="card" style={{ padding: 16, background: '#fffbeb', border: '1px solid #fde68a' }}>
+              <div className="card" style={{ padding: 16, background: '#fff4e0', border: '1px solid #f5d9a8' }}>
                 <div className="row" style={{ gap: 8, color: '#b45309', fontWeight: 600, marginBottom: 6 }}>
                   <L.Clock size={16} />
                   <span>Quy chuẩn thời gian di chuyển quốc tế (Arrival & Jet lag Buffer):</span>
                 </div>
-                <div className="small" style={{ lineHeight: 1.5, color: '#78350f' }}>
+                <div className="small" style={{ lineHeight: 1.5, color: '#b45309' }}>
                   {isGiaLai
                     ? 'Đoàn chuyên gia UEH di chuyển từ TP.HCM đến Pleiku (Gia Lai). Cần có mặt trước buổi làm việc với UBND tỉnh ít nhất 1 ngày để ổn định khách sạn và chuẩn bị tài liệu.'
                     : 'Giảng viên bay từ Pháp (chênh lệch 5-6 múi giờ). Theo quy chuẩn chương trình UEH–Rennes, giảng viên cần có mặt tại TP.HCM trước buổi dạy đầu tiên ít nhất 24 đến 48 giờ để nhận phòng và làm quen múi giờ.'}
                 </div>
                 <div className="row wrap" style={{ gap: 12, marginTop: 10 }}>
-                  <div className="badge" style={{ background: '#fff', border: '1px solid #fcd34d', color: '#92400e', fontSize: 12 }}>
-                    🛫 Ngày bay đi khuyến nghị: <b>{fmtDate(departureDate)}</b>
+                  <div className="badge" style={{ background: '#fff', border: '1px solid #f5d9a8', color: '#b45309', fontSize: 12 }}>
+                    Ngày bay đi khuyến nghị: <b>{fmtDate(departureDate)}</b>
                   </div>
-                  <div className="badge" style={{ background: '#fff', border: '1px solid #fcd34d', color: '#92400e', fontSize: 12 }}>
-                    🛬 Ngày bay về khuyến nghị: <b>{fmtDate(returnDate)}</b>
+                  <div className="badge" style={{ background: '#fff', border: '1px solid #f5d9a8', color: '#b45309', fontSize: 12 }}>
+                    Ngày bay về khuyến nghị: <b>{fmtDate(returnDate)}</b>
                   </div>
                 </div>
               </div>
@@ -784,7 +784,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
           {step === 4 && (
             <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
               {/* Summary Bar */}
-              <div className="card" style={{ padding: '12px 18px', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+              <div className="card" style={{ padding: '12px 18px', background: '#f7fafa', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
                 <div className="row" style={{ gap: 12 }}>
                   <span className="badge" style={{ background: 'var(--teal-100)', color: 'var(--teal-800)', fontWeight: 600 }}>Chặng bay</span>
                   <b>{isGiaLai ? 'TP. Hồ Chí Minh (SGN) ⇄ Pleiku (PXU)' : 'Paris (CDG) ⇄ TP. Hồ Chí Minh (SGN)'}</b>
@@ -802,8 +802,8 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
                 <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
                   <span className="small faint" style={{ fontWeight: 600 }}>Sắp xếp:</span>
                   <select className="select sm" value={flightSort} onChange={(e) => setFlightSort(e.target.value)}>
-                    <option value="preferred">⚡ Hãng ưu tiên (VNA & Air France)</option>
-                    <option value="price">💰 Giá vé thấp nhất</option>
+                    <option value="preferred">Hãng ưu tiên (VNA & Air France)</option>
+                    <option value="price">Giá vé thấp nhất</option>
                     <option value="duration">⏱️ Bay thẳng / Thời gian ngắn nhất</option>
                   </select>
 
@@ -839,7 +839,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
                       style={{
                         padding: 16,
                         border: isPrimary ? '2px solid var(--teal-700)' : '1px solid var(--border)',
-                        background: isPrimary ? '#f0fdfa' : '#fff',
+                        background: isPrimary ? '#f1f8f8' : '#fff',
                         boxShadow: isPrimary ? '0 4px 12px rgba(3, 97, 106, 0.12)' : 'none',
                         transition: 'all 0.15s ease'
                       }}
@@ -903,9 +903,9 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
                       {/* Flight Details (Chiều đi & Chiều về) */}
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 12, fontSize: 13 }}>
                         {/* Chiều đi */}
-                        <div style={{ background: '#f8fafc', padding: 10, borderRadius: 6, border: '1px solid var(--border)' }}>
+                        <div style={{ background: '#f7fafa', padding: 10, borderRadius: 6, border: '1px solid var(--border)' }}>
                           <div className="row between small" style={{ marginBottom: 4, fontWeight: 600, color: 'var(--teal-800)' }}>
-                            <span>🛫 CHIỀU ĐI ({flight.outbound.depDate})</span>
+                            <span>CHIỀU ĐI ({flight.outbound.depDate})</span>
                             <span className="chip" style={{ fontSize: 10.5 }}>{flight.outbound.stops}</span>
                           </div>
                           <div className="row between" style={{ margin: '6px 0' }}>
@@ -926,9 +926,9 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
                         </div>
 
                         {/* Chiều về */}
-                        <div style={{ background: '#f8fafc', padding: 10, borderRadius: 6, border: '1px solid var(--border)' }}>
+                        <div style={{ background: '#f7fafa', padding: 10, borderRadius: 6, border: '1px solid var(--border)' }}>
                           <div className="row between small" style={{ marginBottom: 4, fontWeight: 600, color: 'var(--teal-800)' }}>
-                            <span>🛬 CHIỀU VỀ ({flight.inbound.depDate})</span>
+                            <span>CHIỀU VỀ ({flight.inbound.depDate})</span>
                             <span className="chip" style={{ fontSize: 10.5 }}>{flight.inbound.stops}</span>
                           </div>
                           <div className="row between" style={{ margin: '6px 0' }}>
@@ -951,8 +951,8 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
 
                       {/* Flight Notes & Safety Check */}
                       <div className="row between wrap small" style={{ marginTop: 10, paddingTop: 8, borderTop: '1px dashed var(--border)' }}>
-                        <div className="row" style={{ gap: 6, color: '#166534' }}>
-                          <L.CheckCircle2 size={14} color="#16a34a" />
+                        <div className="row" style={{ gap: 6, color: '#1e8a4c' }}>
+                          <L.CheckCircle2 size={14} color="#1e8a4c" />
                           <span>{flight.compatibility}</span>
                         </div>
                         <div className="faint">
@@ -969,7 +969,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
 
         {/* Workflow Footer Navigation */}
         <div style={{
-          padding: '12px 24px', background: '#f8fafc', borderTop: '1px solid var(--border)',
+          padding: '12px 24px', background: '#f7fafa', borderTop: '1px solid var(--border)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between'
         }}>
           {step > 1 ? (

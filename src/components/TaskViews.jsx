@@ -324,7 +324,7 @@ export function CategoryTwoColView({ category, roots, tasks, allTasks = tasks, p
             <div className="cat-col-left" onClick={() => openTask(pt.id)} title="Bấm để xem chi tiết">
               <div className="group-title">{pt.title}</div>
               <div className="group-meta">
-                <span className="cad" style={{ background: '#e0f2fe', color: '#0369a1' }}>Đầu việc</span>
+                <span className="cad" style={{ background: '#e1f1f2', color: '#03616a' }}>Đầu việc</span>
                 <span className="qmeta"><L.Layers size={12} /> {kids.length} việc con</span>
               </div>
             </div>
@@ -339,7 +339,7 @@ export function CategoryTwoColView({ category, roots, tasks, allTasks = tasks, p
       {standalones.length > 0 && renderKidList(standalones)}
 
       {isMgr && !noAdd && (
-        <div style={{ padding: '8px 14px', borderTop: '1px solid #f1f5f5', background: '#fafbfc' }}>
+        <div style={{ padding: '8px 14px', borderTop: '1px solid #f1f5f5', background: '#f7fafa' }}>
           <QuickAdd project={project} categoryId={category.id} />
         </div>
       )}
@@ -701,7 +701,7 @@ export function BoardView({ project, tasks, onOpen }) {
                   style={{ transform: !collapsed['orphan'] ? 'rotate(90deg)' : 'none', transition: 'transform .15s' }}
                   className="faint"
                 />
-                <span className="no" style={{ background: '#64748b' }}>
+                <span className="no" style={{ background: '#5d7275' }}>
                   ··
                 </span>
                 <span className="nm grow ellipsis" style={{ fontWeight: 800, fontSize: 14 }}>
@@ -824,12 +824,12 @@ export function TimelineView({ project, tasks }) {
                 }
                 const t = r.t
                 const b = bar(t.startDate || t.dueDate, t.dueDate)
-                const st = STATUS[t.status] || { chart: '#64748b' }
+                const st = STATUS[t.status] || { chart: '#5d7275' }
                 const late = isOverdue(t)
                 return (
                   <div key={i} className="g-row">
                     {b && (
-                      <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#64748b') }} onClick={() => openTask(t.id)} title={`${t.title} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
+                      <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${t.title} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
                         <span className="g-label" style={{ left: b.width + 6 }}>{t.title}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
                       </div>
                     )}

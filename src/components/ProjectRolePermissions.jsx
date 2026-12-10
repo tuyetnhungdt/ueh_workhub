@@ -134,15 +134,15 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
       <div
         className="card card-pad"
         style={{
-          background: 'linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%)',
-          border: '1px solid #99f6e4',
+          background: 'var(--teal-50)',
+          border: '1px solid #b9dde0',
           padding: '12px 16px',
         }}
       >
         <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
           <L.ShieldCheck size={22} color="var(--teal-700)" style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <b style={{ color: '#0f766e', fontSize: 13.5 }}>
+            <b style={{ color: '#03616a', fontSize: 13.5 }}>
               Ma trận Phân quyền Đề mục theo Vai trò Dự án
             </b>
             <p className="small muted" style={{ margin: '4px 0 0', lineHeight: 1.45 }}>
@@ -162,7 +162,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
           <button
             type="button"
             className="btn sm"
-            style={{ fontSize: 11.5, background: '#fff', borderColor: '#cbd5e1' }}
+            style={{ fontSize: 11.5, background: '#fff', borderColor: '#c3cfd0' }}
             onClick={() => setNewRoleModal(true)}
           >
             <L.Plus size={13} />
@@ -189,8 +189,8 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                   alignItems: 'center',
                   gap: 8,
                   cursor: 'pointer',
-                  border: isSelected ? '2px solid var(--teal-600)' : '1px solid #e2e8f0',
-                  background: isSelected ? '#f0fdfa' : '#ffffff',
+                  border: isSelected ? '2px solid var(--teal-600)' : '1px solid #e3eaeb',
+                  background: isSelected ? '#f1f8f8' : '#ffffff',
                   boxShadow: isSelected ? '0 2px 4px rgba(15,118,110,0.1)' : 'none',
                 }}
               >
@@ -199,24 +199,24 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                     width: 10,
                     height: 10,
                     borderRadius: '50%',
-                    background: cfg.color || '#0284c7',
+                    background: cfg.color || '#03616a',
                     display: 'inline-block',
                   }}
                 />
-                <span style={{ fontWeight: isSelected ? 700 : 500, fontSize: 13, color: '#1e293b' }}>
+                <span style={{ fontWeight: isSelected ? 700 : 500, fontSize: 13, color: '#10282b' }}>
                   {rInfo.name || cfg.viName || rId}
                 </span>
                 {memberCount > 0 && (
                   <span
                     className="chip"
-                    style={{ fontSize: 10, padding: '1px 5px', background: '#e2e8f0', color: '#475569' }}
+                    style={{ fontSize: 10, padding: '1px 5px', background: '#e3eaeb', color: '#5d7275' }}
                     title={`${memberCount} nhân sự đang giữ vai trò này trong dự án`}
                   >
                     {memberCount} TV
                   </span>
                 )}
                 {rInfo.isCustom && (
-                  <span className="chip" style={{ fontSize: 9.5, background: '#fef3c7', color: '#b45309' }}>
+                  <span className="chip" style={{ fontSize: 9.5, background: '#fff4e0', color: '#b45309' }}>
                     Tùy chỉnh
                   </span>
                 )}
@@ -230,7 +230,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
       <div
         className="card card-pad"
         style={{
-          border: '1px solid #cbd5e1',
+          border: '1px solid #c3cfd0',
           background: '#ffffff',
           padding: '16px',
         }}
@@ -241,7 +241,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
           style={{
             alignItems: 'center',
             paddingBottom: 12,
-            borderBottom: '1px solid #f1f5f9',
+            borderBottom: '1px solid #eef3f3',
             marginBottom: 14,
             gap: 10,
           }}
@@ -253,7 +253,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                 style={{
                   background: getRoleConfig(selectedRoleId, project).bg,
                   color: getRoleConfig(selectedRoleId, project).color,
-                  border: `1px solid ${getRoleConfig(selectedRoleId, project).borderColor || '#e2e8f0'}`,
+                  border: `1px solid ${getRoleConfig(selectedRoleId, project).borderColor || '#e3eaeb'}`,
                   fontWeight: 700,
                   fontSize: 13,
                   padding: '3px 10px',
@@ -262,7 +262,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                 {currentRole.name || getRoleConfig(selectedRoleId, project).viName}
               </span>
               {isManagerRole && (
-                <span className="chip" style={{ background: '#ffedd5', color: '#c2410c', fontWeight: 600 }}>
+                <span className="chip" style={{ background: '#fcebdc', color: '#b85a1d', fontWeight: 600 }}>
                   ⭐ Toàn quyền quản trị dự án
                 </span>
               )}
@@ -305,7 +305,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
         {/* SECTION 1: CÁC TAB DỰ ÁN */}
         <div style={{ marginBottom: 20 }}>
           <div className="row between" style={{ alignItems: 'center', marginBottom: 8 }}>
-            <b style={{ fontSize: 13, color: '#334155' }}>
+            <b style={{ fontSize: 13, color: '#10282b' }}>
               1. Quyền truy cập các Tab dự án ({roleTabs.length}/{PROJECT_TABS_METADATA.length} tab):
             </b>
             <span className="small muted" style={{ fontSize: 11 }}>
@@ -331,8 +331,8 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                     alignItems: 'center',
                     cursor: isManagerRole ? 'default' : 'pointer',
                     padding: '8px 12px',
-                    background: isChecked ? '#f8fafc' : '#ffffff',
-                    border: isChecked ? '1px solid #94a3b8' : '1px dashed #cbd5e1',
+                    background: isChecked ? '#f7fafa' : '#ffffff',
+                    border: isChecked ? '1px solid #8fa1a3' : '1px dashed #c3cfd0',
                     opacity: isChecked ? 1 : 0.6,
                     userSelect: 'none',
                   }}
@@ -357,7 +357,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
         {/* SECTION 2: CÁC PHÂN HỆ BÀN LÀM VIỆC */}
         <div>
           <div className="row between" style={{ alignItems: 'center', marginBottom: 8 }}>
-            <b style={{ fontSize: 13, color: '#334155' }}>
+            <b style={{ fontSize: 13, color: '#10282b' }}>
               2. Quyền truy cập Phân hệ Bàn làm việc ({hasAllMods ? activeModules.length : roleMods.length}/{activeModules.length} phân hệ đang bật):
             </b>
             <span className="small muted" style={{ fontSize: 11 }}>
@@ -383,8 +383,8 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                   style={{
                     padding: '8px 12px',
                     cursor: isManagerRole ? 'default' : 'pointer',
-                    background: isChecked ? '#f0fdfa' : '#ffffff',
-                    border: isChecked ? '1px solid #99f6e4' : '1px dashed #cbd5e1',
+                    background: isChecked ? '#f1f8f8' : '#ffffff',
+                    border: isChecked ? '1px solid #b9dde0' : '1px dashed #c3cfd0',
                     opacity: isChecked ? 1 : 0.6,
                     userSelect: 'none',
                     display: 'flex',
@@ -403,8 +403,8 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                       width: 28,
                       height: 28,
                       borderRadius: 6,
-                      background: isChecked ? '#ccfbf1' : '#f1f5f9',
-                      color: isChecked ? '#0f766e' : '#94a3b8',
+                      background: isChecked ? '#e1f1f2' : '#eef3f3',
+                      color: isChecked ? '#03616a' : '#8fa1a3',
                       display: 'grid',
                       placeItems: 'center',
                       flexShrink: 0,
@@ -432,13 +432,13 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
               marginTop: 14,
               padding: '8px 12px',
               borderRadius: 6,
-              background: '#fff7ed',
-              border: '1px solid #fed7aa',
-              color: '#9a3412',
+              background: '#fef6ef',
+              border: '1px solid #f2c9a8',
+              color: '#b85a1d',
               fontSize: 12,
             }}
           >
-            💡 <b>Ghi chú:</b> Vai trò Quản lý dự án luôn có toàn quyền truy cập tất cả đề mục của dự án này để điều phối và quản trị.
+            <b>Ghi chú:</b> Vai trò Quản lý dự án luôn có toàn quyền truy cập tất cả đề mục của dự án này để điều phối và quản trị.
           </div>
         )}
       </div>

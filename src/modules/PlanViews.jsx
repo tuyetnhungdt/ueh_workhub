@@ -23,7 +23,7 @@ export function TeachingPlanView() {
           <h4 style={{ margin: '0 0 8px' }}>{prog.name}</h4>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
             {prog.phases.map((ph) => (
-              <div key={ph.name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10, background: ph.courses.length ? '#fff' : '#f8fafc' }}>
+              <div key={ph.name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10, background: ph.courses.length ? '#fff' : '#f7fafa' }}>
                 <div className="row between" style={{ marginBottom: 6 }}><b>{ph.name}</b><span className="small muted">{ph.span}</span></div>
                 {ph.courses.map((c, i) => (
                   <div key={i} style={{ padding: '6px 0', borderTop: i ? '1px dashed var(--border)' : 'none' }}>
@@ -100,8 +100,8 @@ export function CurriculumCompare() {
           <thead><tr><th>Học phần</th>{K.map((p) => <th key={p.key}>{p.key}<div className="small faint">HK · TC · mã</div></th>)}<th>Khác biệt</th></tr></thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.name} style={r.diff.length ? { background: '#fffbeb' } : undefined}>
-                <td><span style={{ fontWeight: 600 }}>{r.name}</span> {r.rennes && <span style={tag('#e0f2fe', '#0369a1')}>Rennes</span>}</td>
+              <tr key={r.name} style={r.diff.length ? { background: '#fff4e0' } : undefined}>
+                <td><span style={{ fontWeight: 600 }}>{r.name}</span> {r.rennes && <span style={tag('#e1f1f2', '#03616a')}>Rennes</span>}</td>
                 {K.map((p) => {
                   const c = r.by[p.key]
                   return <td key={p.key} className="small">{c ? <>HK{c.hk} · {c.tc} TC<div className="faint">{c.code}{c.lang && c.lang !== 'Tiếng Việt' ? ` · ${c.lang}` : ''}</div></> : <span className="faint">—</span>}</td>
@@ -118,7 +118,7 @@ export function CurriculumCompare() {
 }
 
 /* ---------- Thu – Chi Đề án ---------- */
-const amt = (v) => (v === '' || v == null ? '' : <span style={{ color: +v < 0 ? '#b91c1c' : +v > 0 ? 'var(--success)' : undefined }}>{vnd(v)}</span>)
+const amt = (v) => (v === '' || v == null ? '' : <span style={{ color: +v < 0 ? '#c62828' : +v > 0 ? 'var(--success)' : undefined }}>{vnd(v)}</span>)
 export function ThuChiView() {
   const T = THU_CHI
   return (
@@ -132,7 +132,7 @@ export function ThuChiView() {
           <thead><tr><th>Khoản</th><th className="num">Số tiền</th><th>Nguồn</th><th>Tình trạng / ghi chú</th><th>Tháng</th></tr></thead>
           <tbody>
             {T.fund.map((r, i) => (
-              <tr key={i} style={r.level === 'h1' ? { background: '#f1f5f9', fontWeight: 700 } : r.level === 'h2' ? { fontWeight: 600, fontStyle: 'italic' } : r.level === 'total' ? { background: '#ecfdf5', fontWeight: 700 } : undefined}>
+              <tr key={i} style={r.level === 'h1' ? { background: '#eef3f3', fontWeight: 700 } : r.level === 'h2' ? { fontWeight: 600, fontStyle: 'italic' } : r.level === 'total' ? { background: '#e2f4e9', fontWeight: 700 } : undefined}>
                 <td style={{ paddingLeft: r.level === 'item' ? 22 : undefined }}>{r.label}</td>
                 <td className="num">{amt(r.amount)}</td>
                 <td className="small">{r.source || ''}</td>
@@ -159,7 +159,7 @@ export function ThuChiView() {
                   {t.lines.map((l, j) => {
                     const head = l.item === 'Thu' || l.item === 'Chi'
                     return (
-                      <tr key={j} style={head ? { background: '#f8fafc', fontWeight: 600 } : undefined}>
+                      <tr key={j} style={head ? { background: '#f7fafa', fontWeight: 600 } : undefined}>
                         <td>{[l.group, l.item].filter(Boolean).join(' – ')}</td>
                         <td className="num small">{l.foreign !== '' ? `${(+l.foreign).toLocaleString('vi-VN')} ${l.cur}` : ''}{l.rate ? <div className="faint">tỷ giá {(+l.rate).toLocaleString('vi-VN')}</div> : null}</td>
                         <td className="num">{amt(l.vnd)}</td>

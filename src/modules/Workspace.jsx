@@ -29,7 +29,7 @@ import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeA
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
 const fmtDT = (s) => (s ? `${fmtDate(s.slice(0, 10))} ${s.slice(11, 16)}` : '')
-const TONE = { ok: ['#1e8a4c', '#e2f4e9'], warn: ['#b45309', '#fff4e0'], danger: ['#c62828', '#fdecec'], info: ['#03616a', '#e1f1f2'], muted: ['#64748b', '#eef2f6'] }
+const TONE = { ok: ['#1e8a4c', '#e2f4e9'], warn: ['#b45309', '#fff4e0'], danger: ['#c62828', '#fdecec'], info: ['#03616a', '#e1f1f2'], muted: ['#5d7275', '#eef3f3'] }
 export const Pill = ({ v }) => { if (!v) return null; const [c, b] = TONE[STATUS_TONE[v] || 'muted']; return <span className="badge" style={{ color: c, background: b }}>{v}</span> }
 
 function Cell({ m, f, r, users }) {
@@ -47,7 +47,7 @@ function Cell({ m, f, r, users }) {
   }
   if (f.k === 'reportedContent') {
     return (
-      <div className="reported-box" style={{ whiteSpace: 'normal', minWidth: 260, maxWidth: 440, fontSize: 12.5, lineHeight: 1.45, color: '#334155', background: '#f8fafc', padding: '6px 10px', borderRadius: 6, borderLeft: '3px solid var(--teal-600)' }}>
+      <div className="reported-box" style={{ whiteSpace: 'normal', minWidth: 260, maxWidth: 440, fontSize: 12.5, lineHeight: 1.45, color: '#10282b', background: '#f7fafa', padding: '6px 10px', borderRadius: 6, borderLeft: '3px solid var(--teal-600)' }}>
         {v}
       </div>
     )
@@ -55,8 +55,8 @@ function Cell({ m, f, r, users }) {
   if (f.k === 'source' && m?.id === 'gl_surveys') {
     const isSo = String(v).startsWith('Sở') || String(v).startsWith('Cục') || String(v).startsWith('UBND')
     return (
-      <span className="chip" style={{ fontSize: 11.5, fontWeight: 600, background: isSo ? '#e0f2fe' : '#fef3c7', color: isSo ? '#0369a1' : '#b45309', border: '1px solid ' + (isSo ? '#bae6fd' : '#fde68a'), whiteSpace: 'normal', lineHeight: 1.3 }}>
-        🏛 {v}
+      <span className="chip" style={{ fontSize: 11.5, fontWeight: 600, background: isSo ? '#e1f1f2' : '#fff4e0', color: isSo ? '#03616a' : '#b45309', border: '1px solid ' + (isSo ? '#b9dde0' : '#f5d9a8'), whiteSpace: 'normal', lineHeight: 1.3 }}>
+        {v}
       </span>
     )
   }
@@ -76,7 +76,7 @@ function Cell({ m, f, r, users }) {
             style={{
               background: '#fff4e0',
               color: '#b45309',
-              border: '1px solid #fde68a',
+              border: '1px solid #f5d9a8',
               fontSize: 11,
               fontWeight: 700,
               padding: '1px 6px',
@@ -87,7 +87,7 @@ function Cell({ m, f, r, users }) {
             }}
             title={`${openCount} góp ý cần xử lý`}
           >
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b45309', display: 'inline-block' }} />
             <L.MessageSquare size={11} /> {openCount}
           </span>
         ) : totalCount > 0 ? (
@@ -96,7 +96,7 @@ function Cell({ m, f, r, users }) {
             style={{
               background: '#e2f4e9',
               color: '#1e8a4c',
-              border: '1px solid #bbf7d0',
+              border: '1px solid #bfe3cc',
               fontSize: 11,
               padding: '1px 5px',
               borderRadius: 10,
@@ -128,7 +128,7 @@ function Cell({ m, f, r, users }) {
                 width: 6,
                 height: 6,
                 borderRadius: '50%',
-                background: '#ef4444',
+                background: '#c62828',
                 boxShadow: '0 0 0 1px #fff',
               }}
               title={`${openCount} bình luận trên tài liệu`}
@@ -146,7 +146,7 @@ function Cell({ m, f, r, users }) {
     if (totalCount > 0) {
       return openCount > 0 ? (
         <span className="badge" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b' }} />
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b45309' }} />
           <L.MessageSquare size={12} /> {openCount} góp ý mở
         </span>
       ) : (
@@ -164,9 +164,9 @@ function Cell({ m, f, r, users }) {
         rel="noopener noreferrer"
         className="btn sm"
         style={{
-          background: '#f0fdf4',
+          background: '#e2f4e9',
           color: 'var(--teal-700)',
-          border: '1px solid #99f6e4',
+          border: '1px solid #b9dde0',
           padding: '2px 8px',
           borderRadius: 6,
           fontSize: 11.5,
@@ -265,7 +265,7 @@ export default function Workspace({ project, moduleId }) {
             <button key={m.id} className={cx('ws-link', isActive && 'on')} onClick={() => nav(m.id)}>
               <span className="ws-no">{c?.no || '··'}</span><Icon name={m.icon} size={16} /><span className="grow ellipsis" title={`${m.name} · ${totalCount} ${m.item}`}>{m.name}</span>
               {openDocComments > 0 && (
-                <span className="badge" style={{ background: '#f59e0b', color: '#fff', fontSize: 10, fontWeight: 700, padding: '1px 5px', borderRadius: 9, marginRight: 4 }} title={`${openDocComments} góp ý văn bản cần xử lý`}>
+                <span className="badge" style={{ background: '#b45309', color: '#fff', fontSize: 10, fontWeight: 700, padding: '1px 5px', borderRadius: 9, marginRight: 4 }} title={`${openDocComments} góp ý văn bản cần xử lý`}>
                   {openDocComments}
                 </span>
               )}
@@ -282,7 +282,7 @@ export default function Workspace({ project, moduleId }) {
       <section className="ws-main">
         {!isAllowedCurrent ? (
           <div className="card card-pad empty" style={{ padding: '50px 20px', textAlign: 'center' }}>
-            <L.ShieldAlert size={48} color="#ef4444" style={{ margin: '0 auto 12px' }} />
+            <L.ShieldAlert size={48} color="#c62828" style={{ margin: '0 auto 12px' }} />
             <h3 style={{ margin: '0 0 8px' }}>Truy cập bị giới hạn theo vai trò</h3>
             <p className="muted small" style={{ maxWidth: 480, margin: '0 auto 16px', lineHeight: 1.5 }}>
               Vai trò của bạn trong dự án <b>{project.name}</b> là <b>{getRoleConfig(getUserProjectRole(project, me), project).viName}</b>. Phân hệ <b>"{MODULE[current]?.name || current}"</b> chưa được mở quyền truy cập cho vai trò này trong mục Cài đặt của dự án.
@@ -746,7 +746,7 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                 {st.length > 0 && (
                   <div className="row wrap" style={{ gap: 6, margin: '8px 0 12px' }}>
                     {st.map(([k, v]) => {
-                      const [toneCol, toneBg] = TONE[STATUS_TONE[k] || 'muted'] || ['#64748b', '#eef2f6']
+                      const [toneCol, toneBg] = TONE[STATUS_TONE[k] || 'muted'] || ['#5d7275', '#eef3f3']
                       return (
                         <span
                           key={k}
@@ -778,7 +778,7 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {highlights.map((h, idx) => {
-                        const [toneCol, toneBg] = TONE[STATUS_TONE[h.status] || 'muted'] || ['#64748b', '#eef2f6']
+                        const [toneCol, toneBg] = TONE[STATUS_TONE[h.status] || 'muted'] || ['#5d7275', '#eef3f3']
                         return (
                           <div key={idx} className="row between" style={{ fontSize: 12, alignItems: 'center', gap: 8 }}>
                             <span className="grow ellipsis" style={{ color: 'var(--text)', fontWeight: 400 }} title={`${h.label}${h.sub ? ': ' + h.sub : ''}`}>
@@ -964,7 +964,7 @@ function CardStatus({ mid, r, isDone }) {
   if (!m?.status) return <StatusCircle status={isDone ? 'done' : 'todo'} size={20} />
   if (!v) return <span className="scircle" title="Chưa ghi trạng thái" style={{ width: 20, height: 20, flexShrink: 0 }}><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#9fb0b2" strokeWidth="1.6" strokeDasharray="3 2.6" /></svg></span>
   if (isDone) return <StatusCircle status="done" size={20} title={v} />
-  if (STOP.includes(v)) return <span title={v} style={{ display: 'inline-flex', flexShrink: 0 }}><L.XCircle size={20} color="#b91c1c" /></span>
+  if (STOP.includes(v)) return <span title={v} style={{ display: 'inline-flex', flexShrink: 0 }}><L.XCircle size={20} color="#c62828" /></span>
   const opts = ((m.fields || []).find((f) => f.k === m.status)?.options || []).filter((o) => !STOP.includes(o))
   const pos = opts.length > 1 ? Math.max(0, opts.indexOf(v)) / (opts.length - 1) : 0
   const st = pos >= 1 ? 'done' : pos >= 0.6 ? 'review' : pos > 0 ? 'doing' : 'todo'
@@ -1042,7 +1042,7 @@ function DocCard({ r, isDone, onOpen }) {
         <div className="wc-row">
           <span className="muted">Chữ ký:</span>
           <span className="check-bar" style={{ width: 64 }}>
-            <i style={{ width: `${(doneSigners / signerCount) * 100}%`, background: doneSigners === signerCount ? '#10b981' : 'var(--teal-600)' }} />
+            <i style={{ width: `${(doneSigners / signerCount) * 100}%`, background: doneSigners === signerCount ? '#1e8a4c' : 'var(--teal-600)' }} />
           </span>
         </div>
       )}
@@ -1232,22 +1232,22 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="badge" style={{ background: '#f1f5f9', color: '#0f172a', fontWeight: 800, fontSize: 13 }}>
+                  <span className="badge" style={{ background: '#eef3f3', color: '#10282b', fontWeight: 800, fontSize: 13 }}>
                     Tổng: {Object.entries(byCur).map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ')}
                   </span>
-                  <span className="badge" style={{ background: '#e2e8f0', color: '#475569', fontSize: 11.5 }}>
+                  <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11.5 }}>
                     {g.rows.length} khoản chi
                   </span>
                   {pendingList.length > 0 ? (
-                    <span className="chip" style={{ background: '#fef3c7', color: '#b45309', fontWeight: 700, fontSize: 11.5, border: '1px solid #fde68a' }}>
+                    <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontWeight: 700, fontSize: 11.5, border: '1px solid #f5d9a8' }}>
                       ⏳ {pendingList.length} cần xử lý
                     </span>
                   ) : unknownList.length > 0 ? (
-                    <span className="chip" style={{ background: '#f8fafc', color: '#64748b', fontWeight: 600, fontSize: 11.5, border: '1px solid #e2e8f0' }}>
+                    <span className="chip" style={{ background: '#f7fafa', color: '#5d7275', fontWeight: 600, fontSize: 11.5, border: '1px solid #e3eaeb' }}>
                       {unknownList.length} chưa ghi trạng thái
                     </span>
                   ) : (
-                    <span className="chip" style={{ background: '#ecfdf5', color: '#047857', fontWeight: 600, fontSize: 11.5, border: '1px solid #a7f3d0' }}>
+                    <span className="chip" style={{ background: '#e2f4e9', color: '#1e8a4c', fontWeight: 600, fontSize: 11.5, border: '1px solid #bfe3cc' }}>
                       ✓ Đã hoàn tất đủ
                     </span>
                   )}
@@ -1272,7 +1272,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
               {/* Phần 2: file gốc không ghi trạng thái → để riêng, không coi là đã chi */}
               {unknownList.length > 0 && (
                 <div style={{ marginBottom: doneList.length > 0 ? 18 : 0 }}>
-                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#5d7275', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <L.CircleDashed size={14} />
                     CHƯA GHI TRẠNG THÁI ({unknownList.length})
                   </div>)}
@@ -1287,8 +1287,8 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
               {/* Phần 3: Đã xử lý / đã hoàn thành để màu xám hiện ở dưới */}
               {doneList.length > 0 && (
                 <div>
-                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <L.CheckCircle2 size={14} color="#10b981" />
+                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#5d7275', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <L.CheckCircle2 size={14} color="#1e8a4c" />
                     ĐÃ THANH TOÁN / ĐÃ QUYẾT TOÁN ({doneList.length})
                   </div>)}
                   <div className="ws-item-grid">
@@ -1344,7 +1344,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
       {/* File gốc không ghi trạng thái → nhóm riêng, không coi là đã xong */}
       {unknownList.length > 0 && (
         <div style={{ marginBottom: doneList.length > 0 ? 22 : 0 }}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#5d7275', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
             <L.CircleDashed size={15} />
             CHƯA GHI TRẠNG THÁI ({unknownList.length})
           </div>
@@ -1357,8 +1357,8 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
       {/* Đã xử lý để màu xám hiện ở dưới */}
       {doneList.length > 0 && (
         <div>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <L.CheckCircle2 size={15} color="#10b981" />
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#5d7275', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <L.CheckCircle2 size={15} color="#1e8a4c" />
             ĐÃ XỬ LÝ / HOÀN THÀNH ({doneList.length})
           </div>
           <div className="ws-item-grid">
@@ -1629,7 +1629,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     <div>
       {/* Sub-tabs chuyển đổi giữa 2 phân hệ gộp của Dự án Gia Lai */}
       {project.id === 'p3' && ['gl_docs', 'gl_legal_lib'].includes(m.id) && (
-        <div className="seg" style={{ marginBottom: 14, background: '#f1f5f9', padding: 3, borderRadius: 8, display: 'inline-flex' }}>
+        <div className="seg" style={{ marginBottom: 14, background: '#eef3f3', padding: 3, borderRadius: 8, display: 'inline-flex' }}>
           <button
             type="button"
             className={m.id === 'gl_docs' ? 'on' : ''}
@@ -1649,7 +1649,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         </div>
       )}
       {project.id === 'p3' && ['gl_meetings', 'gl_trips'].includes(m.id) && (
-        <div className="seg" style={{ marginBottom: 14, background: '#f1f5f9', padding: 3, borderRadius: 8, display: 'inline-flex' }}>
+        <div className="seg" style={{ marginBottom: 14, background: '#eef3f3', padding: 3, borderRadius: 8, display: 'inline-flex' }}>
           <button
             type="button"
             className={m.id === 'gl_meetings' ? 'on' : ''}
@@ -1758,7 +1758,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         {(views || specials) && (views || specials).length > 1 && <div className="seg">{(views || specials).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v}</button>)}</div>}
         <div className="search sm"><L.Search size={15} /><input className="input" placeholder={`Tìm ${activeM.item}…`} value={q} onChange={(e) => setQ(e.target.value)} /></div>
         {activeFilterCount > 0 && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fef3c7', color: '#92400e', padding: '3px 10px', borderRadius: 99, border: '1px solid #fde68a' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>
             <L.Filter size={12} color="#b45309" strokeWidth={2.4} />
             <span style={{ fontWeight: 600 }}>Đang lọc {activeFilterCount} cột</span>
             <button
@@ -1773,13 +1773,13 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           </div>
         )}
         {sortConfig.key && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: 99, border: '1px solid #bae6fd' }}>
-            <L.ArrowUpDown size={12} color="#0369a1" />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e1f1f2', color: '#03616a', padding: '3px 10px', borderRadius: 99, border: '1px solid #b9dde0' }}>
+            <L.ArrowUpDown size={12} color="#03616a" />
             <span>Sắp xếp: <b>{fieldOf(activeM, sortConfig.key)?.label || sortConfig.key}</b> ({sortConfig.direction === 'asc' ? 'Tăng dần' : 'Giảm dần'})</span>
             <button
               type="button"
               className="btn sm ghost"
-              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#0369a1' }}
+              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#03616a' }}
               onClick={() => setSortConfig({ key: null, direction: 'asc' })}
               title="Khôi phục sắp xếp mặc định"
             >
@@ -1861,18 +1861,18 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         ) : (
           <div className="card tbl-wrap">
             {m.id === 'gl_surveys' && (
-              <div style={{ padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ padding: '12px 16px', background: '#f7fafa', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e0f2fe', color: '#0369a1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>🏛</div>
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e1f1f2', color: '#03616a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>🏛</div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a' }}>Văn bản & Dữ liệu báo cáo của các Sở, Ban ngành gửi Sở KH&CN tỉnh Gia Lai</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Phân nhóm theo 8 chuyên đề phiếu đề nghị cung cấp dữ liệu · Đối soát số liệu, cơ quan cung cấp & nội dung phúc đáp</div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5, color: '#10282b' }}>Văn bản & Dữ liệu báo cáo của các Sở, Ban ngành gửi Sở KH&CN tỉnh Gia Lai</div>
+                    <div style={{ fontSize: 12, color: '#5d7275' }}>Phân nhóm theo 8 chuyên đề phiếu đề nghị cung cấp dữ liệu · Đối soát số liệu, cơ quan cung cấp & nội dung phúc đáp</div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="chip" style={{ background: '#dcfce7', color: '#15803d', fontSize: 11.5, fontWeight: 600 }}>✓ {rows.filter((r) => r.status === 'Đã nhận số liệu').length} Đã nhận số liệu</span>
-                  <span className="chip" style={{ background: '#fef3c7', color: '#b45309', fontSize: 11.5, fontWeight: 600 }}>⏳ {rows.filter((r) => r.status === 'Đang tổng hợp').length} Đang tổng hợp</span>
-                  <span className="chip" style={{ background: '#e0f2fe', color: '#0369a1', fontSize: 11.5, fontWeight: 600 }}>🏛 8 Ban ngành tham gia</span>
+                  <span className="chip" style={{ background: '#e2f4e9', color: '#1e8a4c', fontSize: 11.5, fontWeight: 600 }}>✓ {rows.filter((r) => r.status === 'Đã nhận số liệu').length} Đã nhận số liệu</span>
+                  <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 600 }}>⏳ {rows.filter((r) => r.status === 'Đang tổng hợp').length} Đang tổng hợp</span>
+                  <span className="chip" style={{ background: '#e1f1f2', color: '#03616a', fontSize: 11.5, fontWeight: 600 }}>8 Ban ngành tham gia</span>
                 </div>
               </div>
             )}
@@ -1955,7 +1955,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                     }
 
                     if (m.id === 'expenses') {
-                      const groups = expenseTripGroups(rows, state.items).map((g) => ({ ...g, rows: sortItemsPendingFirst(g.rows, m), icon: g.kind === 'trip' ? '✈️' : '📁' }))
+                      const groups = expenseTripGroups(rows, state.items).map((g) => ({ ...g, rows: sortItemsPendingFirst(g.rows, m), icon: g.kind === 'trip' ? <L.Plane size={15} color="var(--teal-700)" /> : <L.Folder size={15} color="var(--teal-700)" /> }))
 
                       return groups.map((g, gIdx) => {
                         const pendCount = g.rows.filter((r) => isItemPending(m, r)).length
@@ -1963,29 +1963,29 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                         return (
                           <Fragment key={g.key}>
                             <tr className="grp-row ws-grp-row">
-                              <td colSpan={cols.length + 1} style={{ background: '#f8fafc', borderTop: gIdx > 0 ? '2px solid #cbd5e1' : 'none', borderBottom: '1px solid #cbd5e1', padding: '10px 14px' }}>
+                              <td colSpan={cols.length + 1} style={{ background: '#f7fafa', borderTop: gIdx > 0 ? '2px solid #c3cfd0' : 'none', borderBottom: '1px solid #c3cfd0', padding: '10px 14px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                                     <span style={{ fontSize: 16 }}>{g.icon}</span>
-                                    <b style={{ color: '#0f172a', fontSize: 13.5 }}>{g.title}</b>
-                                    <span className="badge" style={{ background: '#e2e8f0', color: '#475569', fontSize: 11 }}>
+                                    <b style={{ color: '#10282b', fontSize: 13.5 }}>{g.title}</b>
+                                    <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11 }}>
                                       {g.rows.length} khoản chi · {sumByCur(g.rows)}
                                     </span>
-                                    <span className="faint small hide-sm" style={{ color: '#64748b', fontSize: 12 }}>
+                                    <span className="faint small hide-sm" style={{ color: '#5d7275', fontSize: 12 }}>
                                       · {g.sub}
                                     </span>
                                   </div>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                     {pendCount > 0 ? (
-                                      <span className="chip" style={{ background: '#fef3c7', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>
+                                      <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>
                                         ⏳ {pendCount} cần xử lý
                                       </span>
                                     ) : unknownCount > 0 ? (
-                                      <span className="chip" style={{ background: '#f8fafc', color: '#64748b', fontSize: 11.5, fontWeight: 600, border: '1px solid #e2e8f0' }}>
+                                      <span className="chip" style={{ background: '#f7fafa', color: '#5d7275', fontSize: 11.5, fontWeight: 600, border: '1px solid #e3eaeb' }}>
                                         {unknownCount} chưa ghi trạng thái
                                       </span>
                                     ) : (
-                                      <span className="chip" style={{ background: '#dcfce7', color: '#15803d', fontSize: 11.5, fontWeight: 600 }}>
+                                      <span className="chip" style={{ background: '#e2f4e9', color: '#1e8a4c', fontSize: 11.5, fontWeight: 600 }}>
                                         ✓ Đã thanh toán đủ
                                       </span>
                                     )}
@@ -2035,20 +2035,20 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                         return (
                           <Fragment key={gName}>
                             <tr className="grp-row ws-grp-row">
-                              <td colSpan={cols.length + 1} style={{ background: '#f8fafc', borderTop: gIdx > 0 ? '2px solid #cbd5e1' : 'none', borderBottom: '1px solid #cbd5e1', padding: '10px 14px' }}>
+                              <td colSpan={cols.length + 1} style={{ background: '#f7fafa', borderTop: gIdx > 0 ? '2px solid #c3cfd0' : 'none', borderBottom: '1px solid #c3cfd0', padding: '10px 14px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 9px', borderRadius: 4, background: 'var(--teal-700)', color: '#fff', fontSize: 11.5, fontWeight: 700, letterSpacing: 0.5 }}>
                                       {prefix}
                                     </span>
-                                    <b style={{ color: '#0f172a', fontSize: 13.5 }}>{title}</b>
-                                    <span className="badge" style={{ background: '#e2e8f0', color: '#475569', fontSize: 11 }}>
+                                    <b style={{ color: '#10282b', fontSize: 13.5 }}>{title}</b>
+                                    <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11 }}>
                                       {gRows.length} chỉ tiêu / báo cáo
                                     </span>
                                   </div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: '#64748b' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: '#5d7275' }}>
                                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                      Đã nhận: <b style={{ color: doneCount === gRows.length ? '#16a34a' : '#d97706' }}>{doneCount}/{gRows.length}</b>
+                                      Đã nhận: <b style={{ color: doneCount === gRows.length ? '#1e8a4c' : '#b45309' }}>{doneCount}/{gRows.length}</b>
                                     </span>
                                   </div>
                                 </div>
@@ -2068,16 +2068,16 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                           {legalList.length > 0 && (
                             <>
                               <tr className="grp-row ws-grp-row">
-                                <td colSpan={cols.length + 1} style={{ background: '#f0fdf4', borderTop: '2px solid #16a34a', borderBottom: '1px solid #bbf7d0', padding: '10px 14px' }}>
+                                <td colSpan={cols.length + 1} style={{ background: '#e2f4e9', borderTop: '2px solid #1e8a4c', borderBottom: '1px solid #bfe3cc', padding: '10px 14px' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                                      <span style={{ background: '#16a34a', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN I</span>
+                                      <span style={{ background: '#1e8a4c', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN I</span>
                                       <b style={{ color: '#14532d', fontSize: 13.5, textTransform: 'uppercase', letterSpacing: 0.3 }}>Văn bản quy phạm pháp lý các cấp</b>
-                                      <span className="faint small" style={{ color: '#166534', opacity: 0.9, fontSize: 12 }}>
+                                      <span className="faint small" style={{ color: '#1e8a4c', opacity: 0.9, fontSize: 12 }}>
                                         · Sắp xếp theo thứ bậc hiệu lực pháp lý (Luật → Nghị định → Nghị quyết cấp tỉnh)
                                       </span>
                                     </div>
-                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#15803d', border: '1px solid #86efac', padding: '2px 10px', borderRadius: 99 }}>
+                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#1e8a4c', border: '1px solid #bfe3cc', padding: '2px 10px', borderRadius: 99 }}>
                                       {legalList.length} văn bản
                                     </span>
                                   </div>
@@ -2089,16 +2089,16 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                           {refList.length > 0 && (
                             <>
                               <tr className="grp-row ws-grp-row">
-                                <td colSpan={cols.length + 1} style={{ background: '#fefce8', borderTop: legalList.length ? '2px solid #ca8a04' : 'none', borderBottom: '1px solid #fef08a', padding: '10px 14px' }}>
+                                <td colSpan={cols.length + 1} style={{ background: '#fff4e0', borderTop: legalList.length ? '2px solid #b45309' : 'none', borderBottom: '1px solid #f5d9a8', padding: '10px 14px' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                                      <span style={{ background: '#ca8a04', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN II</span>
+                                      <span style={{ background: '#b45309', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN II</span>
                                       <b style={{ color: '#713f12', fontSize: 13.5, textTransform: 'uppercase', letterSpacing: 0.3 }}>Các tài liệu tham khảo khác</b>
                                       <span className="faint small" style={{ color: '#854d0e', opacity: 0.9, fontSize: 12 }}>
                                         · Đề án thực tiễn địa phương, Báo cáo nghiên cứu & Mô hình quốc tế
                                       </span>
                                     </div>
-                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#a16207', border: '1px solid #fde047', padding: '2px 10px', borderRadius: 99 }}>
+                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#b45309', border: '1px solid #fde047', padding: '2px 10px', borderRadius: 99 }}>
                                       {refList.length} tài liệu
                                     </span>
                                   </div>
@@ -2366,7 +2366,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       {m.id === 'sessions' && item.id && <SessionVersionBox f={f} />}
       {m.id === 'expenses' && <ExpenseFlowPanel f={f} role={myRole} me={me} onApply={applyStep} />}
       {['trips', 'gl_trips'].includes(m.id) && (
-        <div style={{ background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: 10, padding: '10px 14px', marginBottom: 14 }}>
+        <div style={{ background: '#f1f8f8', border: '1px solid #b9dde0', borderRadius: 10, padding: '10px 14px', marginBottom: 14 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--teal-900)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
             <L.PlaneTakeoff size={15} color="var(--teal-700)" />
             Công cụ hỗ trợ chuyến công tác:
@@ -2375,7 +2375,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
             <button
               type="button"
               className="btn sm primary"
-              style={{ background: '#0f766e', color: '#fff', border: 'none' }}
+              style={{ background: '#03616a', color: '#fff', border: 'none' }}
               onClick={() => { onClose(); onOpenFlightWorkflow && onOpenFlightWorkflow(); }}
             >
               <L.PlaneTakeoff size={14} /> Điều phối chuyến & Tìm vé
@@ -2460,13 +2460,13 @@ export function FilePreview({ file, height = 560, item, onUpdate }) {
   return (
     <div className="file-preview-wrap" style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', background: '#fff', marginTop: 8 }}>
       {item && onUpdate && (
-        <div className="row between" style={{ padding: '8px 12px', background: '#f8fafc', borderBottom: '1px solid var(--border)', fontSize: 13 }}>
+        <div className="row between" style={{ padding: '8px 12px', background: '#f7fafa', borderBottom: '1px solid var(--border)', fontSize: 13 }}>
           <div className="row" style={{ gap: 6, fontWeight: 600, color: 'var(--teal-900)' }}>
             <L.FileText size={15} color="var(--teal-700)" />
             <span className="ellipsis" style={{ maxWidth: 280 }}>{file.name}</span>
             {openCount > 0 && (
               <span className="badge" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11, fontWeight: 700, gap: 4, display: 'inline-flex', alignItems: 'center' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b45309' }} />
                 {openCount} góp ý
               </span>
             )}
@@ -2492,7 +2492,7 @@ export function FilePreview({ file, height = 560, item, onUpdate }) {
           )}
         </div>
         {showComments && item && onUpdate && (
-          <div style={{ borderLeft: '1px solid var(--border)', padding: 12, background: '#fafbfc', overflowY: 'auto', maxHeight: height }}>
+          <div style={{ borderLeft: '1px solid var(--border)', padding: 12, background: '#f7fafa', overflowY: 'auto', maxHeight: height }}>
             <DocComments item={item} onUpdate={onUpdate} />
           </div>
         )}
@@ -2527,7 +2527,7 @@ function AddTripModal({ onClose, onOpenFlightWorkflow, onOpenTicketImport, onOpe
             style={{
               padding: '14px 16px',
               border: '2px solid var(--teal-600)',
-              background: 'linear-gradient(180deg, #f0fdfa 0%, #fff 100%)',
+              background: 'var(--teal-50)',
               borderRadius: 12,
               cursor: 'pointer',
             }}
@@ -2567,7 +2567,7 @@ function AddTripModal({ onClose, onOpenFlightWorkflow, onOpenTicketImport, onOpe
           >
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div className="row" style={{ gap: 12 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#fef3c7', color: '#b45309', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#fff4e0', color: '#b45309', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <L.TicketsPlane size={22} />
                 </div>
                 <div>
@@ -2596,7 +2596,7 @@ function AddTripModal({ onClose, onOpenFlightWorkflow, onOpenTicketImport, onOpe
           >
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div className="row" style={{ gap: 12 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', color: '#15803d', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#e2f4e9', color: '#1e8a4c', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <L.FileSignature size={22} />
                 </div>
                 <div>
@@ -2606,7 +2606,7 @@ function AddTripModal({ onClose, onOpenFlightWorkflow, onOpenTicketImport, onOpe
                   </div>
                 </div>
               </div>
-              <span className="small bold" style={{ color: '#15803d', display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, marginLeft: 8, marginTop: 4 }}>
+              <span className="small bold" style={{ color: '#1e8a4c', display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, marginLeft: 8, marginTop: 4 }}>
                 Mở biểu mẫu <L.ChevronRight size={14} />
               </span>
             </div>
@@ -2726,7 +2726,7 @@ function TicketImport({ project, m, items, onClose, onDone }) {
           )}
           <div className="field"><label>Lưu vào</label>
             <select className="select" value={target} onChange={(e) => setTarget(e.target.value)}>
-              <option value="new">➕ Tạo chuyến công tác mới</option>
+              <option value="new">+ Tạo chuyến công tác mới</option>
               {items.map((x) => <option key={x.id} value={x.id}>Cập nhật chuyến: {x.lecturer} – {x.course || ''}</option>)}
             </select>
           </div>
@@ -3006,7 +3006,7 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
         <div
           style={{
             padding: '8px 14px',
-            background: '#f8fafc',
+            background: '#f7fafa',
             borderBottom: '1px solid var(--border)',
             borderTop: '1px solid var(--border)',
             display: 'flex',
@@ -3018,14 +3018,14 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <L.GraduationCap size={16} color={badgeColor} />
-            <b style={{ color: '#0f172a', fontSize: 13.5 }}>{title}</b>
-            <span style={{ fontSize: 12, color: '#64748b' }}>({cohortRows.length} sinh viên)</span>
+            <b style={{ color: '#10282b', fontSize: 13.5 }}>{title}</b>
+            <span style={{ fontSize: 12, color: '#5d7275' }}>({cohortRows.length} sinh viên)</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-            <span style={{ color: '#047857', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '1px 8px', borderRadius: 99, fontWeight: 600 }}>
+            <span style={{ color: '#1e8a4c', background: '#e2f4e9', border: '1px solid #bfe3cc', padding: '1px 8px', borderRadius: 99, fontWeight: 600 }}>
               {okCount}/{cohortRows.length} đủ điều kiện
             </span>
-            {subtext && <span style={{ color: '#64748b' }}>· {subtext}</span>}
+            {subtext && <span style={{ color: '#5d7275' }}>· {subtext}</span>}
           </div>
         </div>
 
@@ -3072,7 +3072,7 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
           <tbody>
             {cohortRows.length === 0 ? (
               <tr>
-                <td colSpan={eligCols.length + 1} style={{ textAlign: 'center', padding: '24px 12px', color: '#64748b' }}>
+                <td colSpan={eligCols.length + 1} style={{ textAlign: 'center', padding: '24px 12px', color: '#5d7275' }}>
                   Không có sinh viên nào khớp bộ lọc trong khóa này.
                 </td>
               </tr>
@@ -3092,7 +3092,7 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
                     {x.low.length ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                         {x.low.map((l) => (
-                          <span key={l.course} style={{ color: '#b91c1c', background: '#fef2f2', padding: '1px 6px', borderRadius: 4, fontSize: 11, display: 'inline-block' }}>
+                          <span key={l.course} style={{ color: '#c62828', background: '#fdecec', padding: '1px 6px', borderRadius: 4, fontSize: 11, display: 'inline-block' }}>
                             {l.course} <b>({l.score20})</b>
                           </span>
                         ))}
@@ -3228,8 +3228,8 @@ function GradesTableView({ rows, sel, setSel, onOpen }) {
   return (
     <div className="card tbl-wrap">
       {Object.keys(flt).length > 0 && (
-        <div style={{ padding: '8px 12px', background: '#fef3c7', borderBottom: '1px solid #fde68a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12 }}>
-          <span style={{ color: '#92400e', fontWeight: 600 }}>
+        <div style={{ padding: '8px 12px', background: '#fff4e0', borderBottom: '1px solid #f5d9a8', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12 }}>
+          <span style={{ color: '#b45309', fontWeight: 600 }}>
             Đang lọc bảng điểm: hiển thị {processedRows.length}/{enrichedRows.length} dòng
           </span>
           <button type="button" className="btn sm ghost" onClick={() => setFlt({})} style={{ color: '#b45309', fontWeight: 700, padding: '1px 6px', height: 20 }}>
@@ -3299,7 +3299,7 @@ function GradesTableView({ rows, sel, setSel, onOpen }) {
                 <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.fullName}</td>
                 <td style={{ whiteSpace: 'normal', lineHeight: 1.35, wordBreak: 'break-word' }}>{r.course}</td>
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>{r.term || '—'}</td>
-                <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: pass ? 'var(--text)' : '#dc2626' }}>
+                <td className="num" style={{ textAlign: 'right', fontWeight: 700, color: pass ? 'var(--text)' : '#c62828' }}>
                   {r.score20 === '' || r.score20 == null ? '—' : Number(r.score20).toFixed(2)}
                 </td>
                 <td className="num" style={{ textAlign: 'right' }}>{r.score10 || '—'}</td>
@@ -3338,17 +3338,17 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
   return (
     <Modal title={`Buổi học: ${session.course} (${sessNo})`} onClose={onClose} width={480}>
       <div className="stack" style={{ gap: 14 }}>
-        <div style={{ background: '#f8fafc', padding: '14px 16px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
+        <div style={{ background: '#f7fafa', padding: '14px 16px', borderRadius: 10, border: '1px solid #e3eaeb' }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#10282b', marginBottom: 4 }}>
             {session.course} <span style={{ color: 'var(--teal-700)' }}>({sessNo})</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13, marginTop: 10 }}>
-            <div><span className="muted">📅 Ngày:</span> <b>{fmtDate(session.date)}</b></div>
+            <div><span className="muted">Ngày:</span> <b>{fmtDate(session.date)}</b></div>
             <div><span className="muted">⏰ Giờ:</span> <b>{session.start} – {session.end}</b></div>
-            <div><span className="muted">🎓 Lớp:</span> <b>{cls}</b></div>
-            <div><span className="muted">📍 Phòng:</span> <b>{session.room ? `P.${session.room}` : 'Chưa xếp'}</b></div>
+            <div><span className="muted">Lớp:</span> <b>{cls}</b></div>
+            <div><span className="muted">Phòng:</span> <b>{session.room ? `P.${session.room}` : 'Chưa xếp'}</b></div>
             <div style={{ gridColumn: 'span 2' }}>
-              <span className="muted">👨‍🏫 Giảng viên:</span> <b>{session.lecturer || 'Chưa phân công'} ({session.side || 'UEH'})</b>
+              <span className="muted">Giảng viên:</span> <b>{session.lecturer || 'Chưa phân công'} ({session.side || 'UEH'})</b>
             </div>
             <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
               <span className="muted">Trạng thái hiện tại:</span>
@@ -3360,7 +3360,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
         </div>
 
         <div>
-          <label style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#64748b', display: 'block', marginBottom: 8 }}>
+          <label style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#5d7275', display: 'block', marginBottom: 8 }}>
             Cập nhật tình trạng buổi học:
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -3368,9 +3368,9 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
               type="button"
               className="btn"
               style={{
-                background: isDone ? '#15803d' : '#16a34a',
+                background: isDone ? '#1e8a4c' : '#1e8a4c',
                 color: '#fff',
-                borderColor: '#15803d',
+                borderColor: '#1e8a4c',
                 justifyContent: 'center',
                 fontWeight: 700,
                 padding: '10px 14px',
@@ -3386,9 +3386,9 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
               type="button"
               className="btn"
               style={{
-                background: isCancel ? '#991b1b' : '#dc2626',
+                background: isCancel ? '#c62828' : '#c62828',
                 color: '#fff',
-                borderColor: '#b91c1c',
+                borderColor: '#c62828',
                 justifyContent: 'center',
                 fontWeight: 700,
                 padding: '10px 14px',
@@ -3421,7 +3421,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: 12, marginTop: 4 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e3eaeb', paddingTop: 12, marginTop: 4 }}>
           <button
             type="button"
             className="btn sm ghost"
@@ -3558,9 +3558,9 @@ function SessionCalendar({ rows, project, onOpen }) {
                     <div className="ev-l1"><span className="t">{r.start}</span><span className="c">{r.course} ({sessNo})</span></div>
                     <div className="sess-sub">
                       <span className="r">{[r.room && 'P.' + r.room, shortLecturer(r.lecturer)].filter(Boolean).join(' · ')}</span>
-                      {isDone && <span className="st" style={{ color: '#16a34a' }} title="Đã dạy">✓</span>}
+                      {isDone && <span className="st" style={{ color: '#1e8a4c' }} title="Đã dạy">✓</span>}
                       {isPostponed && <span className="st" style={{ color: '#b45309' }} title="Dời lịch">⚠ Dời</span>}
-                      {isCancel && <span className="st" style={{ color: '#dc2626' }} title="Đã hủy">✕ Hủy</span>}
+                      {isCancel && <span className="st" style={{ color: '#c62828' }} title="Đã hủy">✕ Hủy</span>}
                     </div>
                   </div>
                 )
@@ -3822,7 +3822,7 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
           </div>
 
           {/* Mốc thời gian hiển thị */}
-          <div className="row small" style={{ gap: 8, alignItems: 'center', background: '#f8fafc', padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)' }}>
+          <div className="row small" style={{ gap: 8, alignItems: 'center', background: '#f7fafa', padding: '4px 10px', borderRadius: 6, border: '1px solid var(--border)' }}>
             {isTodayStart ? (
               <span style={{ color: '#d4712f', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#d4712f', display: 'inline-block' }} />
@@ -3845,10 +3845,10 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
 
         return (
           <div key={sec.id} style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#f8fafc', borderRadius: 8, borderLeft: `4px solid ${sec.color}`, marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#f7fafa', borderRadius: 8, borderLeft: `4px solid ${sec.color}`, marginBottom: 10 }}>
               <L.GraduationCap size={16} color={sec.color} />
-              <b style={{ fontSize: 13, color: '#1e293b' }}>{sec.label}</b>
-              <span className="badge" style={{ marginLeft: 'auto', background: '#e2e8f0', color: '#475569', fontSize: 11 }}>
+              <b style={{ fontSize: 13, color: '#10282b' }}>{sec.label}</b>
+              <span className="badge" style={{ marginLeft: 'auto', background: '#e3eaeb', color: '#5d7275', fontSize: 11 }}>
                 {secRows.length} buổi học · {courses.length} môn
               </span>
             </div>
@@ -3892,7 +3892,7 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
                         display: 'flex',
                         alignItems: 'center',
                         paddingLeft: 14,
-                        color: '#64748b',
+                        color: '#5d7275',
                         fontSize: 11,
                         fontStyle: 'italic',
                         pointerEvents: 'none',
@@ -4009,7 +4009,7 @@ function Inbox({ project, m, rows, users }) {
         <div className="ib-view">
           <h3 style={{ fontSize: 18 }}>{r.subject}</h3>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
-            <span className="avatar" style={{ width: 30, height: 30, background: '#94a3b8', fontSize: 12 }}>{(r.fromName || '?').split(' ').slice(-1)[0][0]}</span>
+            <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(r.fromName || '?').split(' ').slice(-1)[0][0]}</span>
             <div><b>{r.fromName}</b> <span className="muted">&lt;{r.fromEmail}&gt;</span><div className="faint">{fmtDT(r.receivedAt)}</div></div>
           </div>
           <div className="ib-ctrl">

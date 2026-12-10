@@ -5,7 +5,7 @@ import { Icon, Avatar, AvatarStack, Deadline, PriorityIcon, StatusBadge, Progres
 import { JoinProjectModal } from '../components/JoinProject.jsx'
 import { workHref } from '../modules/schema.js'
 import { useState } from 'react'
-import { StatusDonut, DeadlineHeatmap } from '../components/Analytics.jsx'
+import { DeadlineHeatmap } from '../components/Analytics.jsx'
 import { isOverdue, isDueSoon, daysUntil, progressOf, timeAgo, byUrgency } from '../lib/utils.js'
 
 export default function Dashboard() {
@@ -13,7 +13,6 @@ export default function Dashboard() {
   const { go, openTask, newTask } = useUI()
   const [joining, setJoining] = useState(false)
   const [reviewProject, setReviewProject] = useState('all')
-  const [donutProject, setDonutProject] = useState('all')
   const projects = visibleProjects(state, me)
   const tasks = visibleTasks(state, me)
   const managed = projects.filter((p) => projectRole(p, me) === 'manager')
@@ -25,8 +24,6 @@ export default function Dashboard() {
   const soon = scope.filter((t) => isDueSoon(t, 7))
   const toReview = tasks.filter((t) => t.status === 'review' && managed.some((p) => p.id === t.projectId)).sort(byUrgency)
   const filteredToReview = toReview.filter((t) => reviewProject === 'all' || t.projectId === reviewProject)
-  const donutScope = isManager ? tasks.filter((t) => managed.some((p) => p.id === t.projectId)) : mine
-  const donutTasks = donutProject === 'all' ? donutScope : donutScope.filter((t) => t.projectId === donutProject)
   const pendingReminders = (state.emailReminders || []).filter((r) => !r.sentAt)
   const isSuper = me.role === 'super_admin'
   const pendingUsers = isSuper ? (state.users || []).filter((u) => u.status === 'pending') : []
@@ -62,18 +59,13 @@ export default function Dashboard() {
       <div className="hero">
         <div className="row between wrap" style={{ position: 'relative', zIndex: 1, gap: 20 }}>
           <div>
-            <div className="hello">{greet} 👋</div>
+            <div className="hello">{greet}</div>
             <h2>{me.name}</h2>
             <p>{overdue.length ? `Có ${overdue.length} công việc quá hạn cần ưu tiên xử lý.` : 'Mọi việc đang đúng tiến độ. Tiếp tục phát huy!'}{toReview.length ? ` ${toReview.length} việc đang chờ bạn duyệt.` : ''}</p>
             <div className="row" style={{ marginTop: 16, gap: 8 }}>
               {isManager && <button className="btn accent" onClick={() => newTask({})}><L.Plus size={16} />Giao việc mới</button>}
               <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'rgba(255,255,255,.25)' }} onClick={() => go('/my-tasks')}><L.ListTodo size={16} />Việc của tôi</button>
             </div>
-          </div>
-          <div className="hero-stats">
-            <div><b>{projects.length}</b><span>Dự án tham gia</span></div>
-            <div><b>{mine.filter((t) => t.status !== 'done').length}</b><span>Việc được giao</span></div>
-            <div><b>{progressOf(mine)}%</b><span>Tiến độ cá nhân</span></div>
           </div>
         </div>
       </div>
@@ -200,25 +192,6 @@ export default function Dashboard() {
         </div>
 
         <div className="stack">
-          <div className="card card-pad">
-            <div className="row between wrap" style={{ gap: 8, marginBottom: 14, alignItems: 'center' }}>
-              <h3 style={{ fontSize: 15, margin: 0 }}>
-                {isManager ? 'Trạng thái công việc (các dự án tôi quản lý)' : 'Trạng thái việc của tôi'}
-              </h3>
-              <select
-                className="select sm"
-                style={{ maxWidth: 180, fontSize: 12, padding: '3px 8px' }}
-                value={donutProject}
-                onChange={(e) => setDonutProject(e.target.value)}
-              >
-                <option value="all">Tất cả dự án</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-            </div>
-            <StatusDonut tasks={donutTasks} />
-          </div>
           <div className="card card-pad">
             <h3 style={{ fontSize: 15, marginBottom: 12 }}>Lịch deadline</h3>
             <DeadlineHeatmap tasks={scope} />

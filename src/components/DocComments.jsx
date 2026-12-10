@@ -155,7 +155,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
                   width: 7,
                   height: 7,
                   borderRadius: '50%',
-                  background: '#f59e0b',
+                  background: '#b45309',
                   display: 'inline-block',
                 }}
               />
@@ -208,8 +208,8 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
               <div
                 key={c.id}
                 style={{
-                  background: c.resolved ? 'var(--gray-50, #f8fafc)' : '#ffffff',
-                  border: c.resolved ? '1px dashed var(--border)' : '1px solid var(--teal-200, #bbf7d0)',
+                  background: c.resolved ? 'var(--gray-50, #f7fafa)' : '#ffffff',
+                  border: c.resolved ? '1px dashed var(--border)' : '1px solid var(--teal-200, #bfe3cc)',
                   borderRadius: 8,
                   padding: '12px 14px',
                   display: 'flex',
@@ -249,7 +249,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
                       <button
                         type="button"
                         className="btn sm ghost"
-                        style={{ fontSize: 11, padding: '2px 6px', color: c.resolved ? '#64748b' : '#1e8a4c' }}
+                        style={{ fontSize: 11, padding: '2px 6px', color: c.resolved ? '#5d7275' : '#1e8a4c' }}
                         onClick={() => handleToggleResolve(c.id)}
                         title={c.resolved ? 'Mở lại góp ý này' : 'Đánh dấu đã hoàn thành xử lý'}
                       >
@@ -261,13 +261,13 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
                 </div>
 
                 {/* Nội dung comment */}
-                <div style={{ fontSize: 13, lineHeight: 1.5, color: c.resolved ? '#64748b' : '#1e293b', whiteSpace: 'pre-wrap', paddingLeft: 36 }}>
+                <div style={{ fontSize: 13, lineHeight: 1.5, color: c.resolved ? '#5d7275' : '#10282b', whiteSpace: 'pre-wrap', paddingLeft: 36 }}>
                   {c.text}
                 </div>
 
                 {/* Danh sách phản hồi trong luồng (Replies) */}
                 {(c.replies || []).length > 0 && (
-                  <div style={{ marginLeft: 36, paddingLeft: 12, borderLeft: '2px solid var(--teal-200, #99f6e4)', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+                  <div style={{ marginLeft: 36, paddingLeft: 12, borderLeft: '2px solid var(--teal-200, #b9dde0)', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
                     {c.replies.map((r) => {
                       const repAuthor = state.users.find((u) => u.id === r.authorId)
                       return (
@@ -278,7 +278,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
                             <span className="faint small" style={{ fontSize: 10.5 }}>{r.authorRole}</span>
                             <span className="faint small" style={{ fontSize: 10.5, marginLeft: 'auto' }}>{timeAgo(r.createdAt)}</span>
                           </div>
-                          <div style={{ fontSize: 12.5, lineHeight: 1.45, paddingLeft: 26, color: '#334155' }}>
+                          <div style={{ fontSize: 12.5, lineHeight: 1.45, paddingLeft: 26, color: '#10282b' }}>
                             {r.text}
                           </div>
                         </div>
@@ -333,7 +333,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
 
       {/* Khung thêm bình luận mới (thay thế ô ghi chú tĩnh) */}
       {!readOnly && (
-        <div style={{ background: 'var(--gray-50, #f8fafc)', borderRadius: 8, padding: 10, border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ background: 'var(--gray-50, #f7fafa)', borderRadius: 8, padding: 10, border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div className="row" style={{ gap: 6, fontSize: 12, color: 'var(--muted)' }}>
             <Avatar user={me} size={20} />
             <span>Viết bình luận với vai trò: <b>{me.name}</b> ({me.title || 'Chuyên viên'})</span>

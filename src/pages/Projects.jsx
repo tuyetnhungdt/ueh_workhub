@@ -35,7 +35,7 @@ export default function Projects() {
           const canSettings = role === 'manager' || me.role === 'admin' || me.role === 'super_admin'
           return (
             <div key={p.id} className="card proj-card" onClick={() => go('/projects/' + p.id)}>
-              <span className="bar" style={{ background: `linear-gradient(90deg, ${p.color}, var(--orange-500))` }} />
+              <span className="bar" style={{ background: p.color || "var(--teal-600)" }} />
               <div className="row between" style={{ alignItems: 'center' }}>
                 <span className="proj-code">{p.code}</span>
                 <div className="row" style={{ gap: 6, alignItems: 'center' }}>

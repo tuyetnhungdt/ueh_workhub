@@ -145,7 +145,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
                 {cols.map((c, i) => c.gap ? <td key={'g' + i} className="ctb-gap" /> : (
                   <td key={c.w} className={tripWeeks[c.w]?.length ? 'band' : ''}>
                     {(tripWeeks[c.w] || []).map((t) => (
-                      <button key={t.id} type="button" className={'ctb-trip' + (hover === t.id ? ' hl' : '')} style={{ '--c': lecColor[surnameLabel(t.lecturer)] || '#64748b' }}
+                      <button key={t.id} type="button" className={'ctb-trip' + (hover === t.id ? ' hl' : '')} style={{ '--c': lecColor[surnameLabel(t.lecturer)] || '#5d7275' }}
                         onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)} onClick={() => onOpen(t)}
                         title={`${t.lecturer} · ${t.course}\n${fmtDY(tripWindow(t).from)} → ${fmtDY(tripWindow(t).to)}`}>
                         {surnameLabel(t.lecturer)}
@@ -167,7 +167,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
                         {tw && (bl.length > 0 || tripWeeks[c.w]?.length > 0) && <span className="ctb-tw">T{tw.week}</span>}
                         {bl.map((b, k) => (
                           <span key={k} className={'ctb-blk ' + b.src + (b.tripId && hover === b.tripId ? ' hl' : '')}
-                            style={b.src === 'suggest' ? null : { '--c': lecColor[surnameLabel(b.lecturer)] || '#64748b' }}
+                            style={b.src === 'suggest' ? null : { '--c': lecColor[surnameLabel(b.lecturer)] || '#5d7275' }}
                             title={`${b.src === 'suggest' ? 'ĐỀ XUẤT – ' : ''}${b.course}\nGV: ${b.lecturer || 'chưa phân công'}${b.note ? '\n' + b.note : ''}`}>
                             {shortCourse(b.course)}
                           </span>

@@ -142,7 +142,7 @@ export default function UserApprovalModal({ onClose }) {
           {pendingUsers.length > 0 && (
             <span
               className="badge"
-              style={{ background: '#ef4444', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 10 }}
+              style={{ background: '#c62828', color: '#fff', fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 10 }}
             >
               {pendingUsers.length} chờ duyệt
             </span>
@@ -194,7 +194,7 @@ export default function UserApprovalModal({ onClose }) {
           <div>
             {pendingUsers.length === 0 ? (
               <div className="card card-pad empty" style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <L.CheckCircle2 size={44} color="#10b981" style={{ margin: '0 auto 12px' }} />
+                <L.CheckCircle2 size={44} color="#1e8a4c" style={{ margin: '0 auto 12px' }} />
                 <h4 style={{ margin: '0 0 6px' }}>Hàng chờ trống!</h4>
                 <p className="muted small">Không có tài khoản nào đang chờ phê duyệt. Bạn có thể thử nghiệm tạo đơn đăng ký ở tab "Thử đăng ký tài khoản mới".</p>
               </div>
@@ -222,7 +222,7 @@ export default function UserApprovalModal({ onClose }) {
                               <b style={{ fontSize: 16 }}>{u.name}</b>
                               <span
                                 className="badge"
-                                style={{ background: '#fff4e0', color: '#b45309', border: '1px solid #fed7aa', fontSize: 11 }}
+                                style={{ background: '#fff4e0', color: '#b45309', border: '1px solid #f2c9a8', fontSize: 11 }}
                               >
                                 ⏳ Chờ duyệt
                               </span>
@@ -237,15 +237,15 @@ export default function UserApprovalModal({ onClose }) {
                               <div
                                 style={{
                                   marginTop: 8,
-                                  background: '#f8fafc',
+                                  background: '#f7fafa',
                                   padding: '6px 10px',
                                   borderRadius: 6,
                                   fontSize: 12.5,
-                                  color: '#334155',
-                                  border: '1px dashed #cbd5e1',
+                                  color: '#10282b',
+                                  border: '1px dashed #c3cfd0',
                                 }}
                               >
-                                💬 <i>"{u.note}"</i>
+                                <i>"{u.note}"</i>
                               </div>
                             )}
                           </div>
@@ -268,7 +268,7 @@ export default function UserApprovalModal({ onClose }) {
                             type="button"
                             className="btn sm primary"
                             onClick={() => handleApprove(u)}
-                            style={{ background: '#059669', borderColor: '#059669' }}
+                            style={{ background: '#1e8a4c', borderColor: '#1e8a4c' }}
                           >
                             <L.Check size={14} />
                             Phê duyệt & Kích hoạt
@@ -281,7 +281,7 @@ export default function UserApprovalModal({ onClose }) {
                         style={{
                           marginTop: 14,
                           paddingTop: 12,
-                          borderTop: '1px solid #f1f5f9',
+                          borderTop: '1px solid #eef3f3',
                           display: 'flex',
                           flexDirection: 'column',
                           gap: 14,
@@ -348,8 +348,8 @@ export default function UserApprovalModal({ onClose }) {
                                   style={{
                                     padding: '8px 12px',
                                     borderRadius: 6,
-                                    background: checked ? '#f0fdf4' : '#fafafa',
-                                    border: checked ? '1px solid #86efac' : '1px solid #e2e8f0',
+                                    background: checked ? '#e2f4e9' : '#f7fafa',
+                                    border: checked ? '1px solid #bfe3cc' : '1px solid #e3eaeb',
                                     transition: 'all 0.15s ease',
                                   }}
                                 >
@@ -382,7 +382,7 @@ export default function UserApprovalModal({ onClose }) {
                                         </span>
                                         <select
                                           className="select sm"
-                                          style={{ fontWeight: 600, minWidth: 200, borderColor: '#86efac', background: '#fff' }}
+                                          style={{ fontWeight: 600, minWidth: 200, borderColor: '#bfe3cc', background: '#fff' }}
                                           value={pRole}
                                           onChange={(e) => handleProjectRoleChange(u.id, p.id, e.target.value)}
                                         >
@@ -404,19 +404,19 @@ export default function UserApprovalModal({ onClose }) {
                                       style={{
                                         marginTop: 6,
                                         paddingTop: 6,
-                                        borderTop: '1px dashed #bbf7d0',
+                                        borderTop: '1px dashed #bfe3cc',
                                         fontSize: 11,
                                         gap: 8,
                                       }}
                                     >
-                                      <div style={{ color: pRoleCfg.color || '#0369a1' }}>
+                                      <div style={{ color: pRoleCfg.color || '#03616a' }}>
                                         <b>Quyền hạn tại {p.code}:</b> {pRoleCfg.desc || rolePerm.desc || 'Xem và thực hiện công việc được giao'}
                                       </div>
                                       <div className="row" style={{ gap: 6 }}>
-                                        <span className="chip" style={{ fontSize: 10, background: '#dcfce7', color: '#166534' }}>
+                                        <span className="chip" style={{ fontSize: 10, background: '#e2f4e9', color: '#1e8a4c' }}>
                                           {accessibleTabsCount} tab
                                         </span>
-                                        <span className="chip" style={{ fontSize: 10, background: '#dbeafe', color: '#1e40af' }}>
+                                        <span className="chip" style={{ fontSize: 10, background: '#e1f1f2', color: '#024f57' }}>
                                           {accessibleModsCount} phân hệ
                                         </span>
                                       </div>
@@ -505,8 +505,8 @@ export default function UserApprovalModal({ onClose }) {
                                   className="chip"
                                   style={{
                                     fontSize: 11,
-                                    background: '#f1f5f9',
-                                    color: '#1e293b',
+                                    background: '#eef3f3',
+                                    color: '#10282b',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: 4,
@@ -558,17 +558,17 @@ export default function UserApprovalModal({ onClose }) {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {rejectedUsers.map((u) => (
-                  <div key={u.id} className="card card-pad row between wrap" style={{ background: '#fff5f5', borderLeft: '4px solid #ef4444' }}>
+                  <div key={u.id} className="card card-pad row between wrap" style={{ background: '#fff5f5', borderLeft: '4px solid #c62828' }}>
                     <div className="row" style={{ gap: 12 }}>
                       <Avatar user={u} size={40} />
                       <div>
                         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                           <b>{u.name}</b>
-                          <span className="badge" style={{ background: '#fee2e2', color: '#dc2626' }}>Đã từ chối</span>
+                          <span className="badge" style={{ background: '#fdecec', color: '#c62828' }}>Đã từ chối</span>
                         </div>
                         <div className="muted small">{u.title} · {u.email}</div>
                         {u.rejectionReason && (
-                          <div className="small" style={{ color: '#b91c1c', marginTop: 4 }}>
+                          <div className="small" style={{ color: '#c62828', marginTop: 4 }}>
                             <b>Lý do:</b> {u.rejectionReason}
                           </div>
                         )}
@@ -599,7 +599,7 @@ export default function UserApprovalModal({ onClose }) {
 
         {/* TAB 4: SIMULATE NEW REGISTRATION */}
         {activeTab === 'simulate' && (
-          <form onSubmit={handleSimulateSubmit} className="card card-pad" style={{ background: '#f8fafc' }}>
+          <form onSubmit={handleSimulateSubmit} className="card card-pad" style={{ background: '#f7fafa' }}>
             <h4 style={{ margin: '0 0 8px' }}>Mô phỏng nhân sự mới đăng ký tài khoản</h4>
             <p className="muted small" style={{ marginBottom: 16 }}>
               Nhập thông tin nhân sự để kiểm tra luồng: <b>Đăng ký → Tài khoản trạng thái Chờ duyệt → Quản lý dự án duyệt & phân quyền dự án.</b>
@@ -783,8 +783,8 @@ export default function UserApprovalModal({ onClose }) {
                     style={{
                       padding: '10px 12px',
                       borderRadius: 6,
-                      background: itemState.checked ? '#f0fdf4' : '#fafafa',
-                      border: itemState.checked ? '1px solid #86efac' : '1px solid #e2e8f0',
+                      background: itemState.checked ? '#e2f4e9' : '#f7fafa',
+                      border: itemState.checked ? '1px solid #bfe3cc' : '1px solid #e3eaeb',
                     }}
                   >
                     <div className="row between wrap" style={{ gap: 10, alignItems: 'center' }}>
@@ -812,7 +812,7 @@ export default function UserApprovalModal({ onClose }) {
                           <span className="small muted" style={{ fontSize: 11 }}>Vai trò:</span>
                           <select
                             className="select sm"
-                            style={{ fontWeight: 600, minWidth: 180, borderColor: '#86efac' }}
+                            style={{ fontWeight: 600, minWidth: 180, borderColor: '#bfe3cc' }}
                             value={itemState.role}
                             onChange={(e) => {
                               setEditProjectsState((prev) => ({

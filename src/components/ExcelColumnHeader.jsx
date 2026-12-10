@@ -234,7 +234,7 @@ export function ExcelColumnHeader({
               <button
                 type="button"
                 className="btn sm ghost"
-                style={{ width: 22, height: 22, padding: 0, minHeight: 'unset', color: '#64748b' }}
+                style={{ width: 22, height: 22, padding: 0, minHeight: 'unset', color: '#5d7275' }}
                 onClick={() => setActiveMenuCol(null)}
                 title="Đóng menu"
               >
@@ -322,7 +322,7 @@ export function ExcelColumnHeader({
                   <button
                     type="button"
                     className="btn sm ghost"
-                    style={{ fontSize: 10.5, padding: '1px 5px', height: 18, minHeight: 18, color: '#c2410c', fontWeight: 600 }}
+                    style={{ fontSize: 10.5, padding: '1px 5px', height: 18, minHeight: 18, color: '#b85a1d', fontWeight: 600 }}
                     onClick={() => onFilter(null)}
                     title="Xóa bộ lọc cột này"
                   >
@@ -345,7 +345,7 @@ export function ExcelColumnHeader({
                   {valSearch && (
                     <button
                       type="button"
-                      style={{ position: 'absolute', right: 5, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 0, padding: 2, cursor: 'pointer', color: '#94a3b8' }}
+                      style={{ position: 'absolute', right: 5, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 0, padding: 2, cursor: 'pointer', color: '#8fa1a3' }}
                       onClick={() => setValSearch('')}
                     >
                       <L.X size={11} />
@@ -374,7 +374,7 @@ export function ExcelColumnHeader({
                 )}
 
                 {filteredUniqueValues.length === 0 ? (
-                  <div style={{ padding: '8px 10px', fontSize: 12, color: '#94a3b8', textAlign: 'center' }}>
+                  <div style={{ padding: '8px 10px', fontSize: 12, color: '#8fa1a3', textAlign: 'center' }}>
                     Không khớp giá trị nào
                   </div>
                 ) : (
@@ -405,8 +405,8 @@ export function ExcelColumnHeader({
 
               {/* Footer tiện ích */}
               {isFiltered && (
-                <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 11, color: '#64748b' }}>
+                <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid #e3eaeb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 11, color: '#5d7275' }}>
                     Đã chọn {selectedSet ? selectedSet.size : uniqueValues.length}/{uniqueValues.length}
                   </span>
                   <button

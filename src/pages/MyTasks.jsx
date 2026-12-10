@@ -122,20 +122,20 @@ export default function MyTasks({ initialView }) {
 
           {/* 1. Phần Duyệt gửi email */}
           {(reviewSub === 'all' || reviewSub === 'emails') && pendingReminders.length > 0 && (
-            <div className="card" style={{ border: '1px solid #bfdbfe', overflow: 'hidden' }}>
-              <div style={{ background: '#eff6ff', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #dbeafe' }}>
-                <L.MailCheck size={16} color="#1d4ed8" />
-                <b style={{ color: '#1e40af', fontSize: 13.5 }}>Email nhắc việc soạn sẵn chờ duyệt gửi qua Resend ({pendingReminders.length})</b>
+            <div className="card" style={{ border: '1px solid #b9dde0', overflow: 'hidden' }}>
+              <div style={{ background: '#f1f8f8', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #e1f1f2' }}>
+                <L.MailCheck size={16} color="#03616a" />
+                <b style={{ color: '#024f57', fontSize: 13.5 }}>Email nhắc việc soạn sẵn chờ duyệt gửi qua Resend ({pendingReminders.length})</b>
               </div>
-              <div style={{ divideY: '1px solid #f1f5f9' }}>
+              <div style={{ divideY: '1px solid #eef3f3' }}>
                 {pendingReminders.map((r) => (
-                  <div key={r.id} style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #f1f5f9' }}>
+                  <div key={r.id} style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #eef3f3' }}>
                     <div style={{ flexGrow: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span className="badge" style={{ background: '#dbeafe', color: '#1e40af', fontSize: 11, fontWeight: 700 }}>
+                        <span className="badge" style={{ background: '#e1f1f2', color: '#024f57', fontSize: 11, fontWeight: 700 }}>
                           {r.triggerTitle || 'Nhắc việc'}
                         </span>
-                        <b style={{ fontSize: 13.5, color: '#0f172a' }}>{r.subject}</b>
+                        <b style={{ fontSize: 13.5, color: '#10282b' }}>{r.subject}</b>
                       </div>
                       <div className="small muted" style={{ marginTop: 3 }}>
                         Người nhận: <b>{r.to}</b> ({r.recipientName || 'Giảng viên/Phụ trách'}) · Soạn sẵn qua mẫu tự động
@@ -144,7 +144,7 @@ export default function MyTasks({ initialView }) {
                     <button
                       type="button"
                       className="btn sm"
-                      style={{ background: '#2563eb', color: '#fff', border: 'none', fontWeight: 600, gap: 6 }}
+                      style={{ background: '#03616a', color: '#fff', border: 'none', fontWeight: 600, gap: 6 }}
                       onClick={() => setSelectedReminder(r)}
                     >
                       <L.Eye size={14} />
@@ -158,17 +158,17 @@ export default function MyTasks({ initialView }) {
 
           {/* 2. Phần Duyệt thành viên */}
           {(reviewSub === 'all' || reviewSub === 'users') && pendingUsers.length > 0 && (
-            <div className="card" style={{ border: '1px solid #fed7aa', overflow: 'hidden' }}>
-              <div style={{ background: '#fff7ed', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #ffedd5' }}>
-                <L.ShieldCheck size={16} color="#c2410c" />
-                <b style={{ color: '#9a3412', fontSize: 13.5 }}>Thành viên mới đăng ký chờ duyệt & phân quyền ({pendingUsers.length})</b>
+            <div className="card" style={{ border: '1px solid #f2c9a8', overflow: 'hidden' }}>
+              <div style={{ background: '#fef6ef', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #fcebdc' }}>
+                <L.ShieldCheck size={16} color="#b85a1d" />
+                <b style={{ color: '#b85a1d', fontSize: 13.5 }}>Thành viên mới đăng ký chờ duyệt & phân quyền ({pendingUsers.length})</b>
               </div>
               <div>
                 {pendingUsers.map((u) => (
-                  <div key={u.id} style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #f1f5f9' }}>
+                  <div key={u.id} style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #eef3f3' }}>
                     <Avatar user={u} size={32} />
                     <div style={{ flexGrow: 1, minWidth: 0 }}>
-                      <b style={{ fontSize: 13.5, color: '#0f172a' }}>{u.name}</b>
+                      <b style={{ fontSize: 13.5, color: '#10282b' }}>{u.name}</b>
                       <div className="small muted">
                         {u.email} · Đăng ký {timeAgo(u.registeredAt || u.createdAt)} · Vai trò đề nghị: <span className="chip sm">{u.requestedRole || u.role}</span>
                       </div>
@@ -176,7 +176,7 @@ export default function MyTasks({ initialView }) {
                     <button
                       type="button"
                       className="btn sm"
-                      style={{ background: '#ea580c', color: '#fff', border: 'none', fontWeight: 600, gap: 6 }}
+                      style={{ background: '#d4712f', color: '#fff', border: 'none', fontWeight: 600, gap: 6 }}
                       onClick={() => setApprovalOpen(true)}
                     >
                       <L.ShieldCheck size={14} />
@@ -193,7 +193,7 @@ export default function MyTasks({ initialView }) {
             <div>
               {displayedProjects.length ? displayedProjects.map((p) => (
                 <div key={p.id} className="card" style={{ marginBottom: 18, padding: '16px 18px', borderRadius: 12 }}>
-                  <div className="row between wrap" style={{ marginBottom: 10, paddingBottom: 6, borderBottom: '1px solid #f1f5f9' }}>
+                  <div className="row between wrap" style={{ marginBottom: 10, paddingBottom: 6, borderBottom: '1px solid #eef3f3' }}>
                     <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                       <span className="proj-dot" style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />
                       <b style={{ fontSize: 15 }}>{p.name}</b>
@@ -268,7 +268,7 @@ export default function MyTasks({ initialView }) {
                         alignItems: 'center',
                         gap: 6,
                         borderRadius: 8,
-                        borderColor: isSel ? undefined : '#e2e8f0',
+                        borderColor: isSel ? undefined : '#e3eaeb',
                       }}
                       onClick={() => setSelectedProjectId(p.id)}
                     >
@@ -279,7 +279,7 @@ export default function MyTasks({ initialView }) {
                         style={{
                           fontSize: 10.5,
                           padding: '1px 5px',
-                          background: isSel ? 'rgba(255,255,255,0.25)' : '#f1f5f9',
+                          background: isSel ? 'rgba(255,255,255,0.25)' : '#eef3f3',
                           color: isSel ? '#fff' : 'inherit',
                           fontWeight: 700,
                         }}
@@ -330,7 +330,7 @@ export default function MyTasks({ initialView }) {
                     style={{
                       marginBottom: 14,
                       paddingBottom: 10,
-                      borderBottom: '1px solid #f1f5f9',
+                      borderBottom: '1px solid #eef3f3',
                       gap: 8,
                     }}
                   >
@@ -342,7 +342,7 @@ export default function MyTasks({ initialView }) {
                       <span className="chip" style={{ fontSize: 11, fontWeight: 700 }}>
                         {p.code}
                       </span>
-                      <span className="badge" style={{ background: '#f0fdfa', color: '#0f766e', fontSize: 11, fontWeight: 600 }}>
+                      <span className="badge" style={{ background: '#f1f8f8', color: '#03616a', fontSize: 11, fontWeight: 600 }}>
                         {pTasks.length} công việc
                       </span>
                     </div>

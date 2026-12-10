@@ -85,9 +85,9 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
     <Modal
       title={
         <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-          <L.MailCheck size={20} color="#0284c7" />
+          <L.MailCheck size={20} color="#03616a" />
           <span>Kiểm duyệt & Duyệt gửi Email 1-Click (Resend API)</span>
-          <span className="badge" style={{ background: '#e0f2fe', color: '#0369a1', fontSize: 11 }}>
+          <span className="badge" style={{ background: '#e1f1f2', color: '#03616a', fontSize: 11 }}>
             Resend Verified
           </span>
         </div>
@@ -102,7 +102,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
           <button
             type="button"
             className="btn primary"
-            style={{ background: '#0284c7', borderColor: '#0284c7', display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{ background: '#03616a', borderColor: '#03616a', display: 'flex', alignItems: 'center', gap: 6 }}
             onClick={handleSend}
             disabled={sending}
           >
@@ -126,8 +126,8 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
         {reminder && (
           <div
             style={{
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
+              background: '#fff4e0',
+              border: '1px solid #f5d9a8',
               borderRadius: 8,
               padding: '10px 14px',
               display: 'flex',
@@ -136,9 +136,9 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
               fontSize: 13,
             }}
           >
-            <L.AlertCircle size={18} color="#d97706" style={{ flexShrink: 0, marginTop: 1 }} />
+            <L.AlertCircle size={18} color="#b45309" style={{ flexShrink: 0, marginTop: 1 }} />
             <div>
-              <b style={{ color: '#92400e' }}>Mốc kích hoạt tự động (Milestone Trigger):</b>
+              <b style={{ color: '#b45309' }}>Mốc kích hoạt tự động (Milestone Trigger):</b>
               <div style={{ color: '#b45309', marginTop: 2 }}>
                 {reminder.triggerReason || 'Hệ thống phát hiện mốc thời hạn cần thông báo cho Giảng viên.'}
               </div>
@@ -147,7 +147,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
         )}
 
         {/* Tab switchers */}
-        <div className="row between wrap" style={{ gap: 8, borderBottom: '1px solid #e2e8f0', paddingBottom: 8 }}>
+        <div className="row between wrap" style={{ gap: 8, borderBottom: '1px solid #e3eaeb', paddingBottom: 8 }}>
           <div className="seg">
             <button
               type="button"
@@ -181,7 +181,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
         </div>
 
         {/* Email Header Fields */}
-        <div style={{ background: '#f8fafc', padding: 14, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+        <div style={{ background: '#f7fafa', padding: 14, borderRadius: 8, border: '1px solid #e3eaeb' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: '8px 12px', alignItems: 'center', fontSize: 13 }}>
             <span className="muted">Người gửi:</span>
             <input
@@ -223,9 +223,9 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
         {activeTab === 'preview' && (
           <div
             style={{
-              border: '1px solid #cbd5e1',
+              border: '1px solid #c3cfd0',
               borderRadius: 8,
-              background: '#f1f5f9',
+              background: '#eef3f3',
               padding: 16,
               maxHeight: 'min(420px, 45vh)',
               overflowY: 'auto',
@@ -261,7 +261,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
 
         {/* TAB 3: RESEND API SETTINGS */}
         {activeTab === 'settings' && (
-          <div className="card card-pad" style={{ background: '#f8fafc' }}>
+          <div className="card card-pad" style={{ background: '#f7fafa' }}>
             <h4 style={{ margin: '0 0 8px' }}>Cấu hình Kết nối Resend API</h4>
             <p className="muted small" style={{ marginBottom: 14 }}>
               Hệ thống hỗ trợ gửi email trực tiếp qua <b>Resend REST API</b>. Nếu chưa nhập API Key cá nhân, hệ thống sẽ gửi qua chế độ mô phỏng kiểm duyệt (Sandbox).

@@ -89,8 +89,8 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
               style={{
                 textAlign: 'left',
                 cursor: 'pointer',
-                border: template === tpl.id ? '2px solid var(--teal-600)' : '1px solid #e2e8f0',
-                background: template === tpl.id ? '#f0fdfa' : '#ffffff',
+                border: template === tpl.id ? '2px solid var(--teal-600)' : '1px solid #e3eaeb',
+                background: template === tpl.id ? '#f1f8f8' : '#ffffff',
                 transition: 'all 0.15s ease',
               }}
               onClick={() => handleApplyTemplate(tpl.id)}
@@ -127,8 +127,8 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
                 className="card card-pad"
                 style={{
                   padding: '10px 14px',
-                  background: isEnabled ? '#ffffff' : '#f8fafc',
-                  border: isEnabled ? '1px solid #cbd5e1' : '1px dashed #cbd5e1',
+                  background: isEnabled ? '#ffffff' : '#f7fafa',
+                  border: isEnabled ? '1px solid #c3cfd0' : '1px dashed #c3cfd0',
                   opacity: isEnabled ? 1 : 0.65,
                 }}
               >
@@ -163,8 +163,8 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
                         width: 32,
                         height: 32,
                         borderRadius: 8,
-                        background: isEnabled ? 'var(--teal-50)' : '#e2e8f0',
-                        color: isEnabled ? 'var(--teal-700)' : '#94a3b8',
+                        background: isEnabled ? 'var(--teal-50)' : '#e3eaeb',
+                        color: isEnabled ? 'var(--teal-700)' : '#8fa1a3',
                         display: 'grid',
                         placeItems: 'center',
                         flexShrink: 0,
@@ -191,8 +191,8 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
                       className="chip"
                       style={{
                         fontSize: 10.5,
-                        background: baseInfo.category === 'core' ? '#e0f2fe' : '#fef3c7',
-                        color: baseInfo.category === 'core' ? '#0369a1' : '#92400e',
+                        background: baseInfo.category === 'core' ? '#e1f1f2' : '#fff4e0',
+                        color: baseInfo.category === 'core' ? '#03616a' : '#b45309',
                       }}
                     >
                       {baseInfo.category === 'core' ? 'Module Lõi' : 'Đặc thù'}
@@ -216,7 +216,7 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
                   <div style={{ marginTop: 8, paddingLeft: 42 }}>
                     <input
                       className="input sm"
-                      style={{ fontSize: 11.5, color: '#475569', width: '100%' }}
+                      style={{ fontSize: 11.5, color: '#5d7275', width: '100%' }}
                       value={m.customDesc || baseInfo.defaultDesc || ''}
                       onChange={(e) => handleUpdate(m.moduleKey, 'customDesc', e.target.value)}
                       placeholder="Mô tả tóm tắt phân hệ này dùng làm gì..."

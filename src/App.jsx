@@ -144,7 +144,7 @@ function Sidebar({ open, mini, onToggle }) {
               className={cx(path.startsWith('/projects/' + p.id) && 'active')}
               onClick={(e) => { e.preventDefault(); go('/projects/' + p.id) }}
             >
-              <span className="proj-dot" style={{ background: p.color || '#ea580c' }} />
+              <span className="proj-dot" style={{ background: p.color || '#d4712f' }} />
               <span className="proj-name">{p.name}</span>
             </a>
           ))}
@@ -295,8 +295,8 @@ function Notifications({ onSelectReminder }) {
                 <span
                   className="ic"
                   style={{
-                    background: n.reminderId ? '#e0f2fe' : 'var(--teal-50)',
-                    color: n.reminderId ? '#0284c7' : 'var(--teal-700)',
+                    background: n.reminderId ? '#e1f1f2' : 'var(--teal-50)',
+                    color: n.reminderId ? '#03616a' : 'var(--teal-700)',
                   }}
                 >
                   {n.reminderId ? <L.MailCheck size={16} /> : <L.BellRing size={16} />}
@@ -362,9 +362,9 @@ function UserMenu() {
                 className="btn sm"
                 style={{
                   width: '100%',
-                  background: pendingCount > 0 ? '#fee2e2' : '#fff7ed',
-                  color: pendingCount > 0 ? '#b91c1c' : '#c2410c',
-                  borderColor: pendingCount > 0 ? '#fca5a5' : '#fed7aa',
+                  background: pendingCount > 0 ? '#fdecec' : '#fef6ef',
+                  color: pendingCount > 0 ? '#c62828' : '#b85a1d',
+                  borderColor: pendingCount > 0 ? '#f3b4b4' : '#f2c9a8',
                   fontWeight: 600,
                   justifyContent: 'center',
                 }}
@@ -375,7 +375,7 @@ function UserMenu() {
               >
                 <L.ShieldCheck size={15} />
                 Quản lý phê duyệt & phân quyền
-                {pendingCount > 0 && <span className="badge" style={{ background: '#ef4444', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 9 }}>{pendingCount}</span>}
+                {pendingCount > 0 && <span className="badge" style={{ background: '#c62828', color: '#fff', fontSize: 10, padding: '1px 5px', borderRadius: 9 }}>{pendingCount}</span>}
               </button>
             </div>
           )}
@@ -403,7 +403,7 @@ function UserMenu() {
                       <div className="row" style={{ gap: 4, alignItems: 'center' }}>
                         <span style={{ fontSize: 13, fontWeight: 600 }}>{u.name}</span>
                         {isPending && (
-                          <span className="badge" style={{ background: '#fef3c7', color: '#92400e', fontSize: 9.5 }}>
+                          <span className="badge" style={{ background: '#fff4e0', color: '#b45309', fontSize: 9.5 }}>
                             Chờ duyệt
                           </span>
                         )}

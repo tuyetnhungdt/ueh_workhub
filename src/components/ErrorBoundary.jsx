@@ -55,7 +55,7 @@ export default class ErrorBoundary extends React.Component {
             padding: '32px 24px',
             textAlign: 'center',
             background: '#ffffff',
-            border: '1px solid #fed7aa',
+            border: '1px solid #f2c9a8',
             borderRadius: 14,
             boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
           }}
@@ -65,8 +65,8 @@ export default class ErrorBoundary extends React.Component {
               width: 52,
               height: 52,
               borderRadius: '50%',
-              background: '#fff7ed',
-              color: '#ea580c',
+              background: '#fef6ef',
+              color: '#d4712f',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -76,11 +76,11 @@ export default class ErrorBoundary extends React.Component {
             <L.AlertTriangle size={28} />
           </div>
 
-          <h3 style={{ margin: '0 0 8px', fontSize: 18, color: '#9a3412', fontWeight: 700 }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: 18, color: '#b85a1d', fontWeight: 700 }}>
             {this.props.title || 'Đã xảy ra sự cố khi tải nội dung này'}
           </h3>
 
-          <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#64748b', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 20px', fontSize: 13.5, color: '#5d7275', lineHeight: 1.5 }}>
             {this.props.message || 'Hệ thống đã tự động bảo vệ để tránh lỗi màn hình trắng. Bạn có thể bấm thử lại hoặc quay lại trang làm việc.'}
           </p>
 
@@ -117,11 +117,11 @@ export default class ErrorBoundary extends React.Component {
           </div>
 
           {this.state.error && (
-            <details style={{ marginTop: 24, textAlign: 'left', background: '#f8fafc', padding: '10px 14px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12 }}>
-              <summary style={{ cursor: 'pointer', color: '#64748b', fontWeight: 600 }}>
+            <details style={{ marginTop: 24, textAlign: 'left', background: '#f7fafa', padding: '10px 14px', borderRadius: 8, border: '1px solid #e3eaeb', fontSize: 12 }}>
+              <summary style={{ cursor: 'pointer', color: '#5d7275', fontWeight: 600 }}>
                 Chi tiết kỹ thuật
               </summary>
-              <pre style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#dc2626', fontFamily: 'monospace', fontSize: 11.5 }}>
+              <pre style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#c62828', fontFamily: 'monospace', fontSize: 11.5 }}>
                 {this.state.error.toString()}
               </pre>
             </details>

@@ -301,7 +301,7 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
               <optgroup label="Hồ sơ giảng viên">
                 {lecturers.map((l) => <option key={l.id} value={l.id}>{l.fullName} ({l.side || 'Rennes'})</option>)}
               </optgroup>
-              <option value="custom">✏️ Nhập tự do</option>
+              <option value="custom">Nhập tự do</option>
             </select>
           </div>
           <div className="row" style={{ gap: 6, alignItems: 'center' }}>

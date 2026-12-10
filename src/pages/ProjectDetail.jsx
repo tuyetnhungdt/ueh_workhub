@@ -4,7 +4,7 @@ import { useStore, projectRole } from '../data/store.jsx'
 import { canAccessProjectTab, canApproveMembers, getRoleConfig, USER_STATUS, isProjectManager, getUserProjectRole, getDefaultRolePermissions } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { ListView, BoardView, TimelineView } from '../components/TaskViews.jsx'
-import { DeadlineHeatmap, CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
+import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
 import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, timeAgo, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
 import ProjectForm from '../components/ProjectForm.jsx'
@@ -12,7 +12,6 @@ import Workspace from '../modules/Workspace.jsx'
 import WorkflowsView from '../components/WorkflowsView.jsx'
 import CurriculumView from '../components/CurriculumView.jsx'
 import ChecklistReconciliation from '../components/ChecklistReconciliation.jsx'
-import UserApprovalModal from '../components/UserApprovalModal.jsx'
 import { JoinCodeCard } from '../components/JoinProject.jsx'
 import ProjectWorkflow from './ProjectWorkflow.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
@@ -86,7 +85,6 @@ export default function ProjectDetail({ id, tab, sub }) {
   const [f, setF] = useState(emptyFilter)
   const [editing, setEditing] = useState(false)
   const [editTab, setEditTab] = useState('info')
-  const [approvalOpen, setApprovalOpen] = useState(false)
   const p = state.projects.find((x) => x.id === id)
   const userRole = getUserProjectRole(p, me)
   if (!p) return <Empty icon="FolderX" text="Không tìm thấy dự án." />
@@ -146,7 +144,7 @@ export default function ProjectDetail({ id, tab, sub }) {
 
       {!visibleTabs.some((t) => t.id === activeTab) ? (
         <div className="card card-pad empty" style={{ textAlign: 'center', padding: '50px 20px', marginTop: 16 }}>
-          <L.ShieldAlert size={48} color="#ef4444" style={{ margin: '0 auto 12px' }} />
+          <L.ShieldAlert size={48} color="#c62828" style={{ margin: '0 auto 12px' }} />
           <h3 style={{ margin: '0 0 8px' }}>Đề mục bị giới hạn theo vai trò dự án</h3>
           <p className="muted small" style={{ maxWidth: 460, margin: '0 auto 16px', lineHeight: 1.5 }}>
             Vai trò của bạn trong dự án <b>{p.name}</b> là <b>{roleCfg.viName}</b>. Đề mục này không nằm trong danh sách được phép truy cập theo thiết lập phân quyền của dự án.
@@ -172,8 +170,7 @@ export default function ProjectDetail({ id, tab, sub }) {
               members={members}
               isMgr={isMgr}
               initialSubView={sub || (tab === 'workflow' ? 'workflow' : null)}
-              onOpenApproval={() => setApprovalOpen(true)}
-              onOpenProjectPermissions={() => { setEditTab('permissions'); setEditing(true); }}
+              onOpenProjectMembers={() => { setEditTab('members'); setEditing(true); }}
             />
           )}
           {activeTab === 'activity' && <ActivityTab p={p} />}
@@ -184,21 +181,13 @@ export default function ProjectDetail({ id, tab, sub }) {
           <ProjectForm project={p} onClose={() => setEditing(false)} initialTab={editTab} />
         </ErrorBoundary>
       )}
-      {approvalOpen && (
-        <ErrorBoundary>
-          <UserApprovalModal onClose={() => setApprovalOpen(false)} />
-        </ErrorBoundary>
-      )}
     </>
   )
 }
 
-function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpenApproval, onOpenProjectPermissions }) {
+function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpenProjectMembers }) {
   const { openTask } = useUI()
   const risks = tasks.filter((t) => isOverdue(t) || (isDueSoon(t, 3) && t.status === 'todo')).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
-  const doneCount = tasks.filter((t) => t.status === 'done').length
-  const reviewCount = tasks.filter((t) => t.status === 'review').length
-  const overdueCount = tasks.filter(isOverdue).length
 
   const [subView, setSubView] = useState(() => {
     if (initialSubView) return initialSubView
@@ -224,49 +213,14 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
 
   return (
     <div className="stack">
-      {/* Thống kê nhanh chỉ số tiến độ */}
-      <div className="row wrap" style={{ gap: 12 }}>
-        <div className="card card-pad" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--teal-50)', color: 'var(--teal-700)', display: 'grid', placeItems: 'center' }}>
-            <L.CheckCircle2 size={22} />
-          </div>
-          <div>
-            <div className="small faint">Đã hoàn thành</div>
-            <b style={{ fontSize: 19, color: 'var(--teal-800)' }}>{doneCount} / {tasks.length}</b>
-            <div className="small muted">đầu việc dự án</div>
-          </div>
-        </div>
-        <div className="card card-pad" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: '#fff7ed', color: '#ea580c', display: 'grid', placeItems: 'center' }}>
-            <L.Clock size={22} />
-          </div>
-          <div>
-            <div className="small faint">Chờ phê duyệt</div>
-            <b style={{ fontSize: 19, color: '#c2410c' }}>{reviewCount} việc</b>
-            <div className="small muted">quản lý cần xem xét</div>
-          </div>
-        </div>
-        <div className="card card-pad" style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: '#fef2f2', color: '#dc2626', display: 'grid', placeItems: 'center' }}>
-            <L.AlertTriangle size={22} />
-          </div>
-          <div>
-            <div className="small faint">Quá hạn tiến độ</div>
-            <b style={{ fontSize: 19, color: '#b91c1c' }}>{overdueCount} việc</b>
-            <div className="small muted">cần ưu tiên giải quyết</div>
-          </div>
-        </div>
-      </div>
-
       {/* 1. Phần Sơ đồ & Workflow */}
       <ProjectWorkflow projectId={p.id} project={p} isEmbedded={true} />
 
       {/* 2. Phần Chỉ số & Báo cáo tiến độ */}
       <>
-        <div className="ov-grid">
-            <div className="card card-pad"><h3 style={{ fontSize: 15, marginBottom: 12 }}>Lịch deadline</h3><DeadlineHeatmap tasks={tasks} /></div>
-            <div className="card card-pad"><h3 style={{ fontSize: 15, marginBottom: 12 }}>Việc tạo mới vs hoàn thành (theo tuần)</h3><CreatedCompleted tasks={tasks} /></div>
-            <div className="card card-pad"><h3 style={{ fontSize: 15, marginBottom: 14 }}>Trạng thái</h3><StatusDonut tasks={tasks} /></div>
+        <div className="ov-grid two">
+            <div className="card card-pad"><h3 style={{ fontSize: 15, marginBottom: 12 }}>Việc tạo mới và hoàn thành theo tuần</h3><CreatedCompleted tasks={tasks} /></div>
+            <div className="card card-pad"><h3 style={{ fontSize: 15, marginBottom: 14 }}>Trạng thái công việc</h3><StatusDonut tasks={tasks} /></div>
           </div>
 
           <div className="card">
@@ -287,22 +241,8 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
           </div>
 
           <div className="card">
-            <div className="card-head"><h3>Khối lượng công việc theo thành viên</h3></div>
+            <div className="card-head"><h3>Thành viên & khối lượng công việc</h3>{isMgr && <button className="link" onClick={onOpenProjectMembers}>Thêm, đổi vai trò thành viên</button>}</div>
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
-          </div>
-
-          <div>
-            <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <L.Users size={18} color="var(--teal-700)" />
-              Thành viên dự án ({members.length}) & Phân quyền
-            </div>
-            <MembersTab
-              p={p}
-              isMgr={isMgr}
-              tasks={tasks}
-              onOpenApproval={onOpenApproval}
-              onOpenProjectPermissions={onOpenProjectPermissions}
-            />
           </div>
         </>
       </div>
@@ -371,112 +311,3 @@ function ActivityTab({ p }) {
   )
 }
 
-function MembersTab({ p, isMgr, tasks, onOpenApproval, onOpenProjectPermissions }) {
-  const { state, me, setMember, removeMember } = useStore()
-  const toast = useToast()
-  const [add, setAdd] = useState('')
-  const outside = state.users.filter((u) => !p.members.some((m) => m.userId === u.id) && u.status !== USER_STATUS.PENDING && u.status !== USER_STATUS.REJECTED)
-  return (
-    <div className="card">
-      {isMgr && <JoinCodeCard project={p} />}
-      {isMgr && (
-        <div className="row between wrap" style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', gap: 10 }}>
-          <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
-            <select className="select" style={{ maxWidth: 320 }} value={add} onChange={(e) => setAdd(e.target.value)}>
-              <option value="">Chọn nhân sự để thêm vào dự án…</option>
-              {outside.map((u) => <option key={u.id} value={u.id}>{u.name} — {u.title}</option>)}
-            </select>
-            <button className="btn primary" disabled={!add} onClick={() => { setMember(p.id, add, 'member'); setAdd(''); toast('Đã thêm thành viên vào dự án.') }}><L.UserPlus size={16} />Thêm vào dự án</button>
-            <span className="small faint">Thành viên mới thấy ngay các đề mục được phân quyền trong dự án.</span>
-          </div>
-          <div className="row wrap" style={{ gap: 8 }}>
-            {onOpenApproval && (
-              <button
-                type="button"
-                className="btn sm"
-                style={{ background: '#fff7ed', color: '#c2410c', borderColor: '#fed7aa', fontWeight: 600 }}
-                onClick={onOpenApproval}
-              >
-                <L.ShieldCheck size={15} />
-                Quản lý phê duyệt & phân quyền
-              </button>
-            )}
-            {isMgr && onOpenProjectPermissions && (
-              <button
-                type="button"
-                className="btn sm"
-                style={{ background: '#f0fdfa', color: 'var(--teal-700)', borderColor: '#99f6e4', fontWeight: 600 }}
-                onClick={onOpenProjectPermissions}
-              >
-                <L.SlidersHorizontal size={15} />
-                Cài đặt phân quyền đề mục dự án
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      <div className="tbl-wrap">
-        <table className="tbl">
-          <thead><tr><th>Thành viên</th><th>Vai trò</th><th>Đang mở</th><th>Quá hạn</th><th>Hoàn thành</th>{isMgr && <th />}</tr></thead>
-          <tbody>
-            {p.members.map((m) => {
-              const u = state.users.find((x) => x.id === m.userId)
-              if (!u) return null
-              const mt = tasks.filter((t) => t.assigneeIds.includes(u.id))
-              const roleCfg = getRoleConfig(m.role || u.role, p)
-              const projPerms = p.rolePermissions || getDefaultRolePermissions(p)
-
-              return (
-                <tr key={u.id}>
-                  <td>
-                    <div className="row" style={{ gap: 10, alignItems: 'center' }}>
-                      <Avatar user={u} size={36} />
-                      <div>
-                        <b>{u.name}</b>{u.id === me.id && <span className="faint"> (bạn)</span>}
-                        <div className="faint small">{u.email}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    {isMgr && u.id !== me.id ? (
-                      <select
-                        className="select sm"
-                        style={{ minWidth: 170, fontWeight: 600 }}
-                        value={m.role || 'member'}
-                        onChange={(e) => setMember(p.id, u.id, e.target.value)}
-                      >
-                        {Object.entries(projPerms)
-                          .filter(([rKey]) => rKey !== 'lecturer')
-                          .map(([rKey, rVal]) => (
-                            <option key={rKey} value={rKey}>
-                              {rVal.name || getRoleConfig(rKey, p).viName}
-                            </option>
-                          ))}
-                      </select>
-                    ) : (
-                      <span
-                        className="badge"
-                        style={{
-                          background: roleCfg.bg,
-                          color: roleCfg.color,
-                          border: `1px solid ${roleCfg.borderColor || '#cbd5e1'}`,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {roleCfg.viName || roleCfg.name || m.role}
-                      </span>
-                    )}
-                  </td>
-                  <td>{mt.filter((t) => t.status !== 'done').length}</td>
-                  <td className={mt.some(isOverdue) ? 'tone-danger' : ''}>{mt.filter(isOverdue).length || '–'}</td>
-                  <td>{mt.filter((t) => t.status === 'done').length}</td>
-                  {isMgr && <td style={{ textAlign: 'right' }}>{u.id !== me.id && <button className="btn sm danger" onClick={() => confirm(`Xóa ${u.name} khỏi dự án?`) && removeMember(p.id, u.id)}>Xóa</button>}</td>}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}

@@ -127,7 +127,7 @@ export function CreatedCompleted({ tasks, weeks = 8 }) {
           {keys.map((k, i) => (
             <div key={k} className="bar-g" title={`Tuần ${fmtShort(k)}: tạo ${created[i]}, hoàn thành ${done[i]}`}>
               <div className="bar-pair">
-                <i style={{ height: `${(created[i] / nice) * 100}%`, background: '#f2b07e' }} />
+                <i style={{ height: `${(created[i] / nice) * 100}%`, background: '#f2c9a8' }} />
                 <i style={{ height: `${(done[i] / nice) * 100}%`, background: '#6fb3b9' }} />
               </div>
               <span>{fmtShort(k)}</span>
@@ -136,7 +136,7 @@ export function CreatedCompleted({ tasks, weeks = 8 }) {
         </div>
       </div>
       <div className="row small muted" style={{ gap: 16, marginTop: 8 }}>
-        <span className="row" style={{ gap: 6 }}><i className="lg" style={{ background: '#f2b07e' }} />Tạo mới</span>
+        <span className="row" style={{ gap: 6 }}><i className="lg" style={{ background: '#f2c9a8' }} />Tạo mới</span>
         <span className="row" style={{ gap: 6 }}><i className="lg" style={{ background: '#6fb3b9' }} />Hoàn thành</span>
       </div>
     </div>
