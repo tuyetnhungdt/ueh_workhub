@@ -23,7 +23,8 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
   const proj = state.projects.find((p) => p.id === f.projectId)
   const members = (proj?.members || []).map((m) => ({ ...m, u: state.users.find((u) => u.id === m.userId) })).filter((m) => m.u)
   const catId = f.categoryId || proj?.categories[0]?.id || ''
-  const parents = state.tasks.filter((t) => t.projectId === f.projectId && !t.parentId && t.id !== task?.id)
+  // chỉ cho chọn làm "công việc cha" trong đúng hạng mục đang chọn (tránh liệt kê cả ~40 đầu việc của 10 hạng mục)
+  const parents = state.tasks.filter((t) => t.projectId === f.projectId && !t.parentId && t.categoryId === catId && t.id !== task?.id)
 
   if (!managed.length) {
     return <Modal title="Giao việc" onClose={onClose}><div className="callout info"><L.Info size={18} />Chỉ quản lý dự án mới có thể giao việc. Bạn có thể cập nhật trạng thái, checklist và bình luận trong các việc được giao.</div></Modal>
@@ -76,7 +77,7 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
           </select>
         </div>
         <div className="field"><label>Hạng mục</label>
-          <select className="select" value={catId} onChange={(e) => { const o = (proj?.categories || []).find((c) => c.id === e.target.value)?.ownerId; setF((x) => ({ ...x, categoryId: e.target.value, assigneeIds: x.assigneeIds.length || !o ? x.assigneeIds : [o] })) }}>
+          <select className="select" value={catId} onChange={(e) => { const o = (proj?.categories || []).find((c) => c.id === e.target.value)?.ownerId; setF((x) => ({ ...x, categoryId: e.target.value, parentId: null, assigneeIds: x.assigneeIds.length || !o ? x.assigneeIds : [o] })) }}>
             {(proj?.categories || []).map((c) => <option key={c.id} value={c.id}>{c.no}. {c.name}</option>)}
           </select>
         </div>
