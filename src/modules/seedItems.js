@@ -5,6 +5,23 @@ import { REAL_SESSIONS, REAL_TRIPS, REAL_EXPENSES, REAL_EXAMS, REAL_LECTURER_EXT
 
 const T0 = '2026-11-14T00:00:00.000Z'
 const PDF = 'application/pdf'
+const XLS = 'application/vnd.ms-excel'
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const HL = 'Lịch giảng và Học liệu phía Rennes/Lịch giảng và Học liệu phía Rennes/'
+const rf = (rel, type, at = '2026-11-14T00:00:00.000Z') => ({ name: rel.split('/').pop(), rel, type, at })
+// Syllabus & học liệu GV Rennes gửi (file gốc trong thư mục Lịch giảng và Học liệu)
+const SYLLABI = {
+  'Christophe Tavera': [
+    rf(HL + 'Macroeconomics - Prof. Tavera 08.2026/Syllabus Macroeconomics DD UEH August 2026.pdf', PDF),
+    rf(HL + 'Time series econometrics - Tavera 11.2026/Syllabus time series UEH dec 2026.pdf', PDF),
+  ],
+  'Jean-Christophe Poutineau': [
+    rf(HL + 'Money, Banking, and Financial Markets - Prof. Poutineau 07.2026/HCM Syllabus 2026.pdf', PDF),
+    rf(HL + 'Money, Banking, and Financial Markets - Prof. Poutineau 07.2026/2025_Teaching Materials-20260713T042230Z-2-001.zip', 'application/zip'),
+  ],
+  'Franck Martin': [rf('MTE Derivatives 2026 en.docx', DOCX)],
+}
 
 export function buildItems(pid = 'p1') {
   const out = []
@@ -97,7 +114,7 @@ export function buildItems(pid = 'p1') {
     push('lecturers', {
       fullName, side: 'Rennes', academicTitle, email, phone, courses, cohorts: '', specialization, address: ADDR,
       rateEur: 104, contractStatus: 'Chưa có', gradesSent: 'Chưa gửi điểm', docs: [], syllabi: [], files: [LLKH], note: '',
-      ...extra, files: [LLKH, ...(extra.files || [])],
+      ...extra, syllabi: SYLLABI[fullName] || [], files: [LLKH, ...(extra.files || [])],
     }, 'u3')
   })
   // GV UEH — Danh sách giảng viên song bằng (chỉ họ tên, học vị, ngoại ngữ)
@@ -109,9 +126,22 @@ export function buildItems(pid = 'p1') {
 
   /* ---- 3. LỊCH GIẢNG, ĐOÀN CÔNG TÁC, KHẢO THÍ, CHI PHÍ: trích từ file thật ---- */
   REAL_SESSIONS.forEach((r) => push('sessions', r, 'u2'))
-  REAL_EXAMS.forEach((r) => push('exams', r, 'u2'))
+  REAL_EXAMS.forEach((r) => push('exams', r.course === 'Kinh tế vĩ mô' && /tavera/i.test(JSON.stringify(r.files || []))
+    ? { ...r, files: [...r.files, rf(HL + 'Macroeconomics - Prof. Tavera 08.2026/question sheet macroeconomic analysis tavera.pdf', PDF)] } : r, 'u2'))
   REAL_TRIPS.forEach((r) => push('trips', r, 'u3'))
   REAL_EXPENSES.forEach((r) => push('expenses', r, 'u3'))
+
+  /* ---- 4. Văn bản bổ sung (thêm SAU CÙNG để giữ nguyên id các bản ghi đã nạp lên Supabase) ---- */
+  ;[
+    ['Chương trình đào tạo K50 trên UIS (Tài chính – Ngân hàng, Đề án nhân lực quốc tế)', 'UIS-ChuongTrinhDaoTao_FBDPK50.xls', XLS],
+    ['Chương trình đào tạo K51 trên UIS (Tài chính – Ngân hàng, Đề án nhân lực quốc tế)', 'UIS-ChuongTrinhDaoTao_FBDPK51.xls', XLS],
+    ['Chương trình đào tạo K52 trên UIS (Song bằng UEH & Rennes, tiếng Anh toàn phần)', 'K52_UIS-ChuongTrinhDaoTao_FBDPS.xls', XLS],
+    ['Khung đào tạo', 'Khung đào tạo.xlsx', XLSX],
+    ['Đề án nhân lực trình độ quốc tế của TP.HCM', 'Đề án nhân lực TP.HCM.pdf', PDF],
+  ].forEach(([title, rel, type]) => push('docs', {
+    title, docType: 'Khác', number: '', date: '', partner: '', status: '', expiry: '', owner: '', signers: [], docComments: [],
+    files: [rf(rel, type)], note: '',
+  }, 'u2'))
 
   return out
 }

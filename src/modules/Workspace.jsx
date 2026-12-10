@@ -14,6 +14,7 @@ import { buildSections } from './formLayout.js'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
 import CurriculumView, { CurriculumCoursesTab, CurriculumGradingTab } from '../components/CurriculumView.jsx'
+import { TeachingPlanView, CurriculumCompare, ThuChiView } from './PlanViews.jsx'
 import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
@@ -1355,7 +1356,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác', 'Thu – Chi Đề án'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1376,7 +1377,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52', 'Thu – Chi Đề án'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1808,6 +1809,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
+        : m.special === 'sessions' && view === 'Kế hoạch 2026–2027' ? <TeachingPlanView />
+        : m.special === 'sessions' && view === 'Đối chiếu CTĐT K50–K52' ? <CurriculumCompare />
+        : m.id === 'expenses' && view === 'Thu – Chi Đề án' ? <ThuChiView />
         : view === 'Hộp thư' ? <Inbox project={project} m={m} rows={rows} users={users} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.id === 'expenses' && view === 'Theo đoàn công tác' ? <ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} />
@@ -2427,7 +2431,7 @@ export function FilePreview({ file, height = 560, item, onUpdate }) {
     return () => { alive = false; revoke?.() }
   }, [file.path, file.dataUrl, file.name])
 
-  if (err) return <div className="preview-box msg"><L.FileWarning size={22} />{err}</div>
+  if (err) return <div className="preview-box msg">{err === 'Chưa tải file lên' ? <L.FileX size={22} color="var(--muted)" /> : <L.FileWarning size={22} />}{err}</div>
   if (!url) return <div className="preview-box msg" style={{ height: 120 }}><span className="spin" />Đang tải bản xem trước…</div>
 
   return (

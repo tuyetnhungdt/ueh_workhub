@@ -156,18 +156,21 @@ export async function realDocUrl(f) {
   const hit = (f.rel && idx.find((x) => x.rel === f.rel)) || idx.find((x) => normName(x.name) === normName(f.name))
   return hit ? '/__rennes/f/' + encodeURIComponent(hit.rel) : null
 }
-/* Nguồn của file: 'upload' (đã tải lên) | 'real' (văn bản chính thức trong thư mục) | 'sample' (văn bản mẫu) */
+// Bản web (có Supabase) mở file trong kho Storage; bản chạy trên máy đọc thẳng thư mục hồ sơ Rennes.
+const ONLINE = !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+export const MISSING_FILE = 'Chưa tải file lên'
+/* Nguồn của file: 'upload' (đã có trong kho / đã tải lên) | 'real' (file gốc trong thư mục, bản local) | 'missing' (chưa tải file lên) */
 export async function docSource(f) {
-  if (!f) return 'sample'
-  if (f.path || f.dataUrl || f.url) return 'upload'
-  return (await realDocUrl(f)) ? 'real' : 'sample'
+  if (!f || f.missing) return 'missing'
+  if (f.dataUrl || f.url || (f.path && ONLINE)) return 'upload'
+  return (await realDocUrl(f)) ? 'real' : 'missing'
 }
 export const isOffice = (f) => /\.(docx?|xlsx?|pptx?)$/i.test(f?.name || '')
 
 /* Trả về URL xem được của file: { url, revoke } */
 export async function fileUrl(f) {
   if (f.url) return { url: f.url } // văn bản công khai đặt trong public/docs (VD: thư ngỏ tuyển sinh)
-  if (f.path) {
+  if (f.path && ONLINE) {
     const { getSupabase } = await import('../data/store.jsx')
     const sb = await getSupabase()
     const { data, error } = await sb.storage.from('files').createSignedUrl(f.path, 3600)
@@ -178,10 +181,8 @@ export async function fileUrl(f) {
     const real = await realDocUrl(f) // bản LOCAL: lấy đúng văn bản thật trong thư mục hồ sơ Rennes
     if (real) return { url: real }
   }
-  let blob
-  if (f.dataUrl) blob = await (await fetch(f.dataUrl)).blob()
-  else if (isPdf(f)) blob = samplePdf(f.name) // file mẫu của bản demo
-  else throw new Error('File mẫu trong bản demo (chưa có nội dung thật).')
+  if (!f.dataUrl) throw new Error(MISSING_FILE) // không dựng file giả: chưa có file gốc thì báo rõ
+  const blob = await (await fetch(f.dataUrl)).blob()
   const url = URL.createObjectURL(blob)
   return { url, revoke: () => URL.revokeObjectURL(url) }
 }
@@ -194,40 +195,6 @@ export async function openFile(f) {
   } catch (e) { w?.close(); throw e }
 }
 
-/* PDF mẫu nhiều trang (chỉ dùng cho bản demo, để thử xem trước & lướt trang) */
-function samplePdf(name, pages = 4) {
-  const ascii = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[–—]/g, '-').replace(/[^\x20-\x7E]/g, '').replace(/[\\()]/g, '\\$&')
-  const title = ascii(name.replace(/\.pdf$/i, '').replace(/_/g, ' '))
-  const body = [
-    'Tai lieu mau trong ban demo UEH WorkHub.',
-    'Trong ban chinh thuc, day se la noi dung file PDF ban tai len',
-    '(MOA, phu luc, cong van, bien ban, hop dong, ve may bay...).',
-    '',
-    'Dieu 1. Pham vi hop tac',
-    'Hai ben thong nhat trien khai chuong trinh cu nhan song bang.',
-    'Dieu 2. Trach nhiem cac ben',
-    'Moi ben cu dau moi dieu phoi, phoi hop to chuc giang day va khao thi.',
-    'Dieu 3. Tai chinh',
-    'Hoc phi va chi phi van hanh duoc doi soat theo tung hoc ky.',
-  ]
-  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>']
-  const kids = []
-  for (let i = 0; i < pages; i++) {
-    const pageNo = objs.length + 1
-    kids.push(`${pageNo} 0 R`)
-    const lines = body.map((l, k) => `BT /F1 12 Tf 60 ${690 - k * 22} Td (${l}) Tj ET`).join('\n')
-    const stream = `0.01 0.38 0.42 rg 0 772 595 70 re f\n0.83 0.44 0.18 rg 0 766 595 6 re f\n1 1 1 rg BT /F2 18 Tf 50 800 Td (${title.slice(0, 52)}) Tj ET\n0.06 0.16 0.17 rg\nBT /F2 14 Tf 60 725 Td (Trang ${i + 1} / ${pages}) Tj ET\n${lines}\n0.55 0.6 0.6 rg BT /F1 10 Tf 60 40 Td (UEH WorkHub - ban demo - ${title.slice(0, 40)}) Tj ET`
-    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${pageNo + 1} 0 R >>`)
-    objs.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`)
-  }
-  objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages} >>`
-  let out = '%PDF-1.4\n'
-  const offs = objs.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return at })
-  const xref = out.length
-  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')
-  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`
-  return new Blob([out], { type: 'application/pdf' })
-}
 export async function removeFile(f) {
   if (!f.path) return
   const { getSupabase } = await import('../data/store.jsx')

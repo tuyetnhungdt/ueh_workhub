@@ -515,7 +515,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
       const kind = docKind(c.text)
       const file = kind && docs.find((f) => !used.has(f.name) && f.kind === kind)
       if (file) used.add(file.name)
-      return { title: c.text, done: c.done, file: file || { name: `Mẫu – ${c.text.replace(/[\\/]/g, '-')} – ${l.fullName}.pdf`, type: 'application/pdf', sample: true }, missing: !file }
+      return { title: c.text, done: c.done, file: file || { name: '', missing: true }, missing: !file }
     })
     docs.filter((f) => !used.has(f.name)).forEach((f) => out.push({ title: f.name.replace(/\.[a-z0-9]+$/i, ''), file: f, extra: true }))
     return out
@@ -523,14 +523,14 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
   useEffect(() => { setIdx(0) }, [l.id])
   useEffect(() => {
     let alive = true
-    Promise.all(slides.map((s) => (s.file.sample ? 'sample' : docSource(s.file)))).then((r) => alive && setSrc(Object.fromEntries(r.map((v, i) => [i, v]))))
+    Promise.all(slides.map((s) => docSource(s.file))).then((r) => alive && setSrc(Object.fromEntries(r.map((v, i) => [i, v]))))
     return () => { alive = false }
   }, [slides])
   const n = slides.length
   const go = (d) => setIdx((i) => Math.max(0, Math.min(n, i + d)))
   const cur = idx > 0 ? slides[idx - 1] : null
   const fileIdx = cur && !cur.missing ? (l.files || []).findIndex((f) => f.name === cur.file.name) : -1
-  const tag = (i) => (src[i] === 'real' ? <span className="doc-src real">Bản chính thức</span> : src[i] === 'upload' ? <span className="doc-src real">Đã tải lên</span> : <span className="doc-src sample">Văn bản mẫu</span>)
+  const tag = (i) => (src[i] === 'real' ? <span className="doc-src real">Bản chính thức</span> : src[i] === 'upload' ? <span className="doc-src real">Đã tải lên</span> : <span className="doc-src sample">Chưa tải file lên</span>)
   return (
     <div className="card card-pad lec-docs" tabIndex={-1} onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}>
       <div className="row between" style={{ gap: 8, marginBottom: 8 }}>
@@ -567,7 +567,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
           <div className="row between wrap" style={{ gap: 8, marginBottom: 8 }}>
             <div style={{ minWidth: 0 }}>
               <b>{cur.title}</b>
-              <div className="small muted ellipsis">{cur.file.name}{cur.file.source ? ` · ${cur.file.source}` : ''}</div>
+              <div className="small muted ellipsis">{cur.missing ? 'Chưa tải file lên' : cur.file.name}{cur.file.source ? ` · ${cur.file.source}` : ''}</div>
             </div>
             <div className="row" style={{ gap: 6 }}>
               {tag(idx - 1)}
@@ -576,7 +576,17 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
             </div>
           </div>
           
-          {isPdf(cur.file) || isImage(cur.file) ? <FilePreview key={cur.file.name} file={cur.file} height={620} />
+          {cur.missing ? (
+              <div className="preview-box msg" style={{ height: 180, flexDirection: 'column', gap: 10 }}>
+                <L.FileX size={28} color="var(--muted)" />
+                <div>Chưa tải file lên</div>
+                <label className={cx('btn sm primary', uploading && 'busy')} style={{ cursor: 'pointer' }}>
+                  <L.Upload size={14} />{uploading ? 'Đang tải lên…' : 'Tải file lên'}
+                  <input type="file" multiple hidden disabled={uploading} onChange={(e) => { onUpload(Array.from(e.target.files)); e.target.value = '' }} />
+                </label>
+              </div>
+            )
+            : isPdf(cur.file) || isImage(cur.file) ? <FilePreview key={cur.file.name} file={cur.file} height={620} />
             : (
               <div className="preview-box msg" style={{ height: 220, flexDirection: 'column', gap: 10 }}>
                 <L.FileText size={30} color="var(--teal-700)" />
