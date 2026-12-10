@@ -1,19 +1,14 @@
--- UEH WorkHub – TẠO SẴN 4 TÀI KHOẢN người phụ trách Song bằng UEH – Rennes (ĐĂNG NHẬP NHANH: bấm tên là vào)
--- Chạy trong Supabase → SQL Editor → Run (SAU schema.sql, security.sql, seed-rennes.sql). Chạy lại nhiều lần không tạo trùng.
---
--- 1) Sửa dòng có dấu ← : đặt MẬT KHẨU CHUNG cho 4 tài khoản (tự chọn, ≥ 8 ký tự).
--- 2) Trên Vercel đặt biến môi trường VITE_QUICK_LOGIN_KEY = đúng mật khẩu đó, rồi deploy lại.
---    → Trang đăng nhập hiện 4 người, bấm vào tên là vào, không phải gõ gì.
--- LƯU Ý: mật khẩu chung nằm trong mã web nên AI MỞ ĐƯỢC TRANG WEB CŨNG VÀO ĐƯỢC như 4 người này.
---    Khi muốn mỗi người có mật khẩu riêng: đổi v_password thành chuỗi khác + xóa biến VITE_QUICK_LOGIN_KEY.
--- Sau khi chạy file này, chạy tiếp supabase/real-data.sql để gắn công việc/dữ liệu đúng người.
+-- UEH WorkHub – TẠO SẴN 4 TÀI KHOẢN người phụ trách Song bằng UEH – Rennes (bấm tên là vào, KHÔNG cần mật khẩu)
+-- Chạy MỘT LẦN trong Supabase → SQL Editor → Run (sau schema.sql, security.sql, seed-rennes.sql). Không cần sửa gì.
+-- Chạy lại nhiều lần không tạo trùng. Sau đó chạy tiếp supabase/real-data.sql để gắn công việc/dữ liệu đúng người.
+-- LƯU Ý: khóa ngầm nằm trong mã web nên ai mở được trang web cũng vào được như 4 người này.
 
 create temp table if not exists _tai_khoan (ten text, email text, ghi_chu text) on commit preserve rows;
 truncate _tai_khoan;
 
 do $$
 declare
-  v_password text := 'ĐẶT-MẬT-KHẨU-CHUNG-Ở-ĐÂY';  -- ← sửa
+  v_password text := 'rennes-cd0159694af063b4a5501f94';  -- khóa ngầm, trùng QUICK_KEY trong src/pages/Login.jsx (không ai phải gõ)
   p record;
   v_uid uuid;
   v_pid text;
@@ -26,7 +21,6 @@ begin
     ('Đào Thị Tuyết Nhung',       'tuyetnhungdt@ueh.edu.vn', 'Trợ lý',         'assistant',       'assistant',       '#0891b2')
   ) as t(name, email, title, sys_role, proj_role, color) loop
 
-    if length(v_password) < 8 or v_password like 'ĐẶT-%' then raise exception 'Hãy sửa v_password (≥ 8 ký tự) ở đầu file trước khi chạy.'; end if;
     select id into v_uid from auth.users where lower(email) = p.email limit 1;
 
     if v_uid is null then

@@ -5,8 +5,9 @@ import { getRoleConfig, normalizeRole, USER_STATUS, ROLES } from '../data/rbac.j
 import { Avatar, Modal } from '../components/ui.jsx'
 import { buildSeed, SEED_USERS } from '../data/seed.js'
 
-// Đăng nhập nhanh: bấm vào tên là vào (mật khẩu chung đặt ở biến môi trường VITE_QUICK_LOGIN_KEY trên Vercel)
-const QUICK_KEY = import.meta.env.VITE_QUICK_LOGIN_KEY
+// Bấm tên là vào, không cần mật khẩu: web tự dùng khóa ngầm này (trùng v_password trong supabase/create-accounts.sql).
+// Khóa nằm trong mã web nên KHÔNG bí mật — ai mở được trang web cũng vào được như 4 người này.
+const QUICK_KEY = import.meta.env.VITE_QUICK_LOGIN_KEY || 'rennes-cd0159694af063b4a5501f94'
 
 export default function Login() {
   const store = useStore()
@@ -15,10 +16,9 @@ export default function Login() {
   const [showForm, setShowForm] = useState(false)
   const quickLogin = async (u) => {
     setErr('')
-    if (!QUICK_KEY) return setErr('Chưa cấu hình đăng nhập nhanh (biến VITE_QUICK_LOGIN_KEY). Dùng "Đăng nhập bằng email & mật khẩu".')
     setBusy(true)
     try { await store.signIn(u.email, QUICK_KEY) }
-    catch (x) { setErr(/invalid login/i.test(x.message || '') ? `Tài khoản ${u.email} chưa được tạo hoặc đã đổi mật khẩu riêng. Hãy đăng nhập bằng email & mật khẩu.` : x.message) }
+    catch (x) { setErr(/invalid login/i.test(x.message || '') ? `Tài khoản ${u.email} chưa được tạo trên Supabase. Quản trị cần chạy supabase/create-accounts.sql một lần.` : x.message) }
     finally { setBusy(false) }
   }
   const [tab, setTab] = useState('in')
@@ -138,7 +138,6 @@ export default function Login() {
               })}
             </div>
             {quick && err && <div className="callout review" style={{ marginTop: 12 }}><L.CircleAlert size={18} color="var(--orange-600)" style={{ flexShrink: 0 }} />{err}</div>}
-            {quick && <button type="button" className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => { setShowForm(true); setErr('') }}>Đăng nhập bằng email & mật khẩu</button>}
           </>
         ) : (
           <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
