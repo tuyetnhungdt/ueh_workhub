@@ -139,3 +139,7 @@
 /* thân hộp thoại là cột flex: không cho khối con bị ép co (khung "Liên kết dữ liệu" từng bị co còn 1px) */
 .modal-body > * { flex-shrink: 0; }
 .modal .tlb { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* thanh trên cùng: tiêu đề/ngày không bị bóp thành cột chữ dọc khi màn hình hẹp */
+.topbar > .grow { min-width: 140px !important; }
+.topbar .crumbs, .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .search { flex: 0 1 340px; min-width: 160px; }

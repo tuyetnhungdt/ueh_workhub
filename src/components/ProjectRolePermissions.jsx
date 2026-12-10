@@ -3,10 +3,13 @@ import * as L from 'lucide-react'
 import { PROJECT_TABS_METADATA, DEFAULT_PROJECT_ROLES, getDefaultRolePermissions, getRoleConfig } from '../data/rbac.js'
 import { MODULE_CATALOG } from '../modules/moduleCatalog.js'
 import { Icon } from './ui.jsx'
+import { useStore } from '../data/store.jsx'
 
 export default function ProjectRolePermissions({ project, modulesConfig = [], value = {}, onChange }) {
   // Đảm bảo value đã được khởi tạo từ defaults
   const permissions = Object.keys(value).length > 0 ? value : getDefaultRolePermissions(project)
+  const { state } = useStore()
+  const usersById = Object.fromEntries((state?.users || []).map((u) => [u.id, u]))
   const [selectedRoleId, setSelectedRoleId] = useState('program_officer')
   const [newRoleModal, setNewRoleModal] = useState(false)
   const [newRoleName, setNewRoleName] = useState('')
@@ -29,6 +32,8 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
   const isManagerRole = selectedRoleId === 'manager' || currentRole.isManager
 
   // Đếm số thành viên trong dự án có vai trò này
+  // tên người giữ vai trò: phân biệt các vai trò cùng tên hiển thị
+  const holders = (rId) => (project?.members || []).filter((m) => m.role === rId).map((m) => (usersById[m.userId]?.name || '').replace(/^(TS|ThS|PGS|GS)\.\s*/, '').split(' ').pop()).filter(Boolean).join(', ')
   const countMembersWithRole = (rId) => {
     return (project?.members || []).filter((m) => m.role === rId).length
   }
@@ -130,35 +135,12 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Banner hướng dẫn */}
-      <div
-        className="card card-pad"
-        style={{
-          background: 'var(--teal-50)',
-          border: '1px solid #b9dde0',
-          padding: '12px 16px',
-        }}
-      >
-        <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
-          <L.ShieldCheck size={22} color="var(--teal-700)" style={{ flexShrink: 0, marginTop: 2 }} />
-          <div>
-            <b style={{ color: '#03616a', fontSize: 13.5 }}>
-              Ma trận Phân quyền Đề mục theo Vai trò Dự án
-            </b>
-            <p className="small muted" style={{ margin: '4px 0 0', lineHeight: 1.45 }}>
-              Mỗi dự án có vai trò và phạm vi nghiệp vụ riêng biệt. Tại đây, bạn có thể thiết lập chính xác các{' '}
-              <b>Tab dự án</b> và <b>Phân hệ Bàn làm việc</b> mà từng vai trò được phép truy cập trong phạm vi dự án này.
-            </p>
-          </div>
-        </div>
-      </div>
+      <div className="small muted">Chọn vai trò, rồi tick các tab và phân hệ vai trò đó được xem trong dự án này.</div>
 
       {/* Roster / Role Pills Selector */}
       <div>
         <div className="row between wrap" style={{ gap: 8, alignItems: 'center', marginBottom: 8 }}>
-          <label className="small muted" style={{ fontWeight: 600 }}>
-            Chọn vai trò cần cấu hình quyền hạn ({roleKeys.length} vai trò trong dự án):
-          </label>
+          <label className="small muted" style={{ fontWeight: 600 }}>Vai trò</label>
           <button
             type="button"
             className="btn sm"
@@ -166,12 +148,16 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
             onClick={() => setNewRoleModal(true)}
           >
             <L.Plus size={13} />
-            + Thêm vai trò đặc thù cho dự án
+            Thêm vai trò
           </button>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {roleKeys.map((rId) => {
+          {roleKeys.filter((rId) => {
+            // ẩn vai trò trùng tên với vai trò khác mà không ai giữ (vd. 'member' cùng tên 'Trợ lý')
+            const nm = permissions[rId]?.name
+            return countMembersWithRole(rId) > 0 || rId === selectedRoleId || !roleKeys.some((o) => o !== rId && permissions[o]?.name === nm)
+          }).map((rId) => {
             const rInfo = permissions[rId] || {}
             const cfg = getRoleConfig(rId, project)
             const isSelected = selectedRoleId === rId
@@ -212,7 +198,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                     style={{ fontSize: 10, padding: '1px 5px', background: '#e3eaeb', color: '#5d7275' }}
                     title={`${memberCount} nhân sự đang giữ vai trò này trong dự án`}
                   >
-                    {memberCount} TV
+                    {holders(rId)}
                   </span>
                 )}
                 {rInfo.isCustom && (
