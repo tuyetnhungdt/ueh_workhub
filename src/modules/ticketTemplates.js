@@ -1,5 +1,5 @@
 // Bộ hồ sơ mua vé máy bay cho GV Rennes, dựng từ file gốc
-// (Tài chính và Quyết toán/…/Tavera - 23-30_08_2026/HĐ - Máy bay Rennes đợt 1.pdf & BBNT - Máy bay Rennes đợt 1.pdf):
+// (Tài chính và Quyết toán/…/Tavera - 23-30_08_2026/Tavera_Hợp đồng mua vé máy bay_08.2026.pdf & Tavera_Biên bản nghiệm thu vé máy bay_08.2026.pdf):
 //  - ticketContract : Hợp đồng dịch vụ (V/v: Cung cấp vé máy bay)
 //  - ticketHandover : Biên bản bàn giao vé máy bay
 //  - ticketAccept   : Biên bản nghiệm thu và thanh lý hợp đồng dịch vụ
@@ -292,7 +292,7 @@ export const TICKET_TEMPLATES = {
   ticketContract: {
     ...base, id: 'ticketContract',
     name: 'Hợp đồng dịch vụ cung cấp vé máy bay',
-    source: 'HĐ - Máy bay Rennes đợt 1.pdf',
+    source: 'Tavera_Hợp đồng mua vé máy bay_08.2026.pdf',
     desc: 'Hợp đồng trọn gói với đại lý vé; giá trị và số tiền bằng chữ tự tính.',
     fileName: (d) => `Hop_dong_dich_vu_ve_may_bay_${base.fileTag(d)}`,
     titleOf: (d) => `Hợp đồng dịch vụ vé máy bay ${d.contractNo || ''}`,
@@ -302,7 +302,7 @@ export const TICKET_TEMPLATES = {
   ticketHandover: {
     ...base, id: 'ticketHandover',
     name: 'Biên bản bàn giao vé máy bay',
-    source: 'BBNT - Máy bay Rennes đợt 1.pdf (trang 1–2)',
+    source: 'Tavera_Biên bản nghiệm thu vé máy bay_08.2026.pdf (trang 1–2)',
     desc: 'Bàn giao vé điện tử & mã đặt chỗ; hành khách và giờ bay lấy từ chuyến công tác.',
     fileName: (d) => `Bien_ban_ban_giao_ve_${base.fileTag(d)}`,
     titleOf: (d) => `Biên bản bàn giao vé máy bay – HĐ ${d.contractNo || ''}`,
@@ -312,7 +312,7 @@ export const TICKET_TEMPLATES = {
   ticketAccept: {
     ...base, id: 'ticketAccept',
     name: 'Biên bản nghiệm thu & thanh lý HĐ vé máy bay',
-    source: 'BBNT - Máy bay Rennes đợt 1.pdf (trang 3–4)',
+    source: 'Tavera_Biên bản nghiệm thu vé máy bay_08.2026.pdf (trang 3–4)',
     desc: 'Nghiệm thu và thanh lý hợp đồng dịch vụ vé máy bay.',
     fileName: (d) => `Bien_ban_nghiem_thu_thanh_ly_${base.fileTag(d)}`,
     titleOf: (d) => `Biên bản nghiệm thu & thanh lý – HĐ ${d.contractNo || ''}`,

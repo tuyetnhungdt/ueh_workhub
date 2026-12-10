@@ -1415,26 +1415,26 @@ export const REAL_TRIPS = [
   "steps": [],
   "files": [
    {
-    "name": "Invoice_BK4277_ChristoplePoutineau.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Invoice_BK4277_ChristoplePoutineau.pdf",
+    "name": "Poutineau_Hóa đơn khách sạn_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_Hóa đơn khách sạn_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Poutineau_BOARDING PASS.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_BOARDING PASS.pdf",
+    "name": "Poutineau_Thẻ lên máy bay_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_Thẻ lên máy bay_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Poutineau_FactureAirFrance09032026.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_FactureAirFrance09032026.pdf",
+    "name": "Poutineau_Hóa đơn vé máy bay_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_Hóa đơn vé máy bay_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Hóa đơn_in đề KGTK Poutineau.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/In ấn/Hóa đơn_in đề KGTK Poutineau.pdf",
+    "name": "Poutineau_Hóa đơn in đề thi_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/In ấn/Poutineau_Hóa đơn in đề thi_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1475,56 +1475,56 @@ export const REAL_TRIPS = [
   "steps": [],
   "files": [
    {
-    "name": "Vé máy bay -H9Q9DX-TAVERA-en-US-da99de64-2cae-4abd-8d5b-d07c723a75a8.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Vé máy bay -H9Q9DX-TAVERA-en-US-da99de64-2cae-4abd-8d5b-d07c723a75a8.pdf",
+    "name": "Tavera_Vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Boarding pass_Tavera.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Boarding pass_Tavera.pdf",
+    "name": "Tavera_Thẻ lên máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Thẻ lên máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Boarding pass_Documents-d’embarquement-2 tavera ho chi minh vers paris 30 aout 2026.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Boarding pass_Documents-d’embarquement-2 tavera ho chi minh vers paris 30 aout 2026.pdf",
+    "name": "Tavera_Thẻ lên máy bay chiều về_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Thẻ lên máy bay chiều về_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Hóa đơn_Tavera_vé mb_1C26TKA_00004110.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Hóa đơn_Tavera_vé mb_1C26TKA_00004110.pdf",
+    "name": "Tavera_Hóa đơn vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Hóa đơn vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "HĐ - Máy bay Rennes đợt 1.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/HĐ - Máy bay Rennes đợt 1.pdf",
+    "name": "Tavera_Hợp đồng mua vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Hợp đồng mua vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "TTHĐ - Máy bay Rennes đợt 1.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/TTHĐ - Máy bay Rennes đợt 1.pdf",
+    "name": "Tavera_Thương thảo hợp đồng mua vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Thương thảo hợp đồng mua vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "BBNT - Máy bay Rennes đợt 1.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/BBNT - Máy bay Rennes đợt 1.pdf",
+    "name": "Tavera_Biên bản nghiệm thu vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Biên bản nghiệm thu vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Tavera_ RESERVATION_UEH BOUTIQUE HOTEL.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_ RESERVATION_UEH BOUTIQUE HOTEL.pdf",
+    "name": "Tavera_Phiếu đặt phòng UEH Boutique Hotel_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Phiếu đặt phòng UEH Boutique Hotel_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Tavera_hợp đồng.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_hợp đồng.pdf",
+    "name": "Tavera_Hợp đồng thỉnh giảng.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Hợp đồng thỉnh giảng.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1565,26 +1565,26 @@ export const REAL_TRIPS = [
   "steps": [],
   "files": [
    {
-    "name": "Hóa đơn vé - Tavera tự mua.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Hóa đơn vé - Tavera tự mua.pdf",
+    "name": "Tavera_Hóa đơn vé máy bay (tự mua)_11.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Hóa đơn vé máy bay (tự mua)_11.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Có thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Có thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Tavera_Bảng kê thanh toán sinh hoạt phí (có thuế)_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Bảng kê thanh toán sinh hoạt phí (có thuế)_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Không thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Không thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Tavera_Bảng kê thanh toán sinh hoạt phí (không thuế)_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Bảng kê thanh toán sinh hoạt phí (không thuế)_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Tavera_t11_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_t11_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.docx",
+    "name": "Tavera_Phiếu đặt phòng UEH Boutique Hotel_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Phiếu đặt phòng UEH Boutique Hotel_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1625,26 +1625,26 @@ export const REAL_TRIPS = [
   "steps": [],
   "files": [
    {
-    "name": "MARTIN FRANCK PIERRE MR 7382323721091.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/MARTIN FRANCK PIERRE MR 7382323721091.pdf",
+    "name": "Martin_Vé máy bay_11.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Vé máy bay_11.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Hóa đơn_Vé mb_ Martin_1C26TKA_00005320.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Hóa đơn_Vé mb_ Martin_1C26TKA_00005320.pdf",
+    "name": "Martin_Hóa đơn vé máy bay_11.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Hóa đơn vé máy bay_11.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Martin_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Martin_Bảng kê thanh toán sinh hoạt phí_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Bảng kê thanh toán sinh hoạt phí_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Martin_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.doc",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.doc",
+    "name": "Martin_Phiếu đặt phòng UEH Boutique Hotel_11.2026.doc",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Phiếu đặt phòng UEH Boutique Hotel_11.2026.doc",
     "type": "application/msword",
     "at": "2026-11-14T00:00:00.000Z"
    },
@@ -1691,38 +1691,38 @@ export const REAL_TRIPS = [
   "steps": [],
   "files": [
    {
-    "name": "EN9XIY-RONDEAU FABIEN MR.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/EN9XIY-RONDEAU FABIEN MR.pdf",
+    "name": "Rondeau_Vé máy bay_12.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Vé máy bay_12.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Hóa đơn_Vé mb_Rondeau_1C26TKA_00005301.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Hóa đơn_Vé mb_Rondeau_1C26TKA_00005301.pdf",
+    "name": "Rondeau_Hóa đơn vé máy bay_12.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Hóa đơn vé máy bay_12.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Rondeau_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Rondeau_Bảng kê thanh toán sinh hoạt phí_12.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Bảng kê thanh toán sinh hoạt phí_12.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Rondeau_hợp đồng.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_hợp đồng.pdf",
+    "name": "Rondeau_Hợp đồng thỉnh giảng.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Hợp đồng thỉnh giảng.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Rondeau_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL (1).pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL (1).pdf",
+    "name": "Rondeau_Phiếu đặt phòng UEH Boutique Hotel_12.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Phiếu đặt phòng UEH Boutique Hotel_12.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    },
    {
-    "name": "Rondeau_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.doc",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_PHIẾU ĐẶT PHÒNG UEH BOUTIQUE HOTEL.doc",
+    "name": "Rondeau_Phiếu đặt phòng UEH Boutique Hotel_12.2026.doc",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Phiếu đặt phòng UEH Boutique Hotel_12.2026.doc",
     "type": "application/msword",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1796,8 +1796,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Hóa đơn_in đề KGTK Poutineau.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/In ấn/Hóa đơn_in đề KGTK Poutineau.pdf",
+    "name": "Poutineau_Hóa đơn in đề thi_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/In ấn/Poutineau_Hóa đơn in đề thi_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1819,8 +1819,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Poutineau_FactureAirFrance09032026.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_FactureAirFrance09032026.pdf",
+    "name": "Poutineau_Hóa đơn vé máy bay_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_Hóa đơn vé máy bay_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1843,8 +1843,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Invoice_BK4277_ChristoplePoutineau.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Invoice_BK4277_ChristoplePoutineau.pdf",
+    "name": "Poutineau_Hóa đơn khách sạn_07.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Poutineau - 08_2026/Poutineau_Hóa đơn khách sạn_07.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1866,8 +1866,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Hóa đơn_Tavera_vé mb_1C26TKA_00004110.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Hóa đơn_Tavera_vé mb_1C26TKA_00004110.pdf",
+    "name": "Tavera_Hóa đơn vé máy bay_08.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Hóa đơn vé máy bay_08.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1889,8 +1889,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Hóa đơn vé - Tavera tự mua.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Hóa đơn vé - Tavera tự mua.pdf",
+    "name": "Tavera_Hóa đơn vé máy bay (tự mua)_11.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Hóa đơn vé máy bay (tự mua)_11.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1913,8 +1913,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Có thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Có thuế_Tavera_T11_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Tavera_Bảng kê thanh toán sinh hoạt phí (có thuế)_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 02-08_11_26/Tavera_Bảng kê thanh toán sinh hoạt phí (có thuế)_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1936,8 +1936,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Hóa đơn_Vé mb_ Martin_1C26TKA_00005320.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Hóa đơn_Vé mb_ Martin_1C26TKA_00005320.pdf",
+    "name": "Martin_Hóa đơn vé máy bay_11.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Hóa đơn vé máy bay_11.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1960,8 +1960,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Martin_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Martin_Bảng kê thanh toán sinh hoạt phí_11.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Martin - 30_11-06_12_26/Martin_Bảng kê thanh toán sinh hoạt phí_11.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -1983,8 +1983,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Hóa đơn_Vé mb_Rondeau_1C26TKA_00005301.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Hóa đơn_Vé mb_Rondeau_1C26TKA_00005301.pdf",
+    "name": "Rondeau_Hóa đơn vé máy bay_12.2026.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Hóa đơn vé máy bay_12.2026.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -2007,8 +2007,8 @@ export const REAL_EXPENSES = [
   "checks": [],
   "files": [
    {
-    "name": "Rondeau_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_BẢNG KÊ THANH TOÁN VIE-ENG.docx",
+    "name": "Rondeau_Bảng kê thanh toán sinh hoạt phí_12.2026.docx",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Bảng kê thanh toán sinh hoạt phí_12.2026.docx",
     "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -2039,8 +2039,8 @@ export const REAL_LECTURER_EXTRA = {
   "contractStatus": "Đã ký HĐ",
   "files": [
    {
-    "name": "Rondeau_hợp đồng.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_hợp đồng.pdf",
+    "name": "Rondeau_Hợp đồng thỉnh giảng.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Rondeau - 05-13_12_26/Rondeau_Hợp đồng thỉnh giảng.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }
@@ -2053,8 +2053,8 @@ export const REAL_LECTURER_EXTRA = {
   "contractStatus": "Đã ký HĐ",
   "files": [
    {
-    "name": "Tavera_hợp đồng.pdf",
-    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_hợp đồng.pdf",
+    "name": "Tavera_Hợp đồng thỉnh giảng.pdf",
+    "rel": "Tài chính và Quyết toán/Tài chính và Quyết toán/Tavera - 23-30_08_2026/Tavera_Hợp đồng thỉnh giảng.pdf",
     "type": "application/pdf",
     "at": "2026-11-14T00:00:00.000Z"
    }

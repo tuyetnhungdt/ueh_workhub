@@ -96,7 +96,7 @@ export const DOC_MATCH = [
   { key: 'cv', re: /\bcv\b|llkh|ly lich|curriculum/ },
   { key: 'degree', re: /bang cap|van bang|diploma|degree|xac nhan nang luc/ },
   { key: 'passport', re: /passport|ho chieu|passeport/ },
-  { key: 'contract', re: /hop dong|hdtg|(^|[^a-z])hd([^a-z]|$)|thinh giang|contract|agreement/ },
+  { key: 'contract', re: /^(?!.*mua ve).*(hop dong|hdtg|(^|[^a-z])hd([^a-z]|$)|thinh giang|contract|agreement)/ },
   { key: 'tax', re: /bang ke thanh toan|thue|tncn|tax/ },
   { key: 'grades', re: /bang diem|grade|transcript|notes/ },
 ]
