@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import * as L from 'lucide-react'
-import { toISODate, todayStr, isOverdue, fmtDate, STATUS, PRIORITY } from '../lib/utils.js'
+import { toISODate, todayStr, isOverdue, fmtDate, STATUS, PRIORITY, taskTitle } from '../lib/utils.js'
 import { Avatar } from './ui.jsx'
 
 /**
@@ -311,7 +311,7 @@ export default function WeeklyTimelineView({ tasks = [], state, me, openWork, op
                             marginBottom: 8,
                           }}
                         >
-                          {t.title}
+                          {taskTitle(t)}
                         </div>
 
                         {/* Bottom row: Status & Late warning */}

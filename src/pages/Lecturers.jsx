@@ -939,21 +939,21 @@ function Courses({ l, sessions, onSave, projectId }) {
               className={calCohort === 'all' ? 'on' : ''}
               onClick={() => setCalCohort('all')}
             >
-              Tất cả khóa ({sessions.length})
+              Tất cả khóa
             </button>
             <button
               type="button"
               className={calCohort === 'K50–K51' ? 'on' : ''}
               onClick={() => setCalCohort('K50–K51')}
             >
-              Khóa K50–K51 ({k50Count})
+              Khóa K50–K51
             </button>
             <button
               type="button"
               className={calCohort === 'K52' ? 'on' : ''}
               onClick={() => setCalCohort('K52')}
             >
-              Khóa K52 ({k52Count})
+              Khóa K52
             </button>
           </div>
         </div>

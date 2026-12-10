@@ -152,3 +152,6 @@ export function formatProjectCode(rawCode) {
   }
   return `${normalized.slice(0, 4)}-${normalized.slice(4)}`
 }
+
+// Tiêu đề hiển thị: bỏ tiền tố "[K50–K51]" / "[K52]" ở đầu khi công việc đã có nhãn khóa (teachingGroup) riêng
+export const taskTitle = (t) => (t?.teachingGroup ? String(t.title || '').replace(/^\s*\[[^\]]*\]\s*/, '') : t?.title || '')

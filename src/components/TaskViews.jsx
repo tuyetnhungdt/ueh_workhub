@@ -4,7 +4,7 @@ import { useStore, projectRole } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, AvatarStack, Deadline, Icon, PriorityIcon, StatusCircle, Tags, Empty, Modal } from './ui.jsx'
 import { CADENCE } from '../data/rennes.js'
-import { byUrgency, urgencyCmp, STATUSES, STATUS, PRIORITIES, addDays, cx, daysUntil, isOverdue, progressOf, toISODate, todayStr, fmtShort } from '../lib/utils.js'
+import { byUrgency, urgencyCmp, STATUSES, STATUS, PRIORITIES, addDays, cx, daysUntil, isOverdue, progressOf, toISODate, todayStr, fmtShort, taskTitle } from '../lib/utils.js'
 
 /* ---------- Quyền ---------- */
 export function usePerms() {
@@ -235,7 +235,7 @@ export function CategoryTwoColView({ category, roots, tasks, allTasks = tasks, p
                 {kid.externalRef && (
                   <span className="badge ref">{kid.externalRef}</span>
                 )}
-                <span className="kid-name" title={kid.title}>{kid.title}</span>
+                <span className="kid-name" title={taskTitle(kid)}>{taskTitle(kid)}</span>
                 {kid.teachingGroup && kid.teachingGroup !== 'Chung' && kid.teachingGroup !== 'All' && (
                   <span className="chip sm">{kid.teachingGroup}</span>
                 )}
@@ -250,9 +250,6 @@ export function CategoryTwoColView({ category, roots, tasks, allTasks = tasks, p
                     <L.CheckSquare size={12} /> {ckDone}/{ck.length}
                   </span>
                 )}
-              </div>
-              <div className="kid-tags hide-sm">
-                <Tags project={project} ids={kid.tagIds} compact={(kid.tagIds || []).length > 2} />
               </div>
               <div className="kid-deadline">
                 <Deadline task={kid} icon={false} />
@@ -366,7 +363,6 @@ function StreamRow({ s, kids, open, toggle, state, canRun, onRun }) {
         <span className="cad">{CADENCE[s.cadence]?.label || 'Thường xuyên'}</span>
         <span className="qmeta hide-sm"><L.Layers size={12} />{runs.length ? `${openRuns.length} mở · ${runs.length} đợt` : 'chưa có đợt'}</span>
       </span>
-      <span className="qtags hide-sm"><Tags project={p} ids={s.tagIds} /></span>
       <span className="qdate">{next ? <Deadline task={next} icon={false} /> : <span className="small faint">—</span>}</span>
       <span className="qwho">{owner ? <Avatar user={owner} size={24} title={'Phụ trách chính: ' + owner.name} /> : <span className="small faint">—</span>}</span>
       <span className="qact">{canRun && <button className="iconbtn runbtn" title="Mở đợt thực hiện mới" onClick={(e) => { e.stopPropagation(); onRun() }}><L.CalendarPlus size={16} /></button>}</span>
@@ -439,7 +435,7 @@ function TaskRow({ t, depth, kids, open, toggle, showProject, perms, state, onOp
             {t.externalRef}
           </span>
         )}
-        <span className="ellipsis">{t.title}{parent && <span className="parent-ctx"> · {parent.title}</span>}</span>
+        <span className="ellipsis">{taskTitle(t)}{parent && <span className="parent-ctx"> · {parent.title}</span>}</span>
         {t.teachingGroup && t.teachingGroup !== 'Chung' && t.teachingGroup !== 'All' && (
           <span className="chip" style={{ fontSize: 10, padding: '1px 5px', marginLeft: 4 }}>
             {t.teachingGroup}
@@ -455,7 +451,6 @@ function TaskRow({ t, depth, kids, open, toggle, showProject, perms, state, onOp
         {ck.length > 0 && <span className="qmeta"><L.CheckSquare size={12} />{ck.filter((x) => x.done).length}/{ck.length}</span>}
       </span>
       {showProject && <span className="chip hide-sm">{p?.code}</span>}
-      <span className="qtags hide-sm"><Tags project={p} ids={t.tagIds} compact={(t.tagIds || []).length > 2} /></span>
       <span className="qdate"><Deadline task={t} icon={false} /></span>
       <span className="qwho"><AvatarStack users={users(state, t.assigneeIds)} size={24} max={2} /></span>
       <span className="qact" />
@@ -549,7 +544,7 @@ export function BoardView({ project, tasks, onOpen }) {
                 {t.externalRef}
               </span>
             )}
-            {t.title}
+            {taskTitle(t)}
             {t.teachingGroup && t.teachingGroup !== 'Chung' && t.teachingGroup !== 'All' && (
               <span className="chip" style={{ fontSize: 9.5, padding: '0 4px', marginLeft: 4 }}>
                 {t.teachingGroup}
@@ -569,7 +564,6 @@ export function BoardView({ project, tasks, onOpen }) {
           <Deadline task={t} />
           {sub.length > 0 && <span className="qmeta"><L.ListTree size={12} />{sub.filter((x) => x.status === 'done').length}/{sub.length}</span>}
         </div>
-        {(t.tagIds || []).length > 0 && <div style={{ marginTop: 8 }}><Tags project={p} ids={t.tagIds} /></div>}
         {!project && <div className="small faint" style={{ marginTop: 6 }}>{p?.code}</div>}
       </div>
     )
@@ -830,7 +824,7 @@ export function TimelineView({ project, tasks }) {
                   <div key={i} className="g-row">
                     {b && (
                       <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${t.title} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
-                        <span className="g-label" style={{ left: b.width + 6 }}>{t.title}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
+                        <span className="g-label" style={{ left: b.width + 6 }}>{taskTitle(t)}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
                       </div>
                     )}
                   </div>

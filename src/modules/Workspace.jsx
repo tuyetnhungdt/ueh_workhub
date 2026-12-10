@@ -3127,7 +3127,7 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
       {/* BẢNG 1: KHÓA K50–K51 (Song bằng đợt 1) */}
       {renderCohortTable(
         k50_51_rows,
-        'Khóa K50–K51 (ISB-K50-01, ISB-K51-01)',
+        'Khóa K50–K51',
         'var(--teal-700)',
         'Đợt xét tốt nghiệp & Giai đoạn 2 đầu tiên'
       )}
@@ -3135,7 +3135,7 @@ function Eligibility({ rows, students, pendingOnly, totalItems, onClearPending }
       {/* BẢNG 2: KHÓA K52 (Song bằng đợt 2) */}
       {renderCohortTable(
         k52_rows,
-        'Khóa K52 (ISB-K52-01)',
+        'Khóa K52',
         '#d4712f',
         'Tân sinh viên năm 1 song bằng'
       )}
@@ -3510,13 +3510,13 @@ function SessionCalendar({ rows, project, onOpen }) {
         <div className="row" style={{ gap: 12 }}>
           <div className="seg sm">
             <button className={cohortFilter === 'all' ? 'on' : ''} onClick={() => setCohortFilter('all')}>
-              Tất cả các lớp ({rows.length})
+              Tất cả các lớp
             </button>
             <button className={cohortFilter === 'K50–K51' ? 'on' : ''} onClick={() => setCohortFilter('K50–K51')}>
-              Lớp K50–K51 ({k50Count})
+              Lớp K50–K51
             </button>
             <button className={cohortFilter === 'K52' ? 'on' : ''} onClick={() => setCohortFilter('K52')}>
-              Lớp K52 ({k52Count})
+              Lớp K52
             </button>
           </div>
           <span className="row small muted hide-sm" style={{ gap: 10 }}>
@@ -3756,8 +3756,8 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
 
   // Nhóm theo lớp: K50–K51 và K52
   const classSections = [
-    { id: 'K50–K51', label: 'Khóa K50–K51 (ISB-K51-01)', color: '#03616a' },
-    { id: 'K52', label: 'Khóa K52 (ISB-K52-01)', color: '#d4712f' },
+    { id: 'K50–K51', label: 'Khóa K50–K51', color: '#03616a' },
+    { id: 'K52', label: 'Khóa K52', color: '#d4712f' },
   ]
 
   const activeSections = cohortFilter === 'all'
@@ -3774,13 +3774,13 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
         <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
           <div className="seg sm">
             <button className={cohortFilter === 'all' ? 'on' : ''} onClick={() => setCohortFilter('all')}>
-              Tất cả các lớp ({rows.length})
+              Tất cả các lớp
             </button>
             <button className={cohortFilter === 'K50–K51' ? 'on' : ''} onClick={() => setCohortFilter('K50–K51')}>
-              Lớp K50–K51 ({k50Count})
+              Lớp K50–K51
             </button>
             <button className={cohortFilter === 'K52' ? 'on' : ''} onClick={() => setCohortFilter('K52')}>
-              Lớp K52 ({k52Count})
+              Lớp K52
             </button>
           </div>
 
