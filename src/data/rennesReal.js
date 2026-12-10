@@ -1849,7 +1849,7 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-07-02",
-  "item": "Vé máy bay CDG ⇄ SGN – GV Tavera (đợt 08/2026)",
+  "item": "Vé máy bay CDG ⇄ SGN – GV Tavera",
   "category": "Vé máy bay",
   "tripId": "i_trip_tavera_2026_08",
   "amount": 81037000,
@@ -1872,7 +1872,7 @@ export const REAL_EXPENSES = [
  },
  {
   "date": "2026-06-29",
-  "item": "Vé máy bay CDG ⇄ SGN hạng Premium – GV Tavera tự mua (đợt 10/2026)",
+  "item": "Vé máy bay CDG ⇄ SGN hạng Premium – GV Tavera tự mua",
   "category": "Vé máy bay",
   "tripId": "i_trip_tavera_2026_10",
   "amount": 1676.2,

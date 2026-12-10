@@ -857,6 +857,34 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
 }
 
 /* ---------- Phân loại Chi phí & Hỗ trợ hiển thị dạng Card ---------- */
+// Gom khoản chi theo ĐỢT công tác (mỗi đợt 1 giảng viên; 1 giảng viên có thể nhiều đợt) + nhóm "Chi phí chung"
+export function expenseTripGroups(rows, items = []) {
+  const trips = items.filter((x) => x.module === 'trips' && rows.some((r) => r.tripId === x.id))
+    .sort((a, b) => (a.teachFrom || a.departAt || '').localeCompare(b.teachFrom || b.departAt || ''))
+  const nthOf = {}
+  const totalOf = trips.reduce((a, t) => { a[t.lecturer] = (a[t.lecturer] || 0) + 1; return a }, {})
+  return [
+    ...trips.map((t) => {
+      nthOf[t.lecturer] = (nthOf[t.lecturer] || 0) + 1
+      const many = totalOf[t.lecturer] > 1
+      const when = t.teachFrom ? `${fmtDate(t.teachFrom).slice(0, 5)} – ${fmtDate(t.teachTo || t.teachFrom)}` : ''
+      return {
+        key: t.id, kind: 'trip',
+        title: `${t.teachFrom ? `Đợt ${fmtDate(t.teachFrom).slice(3)} · ` : ''}${t.lecturer || 'Giảng viên'}${many ? ` (đợt ${nthOf[t.lecturer]}/${totalOf[t.lecturer]})` : ''}`,
+        sub: [t.course, when].filter(Boolean).join(' · '),
+        rows: rows.filter((r) => r.tripId === t.id),
+      }
+    }),
+    {
+      key: 'common', kind: 'common', title: 'Chi phí chung',
+      sub: 'Không gắn với đợt công tác nào: in ấn hồ sơ, văn phòng phẩm, chi phí vận hành',
+      rows: rows.filter((r) => !r.tripId || !trips.some((t) => t.id === r.tripId)),
+    },
+  ].filter((g) => g.rows.length > 0)
+}
+const sumByCur = (rows) => Object.entries(rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {}))
+  .map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ')
+
 export function getExpenseGroup(r) {
   const cat = (r?.category || '').toLowerCase()
   const item = (r?.item || '').toLowerCase()
@@ -1136,6 +1164,7 @@ function TransferCard({ r, isDone, onOpen }) {
 }
 
 function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending }) {
+  const { state } = useStore()
   if (!rows || rows.length === 0) {
     return (
       <div style={{ padding: '36px 16px', textAlign: 'center', background: '#fff', borderRadius: 12, border: '1px solid var(--border)' }}>
@@ -1152,27 +1181,11 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     )
   }
 
-  // Đối với phân hệ Chi phí & quyết toán: Gom thành 2 nhóm tinh gọn (Giảng dạy vs Vận hành)
+  // Chi phí & quyết toán: gom theo từng đợt công tác, khoản không thuộc đợt nào ở nhóm "Chi phí chung"
   if (m.id === 'expenses') {
-    const teachingRows = rows.filter((r) => getExpenseGroup(r) === 'teaching')
-    const opRows = rows.filter((r) => getExpenseGroup(r) === 'operations')
-
-    const groups = [
-      {
-        key: 'teaching',
-        title: 'Chi phí Giảng dạy & Chuyên gia',
-        sub: 'Thù lao giảng viên, vé máy bay, khách sạn lưu trú, ăn ở & mọi chi phí chi cho giảng viên/chuyên gia',
-        icon: <L.GraduationCap size={18} color="var(--teal-700)" />,
-        rows: teachingRows,
-      },
-      {
-        key: 'operations',
-        title: 'Chi phí Vận hành & Quản trị',
-        sub: 'Văn phòng phẩm, tài liệu hồ sơ, in ấn, đề thi, chi phí hành chính & vận hành',
-        icon: <L.Briefcase size={18} color="var(--teal-700)" />,
-        rows: opRows,
-      },
-    ].filter((g) => g.rows.length > 0)
+    const groups = expenseTripGroups(rows, state?.items || []).map((g) => ({
+      ...g, icon: g.kind === 'trip' ? <L.Plane size={18} color="var(--teal-700)" /> : <L.Briefcase size={18} color="var(--teal-700)" />,
+    }))
 
     return (
       <div className="ws-card-view">
@@ -1182,6 +1195,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
           const pendingList = g.rows.filter((r) => isItemPending(m, r))
           const unknownList = g.rows.filter((r) => !isItemPending(m, r) && !r.status)
           const doneList = g.rows.filter((r) => !isItemPending(m, r) && r.status)
+          const mixed = [pendingList, unknownList, doneList].filter((l) => l.length).length > 1 // chỉ một loại thì khỏi tiêu đề con
 
           return (
             <div key={g.key} className="ws-card-group">
@@ -1219,10 +1233,10 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
               {/* Phần 1: Cần xử lý hiện lên đầu */}
               {pendingList.length > 0 && (
                 <div style={{ marginBottom: doneList.length + unknownList.length > 0 ? 18 : 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#b45309', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#b45309', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <L.AlertCircle size={14} />
                     CẦN XỬ LÝ ({pendingList.length})
-                  </div>
+                  </div>)}
                   <div className="ws-item-grid">
                     {pendingList.map((r) => (
                       <ExpenseCard key={r.id} r={r} isDone={false} onOpen={onOpen} />
@@ -1234,10 +1248,10 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
               {/* Phần 2: file gốc không ghi trạng thái → để riêng, không coi là đã chi */}
               {unknownList.length > 0 && (
                 <div style={{ marginBottom: doneList.length > 0 ? 18 : 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <L.CircleDashed size={14} />
                     CHƯA GHI TRẠNG THÁI ({unknownList.length})
-                  </div>
+                  </div>)}
                   <div className="ws-item-grid">
                     {unknownList.map((r) => (
                       <ExpenseCard key={r.id} r={r} isDone={false} onOpen={onOpen} />
@@ -1249,10 +1263,10 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
               {/* Phần 3: Đã xử lý / đã hoàn thành để màu xám hiện ở dưới */}
               {doneList.length > 0 && (
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {mixed && (<div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <L.CheckCircle2 size={14} color="#10b981" />
                     ĐÃ THANH TOÁN / ĐÃ QUYẾT TOÁN ({doneList.length})
-                  </div>
+                  </div>)}
                   <div className="ws-item-grid">
                     {doneList.map((r) => (
                       <ExpenseCard key={r.id} r={r} isDone={true} onOpen={onOpen} />
@@ -1914,28 +1928,11 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                     }
 
                     if (m.id === 'expenses') {
-                      const teachingRows = rows.filter((r) => getExpenseGroup(r) === 'teaching')
-                      const opRows = rows.filter((r) => getExpenseGroup(r) === 'operations')
-                      const groups = [
-                        {
-                          key: 'teaching',
-                          title: 'Chi phí Giảng dạy & Chuyên gia',
-                          sub: 'Thù lao giảng viên, vé máy bay, khách sạn lưu trú, ăn ở & sinh hoạt phí chuyên gia',
-                          rows: sortItemsPendingFirst(teachingRows, m),
-                          icon: '🎓',
-                        },
-                        {
-                          key: 'operations',
-                          title: 'Chi phí Vận hành & Quản trị',
-                          sub: 'Văn phòng phẩm, tài liệu hồ sơ, in ấn, đề thi & chi phí hành chính vận hành',
-                          rows: sortItemsPendingFirst(opRows, m),
-                          icon: '📁',
-                        },
-                      ].filter((g) => g.rows.length > 0)
+                      const groups = expenseTripGroups(rows, state.items).map((g) => ({ ...g, rows: sortItemsPendingFirst(g.rows, m), icon: g.kind === 'trip' ? '✈️' : '📁' }))
 
                       return groups.map((g, gIdx) => {
-                        const totalG = g.rows.reduce((s, r) => s + (+r.amount || 0), 0)
                         const pendCount = g.rows.filter((r) => isItemPending(m, r)).length
+                        const unknownCount = g.rows.filter((r) => !isItemPending(m, r) && !r.status).length
                         return (
                           <Fragment key={g.key}>
                             <tr className="grp-row ws-grp-row">
@@ -1945,7 +1942,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                                     <span style={{ fontSize: 16 }}>{g.icon}</span>
                                     <b style={{ color: '#0f172a', fontSize: 13.5 }}>{g.title}</b>
                                     <span className="badge" style={{ background: '#e2e8f0', color: '#475569', fontSize: 11 }}>
-                                      {g.rows.length} khoản chi · {totalG.toLocaleString('vi-VN')} đ
+                                      {g.rows.length} khoản chi · {sumByCur(g.rows)}
                                     </span>
                                     <span className="faint small hide-sm" style={{ color: '#64748b', fontSize: 12 }}>
                                       · {g.sub}
@@ -1955,6 +1952,10 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                                     {pendCount > 0 ? (
                                       <span className="chip" style={{ background: '#fef3c7', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>
                                         ⏳ {pendCount} cần xử lý
+                                      </span>
+                                    ) : unknownCount > 0 ? (
+                                      <span className="chip" style={{ background: '#f8fafc', color: '#64748b', fontSize: 11.5, fontWeight: 600, border: '1px solid #e2e8f0' }}>
+                                        {unknownCount} chưa ghi trạng thái
                                       </span>
                                     ) : (
                                       <span className="chip" style={{ background: '#dcfce7', color: '#15803d', fontSize: 11.5, fontWeight: 600 }}>
