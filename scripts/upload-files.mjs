@@ -162,8 +162,8 @@ await pMap(jobs, CONCURRENCY, async ([rel, full], idx) => {
   const key = storageKey(rel)
   if (DRY) { console.log(`  ↑ (thử, ${idx + 1}/${jobs.length}) ${rel}`); nUp++; return }
   const buf = fs.readFileSync(full)
-  const { error } = await sb.storage.from(BUCKET).upload(key, buf, { contentType: mimeOf(rel), upsert: true })
-  if (error) { console.error(`  ✖ (${idx + 1}/${jobs.length}) ${rel}: ${error.message}`); nFail++; return }
+  const { error } = await withRetry(() => sb.storage.from(BUCKET).upload(key, buf, { contentType: mimeOf(rel), upsert: true }), rel)
+  if (error) { console.error(`  ✖ (${idx + 1}/${jobs.length}) ${rel}: ${errText(error)}`); nFail++; return }
   nUp++
   console.log(`  ↑ (${nUp}/${jobs.length}) ${rel}`)
 })
@@ -173,8 +173,8 @@ let nRec = 0
 if (!DRY && recs.length) {
   console.log(`Đang lưu ${recs.length} bản ghi (tối đa ${CONCURRENCY} bản ghi cùng lúc)…`)
   await pMap(recs, CONCURRENCY, async (r, idx) => {
-    const { error } = await sb.from('records').update({ data: r.data, updated_at: new Date().toISOString() }).eq('kind', r.kind).eq('id', r.id)
-    if (error) { console.error(`  ✖ (${idx + 1}/${recs.length}) không lưu được ${r.kind}/${r.id}: ${error.message}`); return }
+    const { error } = await withRetry(() => sb.from('records').update({ data: r.data, updated_at: new Date().toISOString() }).eq('kind', r.kind).eq('id', r.id), `${r.kind}/${r.id}`)
+    if (error) { console.error(`  ✖ (${idx + 1}/${recs.length}) không lưu được ${r.kind}/${r.id}: ${errText(error)}`); return }
     nRec++
   })
 } else if (DRY) nRec = recs.length
