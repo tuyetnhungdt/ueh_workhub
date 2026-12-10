@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import * as L from 'lucide-react'
 import { STATUS, PRIORITY, deadlineLabel, initials, cx } from '../lib/utils.js'
 
@@ -109,7 +110,10 @@ export function Modal({ title, onClose, children, footer, width, className }) {
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [onClose])
-  return (
+  // Đưa modal ra ngoài document.body (React portal): tránh bị lệch/cắt khi modal được mở từ một chỗ
+  // có tổ tiên trong DOM đang cuộn hoặc đang áp transform/filter (menu tài khoản, thẻ công việc…),
+  // vì "position: fixed" khi đó sẽ định vị theo tổ tiên đó thay vì theo màn hình.
+  return createPortal(
     <>
       <div className="overlay top" onClick={onClose} />
       <div className={'modal' + (className ? ' ' + className : '')} style={width ? { width: typeof width === 'number' ? `min(${width}px, calc(100vw - 32px))` : `min(max(${width}, 760px), calc(100vw - 32px))` } : null} role="dialog" aria-label={title}>
@@ -120,7 +124,8 @@ export function Modal({ title, onClose, children, footer, width, className }) {
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </>
+    </>,
+    document.body
   )
 }
 
