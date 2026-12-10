@@ -239,7 +239,7 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
           </div>
 
           <div className="card">
-            <div className="card-head"><h3>Thành viên & khối lượng công việc</h3>{isMgr && <button className="link" onClick={onOpenProjectMembers}>Thêm, đổi vai trò thành viên</button>}</div>
+            <div className="card-head"><h3>Thành viên & khối lượng công việc</h3></div>
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
           </div>
 
