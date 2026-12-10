@@ -22,7 +22,7 @@ import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { RelatedPanel, CohortTripBoard } from './TeachingViews.jsx'
 import { PairingOptimizer, TripLinkBox, ExpensesByTrip } from './OptimizerViews.jsx'
 import { expenseTrips } from './links.js'
-import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox } from './FlowPanels.jsx'
+import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
@@ -2387,55 +2387,15 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       {m.id === 'trips' && <TripStagePanel f={f} role={myRole} me={me} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onApply={applyStep} />}
       {m.id === 'sessions' && item.id && <SessionVersionBox f={f} />}
       {m.id === 'expenses' && <ExpenseFlowPanel f={f} role={myRole} me={me} onApply={applyStep} />}
-      {['trips', 'gl_trips'].includes(m.id) && (
-        <div style={{ background: '#f1f8f8', border: '1px solid #b9dde0', borderRadius: 10, padding: '10px 14px', marginBottom: 14 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--teal-900)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <L.PlaneTakeoff size={15} color="var(--teal-700)" />
-            Công cụ hỗ trợ chuyến công tác:
-          </div>
-          <div className="row wrap" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="btn sm primary"
-              style={{ background: '#03616a', color: '#fff', border: 'none' }}
-              onClick={() => { onClose(); onOpenFlightWorkflow && onOpenFlightWorkflow(); }}
-            >
-              <L.PlaneTakeoff size={14} /> Điều phối chuyến & Tìm vé
-            </button>
-            <button
-              type="button"
-              className="btn sm accent"
-              onClick={() => { onClose(); onOpenTicketImport && onOpenTicketImport(); }}
-            >
-              <L.TicketsPlane size={14} /> Nhập vé máy bay (PDF)
-            </button>
-            <button
-              type="button"
-              className="btn sm"
-              onClick={() => { onClose(); onOpenDocStudio && onOpenDocStudio({ template: 'flightReq', item: f }); }}
-            >
-              <L.FileSignature size={14} /> Mẫu biểu & Xuất Word/PDF
-            </button>
-          </div>
-        </div>
-      )}
       {task && <ApproveBar task={task} compact />}
-      {m.docs && (
-        <div className="doc-bar">
-          <L.FileOutput size={16} color="var(--teal-700)" /><span className="small" style={{ fontWeight: 600 }}>Tạo biểu mẫu & xuất Word/PDF:</span>
-          {m.docs.map((k) => (
-            <button
-              key={k}
-              type="button"
-              className="btn sm"
-              onClick={() => onOpenDocStudio && STUDIO_TEMPLATES[k] ? onOpenDocStudio({ template: k, item: f }) : openDoc(k, f, { users: st.users, items: allItems || [] })}
-            >
-              {DOC_TEMPLATES[k]?.label || STUDIO_TEMPLATES[k]?.name || k}
-            </button>
-          ))}
-        </div>
-      )}
-      {m.id === 'trips' && <TripFinancePanel f={f} />}
+      <FormTools
+        tools={['trips', 'gl_trips'].includes(m.id) ? [
+          { label: 'Điều phối chuyến & tìm vé', icon: 'PlaneTakeoff', primary: true, onClick: () => { onClose(); onOpenFlightWorkflow && onOpenFlightWorkflow() } },
+          { label: 'Nhập vé từ PDF', icon: 'TicketsPlane', onClick: () => { onClose(); onOpenTicketImport && onOpenTicketImport() } },
+        ] : []}
+        docs={(m.docs || []).map((k) => ({ key: k, label: DOC_TEMPLATES[k]?.label || STUDIO_TEMPLATES[k]?.name || k, onClick: () => (onOpenDocStudio && STUDIO_TEMPLATES[k] ? onOpenDocStudio({ template: k, item: f }) : openDoc(k, f, { users: st.users, items: allItems || [] })) }))}
+      />
+      {m.id === 'trips' && <TripFinancePanel f={f} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onAddExpense={item.id ? () => { onClose(); window.location.hash = `#/projects/${project.id}/work/expenses?newTrip=${item.id}` } : null} />}
       {m.id === 'transfers' && <TransferPanel f={f} setF={setF} students={(allItems || []).filter((x) => x.module === 'students')} />}
       {item.id && <RelatedPanel item={{ ...f, id: item.id, module: item.module || m.id, projectId: item.projectId || project.id }} items={allItems || []} projectId={project.id} />}
       {item.id && m.id === 'trips' && <TripLinkBox trip={{ ...item, ...f, id: item.id, projectId: item.projectId || project.id }} items={allItems || []} project={project} onClose={onClose} />}

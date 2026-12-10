@@ -176,14 +176,12 @@ export function TripLinkBox({ trip, items, project, onClose }) {
   const { saveItems } = useStore()
   const toast = useToast()
   const apply = useApply()
-  const fin = useMemo(() => tripFinance(trip, items, tripCalc(trip)), [trip, items])
   const w = tripWindow(trip)
   const ses = items.filter((s) => s.module === 'sessions' && sameName(s.lecturer, trip.lecturer) && s.date >= w.from && s.date <= w.to)
   const hours = ses.reduce((h, s) => { if (!s.start || !s.end) return h; const [a, b] = s.start.split(':').map(Number), [c, d] = s.end.split(':').map(Number); return h + (c * 60 + d - a * 60 - b) / 60 }, 0)
   const opt = useMemo(() => buildOptimizer(items, yearOf(trip.teachFrom || w.from)), [items, trip.id])
   const mine = opt.bySlot.find((x) => x.slot.id === trip.id)
   const sugg = (mine?.sugg || []).slice(0, 4)
-  const rows = [['Vé máy bay', 'ticket'], ['Khách sạn', 'hotel'], ['Thù lao + phụ cấp + TGV', 'fee'], ['Khác', 'other']]
   const createSessions = () => {
     const list = sessionsFromTrip(trip)
     if (!list.length) return toast('Đoàn chưa có ngày giảng (Giảng từ/đến ngày)')
@@ -194,20 +192,6 @@ export function TripLinkBox({ trip, items, project, onClose }) {
   return (
     <div className="tlb">
       <div className="tlb-col">
-        <div className="tlb-h"><L.Calculator size={14} />Chi phí đoàn</div>
-        <table className="tlb-fin">
-          <thead><tr><th>triệu ₫</th><th>Dự toán</th><th>Thực chi</th><th>Chênh</th></tr></thead>
-          <tbody>
-            {rows.map(([lbl, k]) => { const d = fin.actual[k] - fin.budget[k]; return (
-              <tr key={k}><td>{lbl}</td><td>{m1(fin.budget[k])}</td><td>{m1(fin.actual[k])}</td><td className={d > 0 ? 'over' : d < 0 ? 'under' : ''}>{d ? (d > 0 ? '+' : '') + m1(d) : '—'}</td></tr>
-            ) })}
-            <tr className="tot"><td>Tổng</td><td>{m1(fin.budgetTotal)}</td><td>{m1(fin.actualTotal)}</td><td className={fin.actualTotal > fin.budgetTotal ? 'over' : 'under'}>{m1(fin.actualTotal - fin.budgetTotal)}</td></tr>
-          </tbody>
-        </table>
-        <div className="small muted" style={{ margin: '6px 0' }}>{fin.expenses.length} khoản chi · {fin.settled} đã quyết toán</div>
-        <button type="button" className="btn sm" onClick={() => { onClose && onClose(); go(`/projects/${project.id}/work/expenses?newTrip=${trip.id}`) }}><L.Plus size={13} />Thêm khoản chi cho đoàn</button>
-      </div>
-      <div className="tlb-col">
         <div className="tlb-h"><L.CalendarDays size={14} />Buổi giảng</div>
         <div className="tlb-big">{ses.length} buổi · {Math.round(hours * 10) / 10}<span className="small muted"> / {trip.teachHours || 0} giờ</span></div>
         {(() => { const k = ses.filter((s) => s.rennesConfirmed !== 'Đã xác nhận' || s.uehConfirmed !== 'Đã xác nhận').length; return <div className="small muted" style={{ marginBottom: 6 }}>{k ? `${k} buổi chờ xác nhận` : 'Đã xác nhận đủ'}</div> })()}
@@ -216,12 +200,12 @@ export function TripLinkBox({ trip, items, project, onClose }) {
           : <button type="button" className="btn sm ghost" onClick={() => { onClose && onClose(); go(`/projects/${project.id}/work/sessions?view=${encodeURIComponent('Lịch tháng')}`) }}><L.ArrowRight size={13} />Xem lịch tháng</button>}
         {(trip.extraCourses || []).length > 0 && <div className="small" style={{ marginTop: 8 }}><b>Đã ghép:</b> {trip.extraCourses.map((x) => `${UNIT[x.unit]?.label} · ${x.course} (${fmtD(x.from)}–${fmtD(x.to)})`).join('; ')}</div>}
       </div>
-      <div className="tlb-col wide">
-        <div className="tlb-h"><L.Combine size={14} />Ghép thêm khóa ({yearOf(trip.teachFrom || w.from)})</div>
-        {mine?.past ? <div className="small faint">Đoàn đã diễn ra.</div>
-          : sugg.length ? sugg.map((sg) => <SuggRow key={sg.id} sg={sg} onApply={(x) => apply(x, project.id, onClose)} />)
-          : <div className="small faint">Không có học phần phù hợp để ghép.</div>}
-      </div>
+      {!mine?.past && sugg.length > 0 && (
+        <div className="tlb-col wide">
+          <div className="tlb-h"><L.Combine size={14} />Có thể ghép thêm khóa ({yearOf(trip.teachFrom || w.from)})</div>
+          {sugg.map((sg) => <SuggRow key={sg.id} sg={sg} onApply={(x) => apply(x, project.id, onClose)} />)}
+        </div>
+      )}
     </div>
   )
 }

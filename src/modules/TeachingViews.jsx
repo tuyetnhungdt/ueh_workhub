@@ -24,7 +24,7 @@ const shortCourse = (c = '') => { const k = courseKey(c); return SHORT.find(([re
 /* ===================== KHUNG LIÊN KẾT DỮ LIỆU (trong form bản ghi) ===================== */
 export function RelatedPanel({ item, items, projectId }) {
   const { go } = useUI()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false) // thu gọn mặc định: bấm để xem các bản ghi liên quan
   const [more, setMore] = useState({})
   const groups = useMemo(() => relatedOf(item, items), [item, items])
   const lec = item.module === 'trips' ? items.find((x) => x.module === 'lecturers' && sameName(x.fullName, item.lecturer)) : null
