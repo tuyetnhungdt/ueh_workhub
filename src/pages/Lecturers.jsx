@@ -7,6 +7,7 @@ import { MODULE, tripCalc, prefsText, sameName } from '../modules/schema.js'
 import { ItemForm, FilePreview, Pill, money, newItem } from '../modules/Workspace.jsx'
 import { openFile, isPdf, isImage, uploadFile, removeFile, fmtSize, docSource, isOffice } from '../modules/io.js'
 import { lecturerDocs, docKind } from '../modules/links.js'
+import { DOC_COLS, docStatus } from '../modules/tripFlow.js'
 import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil } from '../lib/utils.js'
 
 const M = MODULE.lecturers
@@ -502,6 +503,59 @@ function Profile({ l, onEdit, onSave, projectId }) {
 
 /* ---------- Giấy tờ của GV: trang đầu = checklist, mũi tên → lướt xem từng giấy tờ (hiển thị full) ----------
    Nguồn: file trong hồ sơ GV + file của mọi đoàn công tác của GV (hộ chiếu, HĐ, bảng kê…) – lưu 1 nơi, hiện cả 2 nơi */
+/* Bảng giấy tờ: mỗi hàng 1 loại giấy, mỗi cột 1 đợt công tác của GV (đợt mới nhất bên trái) */
+const PAY_ROW = { k: 'pay', label: 'Bảng kê thanh toán', re: /bang ke thanh toan|bang ke/ }
+const nzName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
+const lecFilesShown = (slides) => slides.map((s, i) => ({ s, i })).filter(({ s }) => !s.missing && s.file?.source === 'Hồ sơ giảng viên')
+function DocGrid({ l, onPick }) {
+  const { state } = useStore()
+  const trips = (state.items || []).filter((x) => x.module === 'trips' && x.projectId === l.projectId && x.status !== 'Hủy' && sameName(x.lecturer, l.fullName))
+    .sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
+  if (!trips.length) return <div className="faint small" style={{ margin: '4px 0 8px' }}>Chưa có đợt công tác nào.</div>
+  const lecFiles = l.files || []
+  const st = trips.map((t) => {
+    const ds = docStatus(t, lecFiles)
+    const pay = (t.files || []).filter((f) => PAY_ROW.re.test(nzName(f.name)))
+    return { ...ds, pay: { state: pay.length ? 'ok' : 'missing', files: pay } }
+  })
+  const ddmm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '')
+  const cell = (c) => {
+    if (c.state === 'na') return <span className="faint" title="Không cần">—</span>
+    if (c.state === 'missing') return <span title="Chưa có tệp" style={{ color: '#c62828', display: 'inline-flex' }}><L.X size={16} /></span>
+    const stale = c.state === 'stale'
+    return (
+      <button type="button" className="linkbtn" onClick={() => onPick(c.files[0])} title={(stale ? 'Tệp cũ, cần tải bản mới\n' : '') + c.files.map((f) => f.name).join('\n')}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: stale ? '#b45309' : 'var(--success)', textDecoration: 'none', fontWeight: 600 }}>
+        {stale ? <L.RefreshCw size={14} /> : <L.Check size={16} />}{c.files.length > 1 ? c.files.length : ''}
+      </button>
+    )
+  }
+  return (
+    <div style={{ overflowX: 'auto', marginBottom: 8 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+        <thead>
+          <tr>
+            <th style={{ textAlign: 'left', padding: '6px 8px', fontWeight: 500, color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>Giấy tờ</th>
+            {trips.map((t) => (
+              <th key={t.id} style={{ padding: '6px 8px', fontWeight: 500, color: 'var(--muted)', borderBottom: '1px solid var(--border)', textAlign: 'center', whiteSpace: 'nowrap' }} title={t.course}>
+                Đợt {ddmm(t.teachFrom)}{t.teachTo ? `–${ddmm(t.teachTo)}` : ''}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[...DOC_COLS, PAY_ROW].map((r) => (
+            <tr key={r.k}>
+              <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--border)' }}>{r.label}</td>
+              {st.map((ds, i) => <td key={i} style={{ padding: '7px 8px', borderBottom: '1px solid var(--border)', textAlign: 'center' }}>{cell(ds[r.k])}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
   const toast = useToast()
   const [idx, setIdx] = useState(0)
@@ -532,7 +586,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
   return (
     <div className="card card-pad lec-docs" tabIndex={-1} onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}>
       <div className="row between" style={{ gap: 8, marginBottom: 8 }}>
-        <h4 className="lec-h" style={{ margin: 0 }}><L.ListChecks size={16} />Giấy tờ cần có ({ck.filter((c) => c.done).length}/{ck.length})</h4>
+        <h4 className="lec-h" style={{ margin: 0 }}><L.ListChecks size={16} />Giấy tờ cần có</h4>
         <div className="row" style={{ gap: 4 }}>
           <span className="small muted" style={{ marginRight: 4 }}>{idx === 0 ? 'Tổng quan' : `${idx}/${n}`}</span>
           <button type="button" className="iconbtn doc-nav" disabled={idx === 0} onClick={() => go(-1)} aria-label="Giấy tờ trước"><L.ChevronLeft size={18} /></button>
@@ -541,16 +595,12 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
       </div>
       {idx === 0 ? (
         <>
-          {slides.map((s, i) => (
-            <button type="button" key={i} className={cx('ck-ro doc-row', (s.done || s.extra) && 'done')} onClick={() => setIdx(i + 1)} title="Xem giấy tờ">
-              {s.extra ? <L.Paperclip size={16} /> : s.done ? <L.CheckCircle2 size={16} /> : <L.Circle size={16} />}
-              <span className="grow ellipsis">{s.title}</span>
-              {!s.missing && s.file.source && <span className="faint small doc-from">{s.file.source}</span>}
-              {tag(i)}
-              <L.ChevronRight size={14} />
-            </button>
-          ))}
-          {!n && <div className="faint small">Chưa có checklist</div>}
+          <DocGrid l={l} onPick={(f) => { const k = slides.findIndex((x) => x.file?.name === f.name); if (k >= 0) setIdx(k + 1) }} />
+          {lecFilesShown(slides).length > 0 && (
+            <div className="small muted" style={{ marginBottom: 4 }}>
+              Hồ sơ chung: {lecFilesShown(slides).map(({ s: x, i: k }) => <button key={k} type="button" className="linkbtn" style={{ marginRight: 8 }} onClick={() => setIdx(k + 1)}>{x.title}</button>)}
+            </div>
+          )}
           <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
             <button className="btn sm" onClick={onEdit}><L.Pencil size={13} />Cập nhật</button>
             <label className={cx('btn sm primary', uploading && 'busy')} style={{ cursor: 'pointer' }}>

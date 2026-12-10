@@ -119,72 +119,102 @@ export function CurriculumCompare() {
 
 /* ---------- Thu – Chi Đề án ---------- */
 const amt = (v) => (v === '' || v == null ? '' : <span style={{ color: +v < 0 ? '#c62828' : +v > 0 ? 'var(--success)' : undefined }}>{vnd(v)}</span>)
+const money0 = (v) => (+v || 0).toLocaleString('vi-VN') + ' ₫'
+const stTone = (s) => (/^đã thu/i.test(s) ? ['var(--success-bg)', 'var(--success)'] : /chưa/i.test(s) ? ['#fff4e0', '#b45309'] : null)
+
+// Đọc sheet "Tài chính & Thanh toán": nguồn thu, tổng chi, cải tạo Khoa (tổng chi + nguồn tài trợ)
+function parseFund(rows) {
+  const thu = [], reno = []
+  let sec = '', totalThu = 0, totalChi = 0, balance = 0, cur = null
+  rows.forEach((r) => {
+    if (r.level === 'total') { balance = r.amount; return }
+    if (r.level === 'h1') {
+      if (/^DÒNG\s+THU/i.test(r.label)) { sec = 'thu'; totalThu = r.amount }
+      else if (/^DÒNG CHI/i.test(r.label)) { sec = 'chi'; totalChi = r.amount }
+      else if (/cải tạo/i.test(r.label)) { sec = 'reno'; cur = { name: `Giai đoạn ${reno.length + 1}`, spent: Math.abs(+r.amount || 0), sources: [] }; reno.push(cur) }
+      return
+    }
+    if (sec === 'thu' && r.level === 'item') thu.push(r)
+    if (sec === 'reno' && r.level === 'h2' && /^Nguồn kinh phí/i.test(r.label)) { cur.srcMode = true; return }
+    if (sec === 'reno' && r.level === 'h2') { cur.srcMode = false; return }
+    if (sec === 'reno' && cur?.srcMode && r.level === 'item') cur.sources.push(r)
+  })
+  return { thu, reno, totalThu, totalChi: Math.abs(+totalChi || 0), balance }
+}
+
 export function ThuChiView() {
   const T = THU_CHI
+  const F = useMemo(() => parseFund(T.fund), [T])
+  const got = F.thu.filter((r) => /^đã thu/i.test(r.status)).reduce((s, r) => s + (+r.amount || 0), 0)
+  const teach = T.teaching.filter((t) => t.lecturer)
+  const tline = (t, k) => t.lines.find((l) => l.item === k)?.vnd
+  const Kpi = ({ label, value, sub, color }) => (
+    <div style={{ flex: '1 1 200px', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 14px', background: '#fff' }}>
+      <div className="small muted">{label}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, color, marginTop: 2 }}>{money0(value)}</div>
+      {sub && <div className="small muted" style={{ marginTop: 2 }}>{sub}</div>}
+    </div>
+  )
   return (
     <div className="card card-pad">
       <h3 style={{ margin: '0 0 4px' }}>Thu – Chi Đề án</h3>
-      <div className="small muted" style={{ marginBottom: 12 }}>Số liệu theo file Thu – Chi của Ban quản lý chương trình (đơn vị ₫; số âm là khoản chi).</div>
+      <div className="small muted" style={{ marginBottom: 12 }}>Tổng hợp quỹ chương trình. Từng khoản chi đã nằm ở tab <b>Bảng</b> / <b>Theo đoàn công tác</b>: chi giảng dạy gắn vào đúng đoàn, chi chung theo nhóm Hoạt động chương trình và Cải tạo Khoa.</div>
 
-      <h4 style={{ margin: '0 0 6px' }}>Quỹ chương trình & cải tạo Khoa</h4>
+      <div className="row wrap" style={{ gap: 10, marginBottom: 16 }}>
+        <Kpi label="Tổng thu" value={F.totalThu} sub={`Đã thu ${money0(got)} · chưa thu ${money0(F.totalThu - got)}`} color="var(--success)" />
+        <Kpi label="Chi thực tế năm 2026" value={F.totalChi} sub="Từ quỹ Đề án" color="#c62828" />
+        <Kpi label="Còn lại" value={F.balance} sub="Tổng thu − chi thực tế" color="var(--teal-800)" />
+      </div>
+
+      <h4 style={{ margin: '0 0 8px' }}>Nguồn thu</h4>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10, marginBottom: 16 }}>
+        {F.thu.map((r, i) => {
+          const tone = stTone(r.status || '')
+          return (
+            <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10, background: r.amount === '' ? '#f8fafc' : '#fff' }}>
+              <div style={{ fontWeight: 500, lineHeight: 1.35 }}>{r.label.replace(/[.:]\s*$/, '')}</div>
+              <div className="row between" style={{ marginTop: 6, gap: 6 }}>
+                <b style={{ color: r.amount === '' ? 'var(--muted)' : 'var(--success)' }}>{r.amount === '' ? 'Chưa có số tiền' : money0(r.amount)}</b>
+                {tone && <span style={tag(tone[0], tone[1])}>{r.status}</span>}
+              </div>
+              {(r.source || r.month) && <div className="small muted" style={{ marginTop: 2 }}>{[r.source && `Nguồn: ${r.source}`, r.month && `Tháng ${r.month.split('-').reverse().join('/')}`].filter(Boolean).join(' · ')}</div>}
+            </div>
+          )
+        })}
+      </div>
+
+      <h4 style={{ margin: '0 0 8px' }}>Cải tạo Khoa Tài chính</h4>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10, marginBottom: 16 }}>
+        {F.reno.map((g) => (
+          <div key={g.name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
+            <div className="row between"><b>{g.name}</b><span style={{ color: '#c62828', fontWeight: 600 }}>{money0(g.spent)}</span></div>
+            <div className="small muted" style={{ margin: '6px 0 4px' }}>Nguồn kinh phí</div>
+            {g.sources.map((s, i) => (
+              <div key={i} className="row between small" style={{ padding: '3px 0', borderTop: i ? '1px dashed var(--border)' : 'none' }}>
+                <span>{s.label}{s.status && !/^đã thu$/i.test(s.status) ? <span className="muted"> · {s.status}</span> : null}</span>
+                <span>{s.amount === '' ? '—' : money0(s.amount)}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <h4 style={{ margin: '0 0 8px' }}>Giảng dạy & đón tiếp theo học phần</h4>
       <div className="ctb-scroll">
         <table className="tbl">
-          <thead><tr><th>Khoản</th><th className="num">Số tiền</th><th>Nguồn</th><th>Tình trạng / ghi chú</th><th>Tháng</th></tr></thead>
+          <thead><tr><th>Học phần</th><th>Giảng viên</th><th>Thời gian</th><th className="num">Thu</th><th className="num">Tổng chi</th><th>Quỹ</th></tr></thead>
           <tbody>
-            {T.fund.map((r, i) => (
-              <tr key={i} style={r.level === 'h1' ? { background: '#eef3f3', fontWeight: 700 } : r.level === 'h2' ? { fontWeight: 600, fontStyle: 'italic' } : r.level === 'total' ? { background: '#e2f4e9', fontWeight: 700 } : undefined}>
-                <td style={{ paddingLeft: r.level === 'item' ? 22 : undefined }}>{r.label}</td>
-                <td className="num">{amt(r.amount)}</td>
-                <td className="small">{r.source || ''}</td>
-                <td className="small">{r.status || r.note || ''}</td>
-                <td className="small">{r.month ? r.month.split('-').reverse().join('/') : ''}</td>
+            {teach.map((t, i) => (
+              <tr key={i}>
+                <td>{t.course}</td><td>{t.lecturer}</td><td className="small">{t.period}</td>
+                <td className="num">{tline(t, 'Thu') ? amt(tline(t, 'Thu')) : <span className="faint">—</span>}</td>
+                <td className="num">{tline(t, 'Chi') ? amt(tline(t, 'Chi')) : <span className="faint">—</span>}</td>
+                <td className="small">{t.fund}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      <h4 style={{ margin: '18px 0 6px' }}>Giảng dạy & đón tiếp theo học phần</h4>
-      <div style={{ display: 'grid', gap: 10 }}>
-        {T.teaching.map((t, i) => (
-          <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
-            <div className="row between wrap" style={{ gap: 6 }}>
-              <b>{t.course}</b>
-              <span className="small muted">{[t.period, t.lecturer, t.fund && `Nguồn: ${t.fund}`].filter(Boolean).join(' · ')}</span>
-            </div>
-            {t.lines.length ? (
-              <table className="tbl" style={{ marginTop: 6 }}>
-                <thead><tr><th>Hạng mục</th><th className="num">Ngoại tệ</th><th className="num">VND</th><th>Nguồn</th><th>Tình trạng</th><th>Ghi chú</th></tr></thead>
-                <tbody>
-                  {t.lines.map((l, j) => {
-                    const head = l.item === 'Thu' || l.item === 'Chi'
-                    return (
-                      <tr key={j} style={head ? { background: '#f7fafa', fontWeight: 600 } : undefined}>
-                        <td>{[l.group, l.item].filter(Boolean).join(' – ')}</td>
-                        <td className="num small">{l.foreign !== '' ? `${(+l.foreign).toLocaleString('vi-VN')} ${l.cur}` : ''}{l.rate ? <div className="faint">tỷ giá {(+l.rate).toLocaleString('vi-VN')}</div> : null}</td>
-                        <td className="num">{amt(l.vnd)}</td>
-                        <td className="small">{l.source}</td>
-                        <td className="small">{l.status}</td>
-                        <td className="small">{l.note}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            ) : <div className="small faint">Chưa có dòng thu chi.</div>}
-          </div>
-        ))}
-      </div>
-
-      {T.duties.length > 0 && (
-        <Fragment>
-          <h4 style={{ margin: '18px 0 6px' }}>Việc đào tạo & học vụ (sheet "Đào tạo & Học vụ")</h4>
-          <table className="tbl">
-            <thead><tr><th>STT</th><th>Công việc</th><th>Sản phẩm</th></tr></thead>
-            <tbody>{T.duties.map((d) => <tr key={d.no}><td>{d.no}</td><td>{d.task}</td><td className="small">{d.product}</td></tr>)}</tbody>
-          </table>
-        </Fragment>
-      )}
       <Src file={T.source} />
     </div>
   )

@@ -11,6 +11,70 @@ const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const HL = 'Lịch giảng và Học liệu phía Rennes/Lịch giảng và Học liệu phía Rennes/'
 const rf = (rel, type, at = '2026-11-14T00:00:00.000Z') => ({ name: rel.split('/').pop(), rel, type, at })
 // Syllabus & học liệu GV Rennes gửi (file gốc trong thư mục Lịch giảng và Học liệu)
+// Thu – Chi Đề án.xlsx: ghi chú bổ sung cho khoản chi đã có hóa đơn (không tạo bản trùng)
+const TC = 'Thu – Chi Đề án'
+const TC_PATCH = {
+  'Vé máy bay Paris ⇄ TP.HCM – GV Poutineau': { note: `${TC}: 1.470 € ≈ 44.144.100 ₫ (tỷ giá 30.030); nguồn Đề án; quyết toán DFI, chỉ định thầu đại lý anh Hậu` },
+  'Tiền phòng Triple 204 – GV Poutineau': { note: `${TC} ghi khách sạn 0 ₫ – miễn phí UEH (đặt phòng UEH Hotel)` },
+  'Vé máy bay CDG ⇄ SGN – GV Tavera': { status: 'Đã chi', note: `${TC}: Done; ≈ 2.698,53 € (tỷ giá 30.030); quyết toán DFI, chỉ định thầu đại lý anh Hậu` },
+  'Vé máy bay CDG ⇄ SGN – GV Martin': { status: 'Đã chi', note: `${TC}: Done; 2.165 USD ≈ 56.939.500 ₫ (tỷ giá 26.300); quyết toán DFI, chỉ định thầu đại lý anh Hậu` },
+  'Vé máy bay CDG ⇄ SGN – GV Rondeau': { status: 'Đã chi', note: `${TC}: Done; 2.165 USD ≈ 56.939.500 ₫ (tỷ giá 26.300); đại lý anh Hậu` },
+  'Sinh hoạt phí – GV Tavera': { note: `${TC}: 840 € sau thuế` },
+  'Sinh hoạt phí – GV Martin': { note: `${TC}: 840 € sau thuế` },
+  'Sinh hoạt phí – GV Rondeau': { note: `${TC}: 840 € sau thuế` },
+}
+const PT = 'i_trip_poutineau_2026_07', TV8 = 'i_trip_tavera_2026_08', TV11 = 'i_trip_tavera_2026_10', MT = 'i_trip_martin_2026_11', RD = 'i_trip_rondeau_2026_12'
+const HOD = 'Hợp đồng thỉnh giảng HOD; nguồn: UEH chuyển Rennes'
+const TC_EXPENSES = [
+  // Giảng dạy & đón tiếp – gắn vào đúng đoàn công tác
+  { tripId: PT, item: 'Thù lao giảng dạy – GV Poutineau', detail: 'trước thuế', category: 'Thù lao giảng viên', amount: 140540400, note: `${HOD}; tình trạng: chưa chi` },
+  { tripId: PT, item: 'Sinh hoạt phí – GV Poutineau', detail: '840 € sau thuế ≈ 25.225.200 ₫', category: 'Sinh hoạt phí', amount: 840, currency: 'EUR', note: 'Nguồn Đề án; theo MOA và dự toán' },
+  { tripId: PT, item: 'Vé tàu Rennes ⇄ Paris – GV Poutineau', detail: '150 € ≈ 4.504.500 ₫', category: 'Đi lại', amount: 150, currency: 'EUR', note: 'Nguồn Đề án; theo MOA và dự toán' },
+  { tripId: PT, item: 'Quay hình bài giảng', category: 'Khác', amount: 75000000, note: 'Tạm ứng Khoa; quyết toán DFI' },
+  { tripId: TV8, item: 'Thù lao giảng dạy – GV Tavera', detail: 'trước thuế', category: 'Thù lao giảng viên', amount: 140540400, note: `${HOD}; tình trạng: chưa chi` },
+  { tripId: TV8, item: 'Sinh hoạt phí – GV Tavera', detail: '840 € sau thuế ≈ 25.225.200 ₫', category: 'Sinh hoạt phí', amount: 840, currency: 'EUR' },
+  { tripId: TV8, item: 'Vé tàu Rennes ⇄ Paris – GV Tavera', detail: '150 € ≈ 4.504.500 ₫', category: 'Đi lại', amount: 150, currency: 'EUR' },
+  { tripId: TV11, item: 'Vé tàu Rennes ⇄ Paris – GV Tavera', detail: '150 €', category: 'Đi lại', amount: 150, currency: 'EUR' },
+  { tripId: MT, item: 'Vé tàu Rennes ⇄ Paris – GV Martin', detail: '150 €', category: 'Đi lại', amount: 150, currency: 'EUR' },
+  { tripId: RD, item: 'Vé tàu Rennes ⇄ Paris – GV Rondeau', detail: '150 €', category: 'Đi lại', amount: 150, currency: 'EUR' },
+  // Hoạt động chương trình 2026 (chi thực tế từ quỹ Đề án)
+  ...[
+    ['Viếng đám ba chị Nga DFI', 'Hiếu hỉ', 1000000, '07/2026'],
+    ['In ấn hồ sơ', 'In ấn', 1000000, '07/2026'],
+    ['Chi phí truyền thông Phượng Hoàng Linh', 'Truyền thông', 20000000, '08/2026', 'Hóa đơn đề án'],
+    ['Hỗ trợ cải tạo Khoa Tài chính lần 1', 'Cải tạo, sửa chữa', 100000000, '08/2026'],
+    ['Coi thi, in ấn', 'In ấn', 600000, '07/2026'],
+    ['Hỗ trợ taxi V-B cho GS. Poutineau', 'Đi lại', 3000000, '07/2026'],
+    ['Ăn uống cùng GS. Poutineau', 'Ăn uống, tiếp khách', 910000, '07/2026'],
+    ['Mua PC cho chương trình', 'Thiết bị', 15819000, '', 'Hóa đơn Rennes'],
+    ['Mua màn hình Samsung', 'Thiết bị', 2490000],
+    ['Hỗ trợ thư ký chương trình lần 1', 'Hỗ trợ nhân sự', 5000000, '', 'Người nhận: Tâm'],
+    ['Viếng đám mẹ vợ Đông, Oxford', 'Hiếu hỉ', 2000000],
+    ['Hỗ trợ thư ký tài chính lần 1', 'Hỗ trợ nhân sự', '', '', 'Người nhận: Phương Anh; chưa ghi số tiền'],
+    ['Hỗ trợ cải tạo Khoa Tài chính lần 1 (bổ sung)', 'Cải tạo, sửa chữa', 2550000],
+    ['Ăn uống Ban tổ chức Prom song bằng', 'Ăn uống, tiếp khách', 3000000],
+  ].map(([item, category, amount, month, note]) => ({ fund: 'Hoạt động chương trình', item, category, amount, status: 'Đã chi', note: [month && `Tháng ${month}`, 'Nguồn: Đề án', note].filter(Boolean).join(' · ') })),
+  // Cải tạo Khoa Tài chính – Giai đoạn 1
+  ...[
+    ['Sofa Khoa', 7000000, 'Đề án', 'Hóa đơn Rennes', '07/2026'],
+    ['Tạm ứng cải tạo Khoa đợt 1', 40000000, 'Đề án và Khoa Tài chính', 'Hóa đơn Rennes', '07/2026'],
+    ['Nghiệm thu và thanh toán cải tạo Khoa đợt 2', 74300000, 'Đề án và Khoa Tài chính', 'Hóa đơn Rennes'],
+    ['VAT cải tạo Khoa', 9144000, 'Đề án và Khoa Tài chính', 'Hóa đơn Rennes'],
+    ['Cúng khởi công', 1000000, 'Đề án', 'Không hóa đơn', '07/2026'],
+    ['Ăn uống thợ', 2000000, 'Đề án', 'Không hóa đơn', '07/2026'],
+    ['Vệ sinh, thùng rác, móc áo, linh tinh', 2000000, 'Đề án', 'Không hóa đơn', '07/2026'],
+    ['02 ghế đôn sofa', 1400000, 'Ngân Trang tài trợ', '', '07/2026'],
+    ['Cây xanh', 3000000, 'Bảo tài trợ'],
+  ].map(([item, amount, src, inv, month]) => ({ fund: 'Cải tạo Khoa – Giai đoạn 1', item, category: 'Cải tạo, sửa chữa', amount, status: 'Đã chi', note: [month && `Tháng ${month}`, `Nguồn: ${src}`, inv].filter(Boolean).join(' · ') })),
+  // Cải tạo Khoa Tài chính – Giai đoạn 2
+  ...[
+    ['Bảng viết phòng họp', 1550000, '', 'Hóa đơn Rennes'],
+    ['Nghiệm thu và thanh toán cải tạo giai đoạn 2', 89507997, 'Rennes (Bảo tạm ứng Khoa 75 triệu)', 'Hóa đơn Rennes'],
+    ['Ăn uống thợ', 1000000, '', 'Không hóa đơn'],
+    ['Bình men trang trí tủ (4 cái)', 1500000, 'Bảo tài trợ'],
+  ].map(([item, amount, src, inv]) => ({ fund: 'Cải tạo Khoa – Giai đoạn 2', item, category: 'Cải tạo, sửa chữa', amount, status: 'Đã chi', note: [src && `Nguồn: ${src}`, inv].filter(Boolean).join(' · ') })),
+]
+
 const SYLLABI = {
   'Christophe Tavera': [
     rf(HL + 'Macroeconomics - Prof. Tavera 08.2026/Syllabus Macroeconomics DD UEH August 2026.pdf', PDF),
@@ -129,7 +193,7 @@ export function buildItems(pid = 'p1') {
   REAL_EXAMS.forEach((r) => push('exams', r.course === 'Kinh tế vĩ mô' && /tavera/i.test(JSON.stringify(r.files || []))
     ? { ...r, files: [...r.files, rf(HL + 'Macroeconomics - Prof. Tavera 08.2026/question sheet macroeconomic analysis tavera.pdf', PDF)] } : r, 'u2'))
   REAL_TRIPS.forEach((r) => push('trips', r, 'u3'))
-  REAL_EXPENSES.forEach((r) => push('expenses', r, 'u3'))
+  REAL_EXPENSES.forEach((r) => push('expenses', TC_PATCH[r.item] ? { ...r, ...TC_PATCH[r.item], note: [r.note, TC_PATCH[r.item].note].filter(Boolean).join(' · ') } : r, 'u3'))
 
   /* ---- 4. Văn bản bổ sung (thêm SAU CÙNG để giữ nguyên id các bản ghi đã nạp lên Supabase) ---- */
   ;[
@@ -142,6 +206,9 @@ export function buildItems(pid = 'p1') {
     title, docType: 'Khác', number: '', date: '', partner: '', status: '', expiry: '', owner: '', signers: [], docComments: [],
     files: [rf(rel, type)], note: '',
   }, 'u2'))
+
+  /* ---- 5. Khoản chi trong file Thu – Chi Đề án (thêm SAU CÙNG để giữ id các bản ghi cũ) ---- */
+  TC_EXPENSES.forEach((r) => push('expenses', { currency: 'VND', status: '', payee: '', invoiceNo: '', files: [], ...r }, 'u3'))
 
   return out
 }

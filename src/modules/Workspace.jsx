@@ -860,6 +860,11 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
 
 /* ---------- Phân loại Chi phí & Hỗ trợ hiển thị dạng Card ---------- */
 // Gom khoản chi theo ĐỢT công tác (mỗi đợt 1 giảng viên; 1 giảng viên có thể nhiều đợt) + nhóm "Chi phí chung"
+const FUND_GROUPS = [
+  ['Hoạt động chương trình', 'Hoạt động chương trình 2026', 'Chi từ quỹ Đề án cho hoạt động chung của chương trình'],
+  ['Cải tạo Khoa – Giai đoạn 1', 'Cải tạo Khoa Tài chính – Giai đoạn 1', 'Thực chi và phần nhận tài trợ'],
+  ['Cải tạo Khoa – Giai đoạn 2', 'Cải tạo Khoa Tài chính – Giai đoạn 2', 'Thực chi và phần nhận tài trợ'],
+]
 export function expenseTripGroups(rows, items = []) {
   const trips = items.filter((x) => x.module === 'trips' && rows.some((r) => r.tripId === x.id))
     .sort((a, b) => (a.teachFrom || a.departAt || '').localeCompare(b.teachFrom || b.departAt || ''))
@@ -877,11 +882,11 @@ export function expenseTripGroups(rows, items = []) {
         rows: rows.filter((r) => r.tripId === t.id),
       }
     }).reverse(), // đợt mới nhất lên trên (số thứ tự "đợt n/m" vẫn đếm theo thời gian)
-    {
-      key: 'common', kind: 'common', title: 'Chi phí chung',
-      sub: 'Không gắn với đợt công tác nào: in ấn hồ sơ, văn phòng phẩm, chi phí vận hành',
-      rows: rows.filter((r) => !r.tripId || !trips.some((t) => t.id === r.tripId)),
-    },
+    // khoản không thuộc đoàn: gom theo "Nhóm chi" (Thu – Chi Đề án), còn lại vào Chi phí chung
+    ...[...FUND_GROUPS, ['', 'Chi phí chung', 'Không gắn với đợt công tác nào: in ấn hồ sơ, văn phòng phẩm, chi phí vận hành']].map(([fund, title, sub]) => ({
+      key: 'fund:' + (fund || 'common'), kind: 'common', title, sub,
+      rows: rows.filter((r) => (!r.tripId || !trips.some((t) => t.id === r.tripId)) && (fund ? r.fund === fund : !FUND_GROUPS.some(([f]) => f === r.fund))),
+    })),
   ].filter((g) => g.rows.length > 0)
 }
 const sumByCur = (rows) => Object.entries(rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {}))

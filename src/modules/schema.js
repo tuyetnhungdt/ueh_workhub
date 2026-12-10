@@ -355,7 +355,8 @@ export const MODULES = [
     fields: [
       { k: 'date', label: 'Ngày', type: 'date' },
       { k: 'item', label: 'Nội dung chi', type: 'text', req: true, w: 240 },
-      { k: 'category', label: 'Loại chi', type: 'select', options: S('Thù lao giảng viên', 'Vé máy bay', 'Khách sạn', 'Ăn uống, tiếp khách', 'Đi lại', 'Văn phòng phẩm', 'Khác') },
+      { k: 'category', label: 'Loại chi', type: 'select', options: S('Thù lao giảng viên', 'Vé máy bay', 'Khách sạn', 'Sinh hoạt phí', 'Ăn uống, tiếp khách', 'Đi lại', 'Văn phòng phẩm', 'In ấn', 'Truyền thông', 'Thiết bị', 'Cải tạo, sửa chữa', 'Hỗ trợ nhân sự', 'Hiếu hỉ', 'Khác') },
+      { k: 'fund', label: 'Nhóm chi (không thuộc đoàn)', type: 'select', options: S('Hoạt động chương trình', 'Cải tạo Khoa – Giai đoạn 1', 'Cải tạo Khoa – Giai đoạn 2') },
       { k: 'tripId', label: 'Thuộc đoàn công tác (mục 06)', type: 'ref', ref: 'trips' },
       { k: 'amount', label: 'Số tiền', type: 'money' },
       { k: 'currency', label: 'Loại tiền', type: 'select', options: S('VND', 'EUR', 'USD') },
