@@ -230,6 +230,8 @@ export function StoreProvider({ children }) {
   const [error, setError] = useState(null)
   const [meId, setMeId] = useState(() => (MODE === 'demo' ? localStorage.getItem(LS_USER) : null))
   const [authReady, setAuthReady] = useState(MODE === 'demo')
+  // Tài khoản tạo sẵn bằng mã kích hoạt → bắt buộc đặt mật khẩu riêng ở lần đăng nhập đầu
+  const [mustSetPassword, setMustSetPassword] = useState(false)
   const stateRef = useRef(state)
   stateRef.current = state
 
@@ -239,9 +241,13 @@ export function StoreProvider({ children }) {
     let sub
     getSupabase().then(async (sb) => {
       const { data } = await sb.auth.getSession()
-      setMeId(data.session?.user?.id ?? null)
+      const apply = (session) => {
+        setMeId(session?.user?.id ?? null)
+        setMustSetPassword(!!session?.user?.user_metadata?.must_change_password)
+      }
+      apply(data.session)
       setAuthReady(true)
-      sub = sb.auth.onAuthStateChange((_e, session) => setMeId(session?.user?.id ?? null)).data.subscription
+      sub = sb.auth.onAuthStateChange((_e, session) => apply(session)).data.subscription
     })
     return () => sub?.unsubscribe()
   }, [])
@@ -305,6 +311,12 @@ export function StoreProvider({ children }) {
         if (MODE === 'supabase') { const sb = await getSupabase(); await sb.auth.signOut() }
         else localStorage.removeItem(LS_USER)
         setMeId(null)
+      },
+      async setPassword(password) {
+        const sb = await getSupabase()
+        const { error } = await sb.auth.updateUser({ password, data: { must_change_password: false } })
+        if (error) throw error
+        setMustSetPassword(false)
       },
       async signIn(email, password) { const sb = await getSupabase(); const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error },
       async signUp(email, password, name, title) {
@@ -854,7 +866,7 @@ export function StoreProvider({ children }) {
     }
   }, [myId, dispatch])
 
-  const value = { state, me, meId, error, authReady, mode: MODE, ...api }
+  const value = { state, me, meId, error, authReady, mustSetPassword, mode: MODE, ...api }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

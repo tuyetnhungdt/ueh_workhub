@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from './data/store.jsx'
 import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
-import { Avatar, Icon } from './components/ui.jsx'
+import { Avatar, Icon, Modal } from './components/ui.jsx'
+import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
 import { cx, isOverdue, isDueSoon, normalize, timeAgo, deadlineLabel, formatProjectCode } from './lib/utils.js'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
@@ -52,6 +53,7 @@ export default function App() {
   if (store.error) return <div className="empty" style={{ paddingTop: 80 }}>Lỗi tải dữ liệu: {store.error}</div>
   if (!store.authReady) return <Splash />
   if (!store.me && !(store.mode === 'supabase' && store.meId)) return <Login />
+  if (store.mode === 'supabase' && store.mustSetPassword) return <FirstPasswordScreen />
   if (!store.state || !store.me) return <Splash />
   if (store.me.status === USER_STATUS.PENDING || store.me.status === USER_STATUS.REJECTED) {
     return <PendingApprovalView />
@@ -318,6 +320,7 @@ function UserMenu() {
   const { me, state, mode } = store
   const [open, setOpen] = useState(false)
   const [approvalOpen, setApprovalOpen] = useState(false)
+  const [pwOpen, setPwOpen] = useState(false)
   const ref = useRef()
   useOutside(ref, () => setOpen(false))
   const roleCfg = getRoleConfig(me.role)
@@ -426,12 +429,18 @@ function UserMenu() {
               </button>
             </>
           )}
+          {mode === 'supabase' && (
+            <button className="menu-item" onClick={() => { setPwOpen(true); setOpen(false) }}>
+              <L.KeyRound size={16} />Đổi mật khẩu
+            </button>
+          )}
           <button className="menu-item" style={{ color: 'var(--danger)' }} onClick={() => store.logout()}>
             <L.LogOut size={16} />Đăng xuất
           </button>
         </div>
       )}
       {approvalOpen && <UserApprovalModal onClose={() => setApprovalOpen(false)} />}
+      {pwOpen && <Modal title="Đổi mật khẩu" onClose={() => setPwOpen(false)}><PasswordForm /></Modal>}
     </div>
   )
 }

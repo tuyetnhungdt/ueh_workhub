@@ -127,11 +127,7 @@ export default function Login() {
           </>
         ) : (
           <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <h2 style={{ fontSize: 24, fontWeight: 800 }}>{tab === 'in' ? 'Đăng nhập' : 'Tạo tài khoản'}</h2>
-            <div className="seg" style={{ alignSelf: 'flex-start' }}>
-              <button type="button" className={tab === 'in' ? 'on' : ''} onClick={() => { setTab('in'); setErr('') }}>Đăng nhập</button>
-              <button type="button" className={tab === 'up' ? 'on' : ''} onClick={() => { setTab('up'); setErr(''); setInfo('') }}>Đăng ký</button>
-            </div>
+            <h2 style={{ fontSize: 24, fontWeight: 800 }}>Đăng nhập</h2>
             {tab === 'up' && (
               <>
                 <div className="grid2">
@@ -142,10 +138,11 @@ export default function Login() {
               </>
             )}
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-            <div className="field"><label>Mật khẩu</label><input className="input" type="password" required minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+            <div className="field"><label>Mật khẩu</label><input className="input" type="password" autoComplete="current-password" required minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+            <div className="small faint" style={{ marginTop: -6 }}>Lần đầu đăng nhập: nhập <b>mã kích hoạt</b> quản trị gửi bạn vào ô Mật khẩu, sau đó hệ thống sẽ yêu cầu bạn đặt mật khẩu riêng. Quên mật khẩu: liên hệ quản trị để cấp mã kích hoạt mới.</div>
             {info && <div className="callout info"><L.MailCheck size={18} color="var(--teal-700)" style={{ flexShrink: 0 }} />{info}</div>}
             {err && <div className="callout review"><L.CircleAlert size={18} color="var(--orange-600)" style={{ flexShrink: 0 }} />{err}</div>}
-            <button className="btn primary" disabled={busy}>{busy ? 'Đang xử lý…' : tab === 'in' ? 'Đăng nhập' : 'Tạo tài khoản & gửi duyệt'}</button>
+            <button className="btn primary" disabled={busy}>{busy ? 'Đang xử lý…' : 'Đăng nhập'}</button>
           </form>
         )}
       </div>
