@@ -14,6 +14,7 @@ import { buildSections } from './formLayout.js'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
 import CurriculumView, { CurriculumCoursesTab, CurriculumGradingTab } from '../components/CurriculumView.jsx'
+import { CURRICULUM_COURSES } from '../data/rennesData.js'
 import { TeachingPlanView, CurriculumCompare, ThuChiView } from './PlanViews.jsx'
 import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
@@ -1305,7 +1306,31 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     )
   }
 
-  // Các phân hệ khác (docs, exams,...)
+  // Khảo thí: gom theo khóa và học kỳ; trong mỗi nhóm, kỳ thi cần xử lý đứng trước
+  if (m.id === 'exams') {
+    return (
+      <div className="ws-card-view">
+        {examGroups(rows).map((g) => {
+          const pending = g.rows.filter((r) => isItemPending(m, r))
+          return (
+            <div key={g.key} className="ws-card-group">
+              <div className="ws-card-group-head">
+                <div className="ws-card-group-title">
+                  <div className="grp-icon"><L.GraduationCap size={18} color="var(--teal-700)" /></div>
+                  <div><b>{g.title}</b><span className="sub">{g.rows.length} kỳ thi{pending.length ? ` · ${pending.length} cần xử lý` : ''}</span></div>
+                </div>
+              </div>
+              <div className="ws-item-grid">
+                {[...pending, ...g.rows.filter((r) => !isItemPending(m, r))].map((r) => <ExamCard key={r.id} r={r} isDone={!isItemPending(m, r) && !!r.status} onOpen={onOpen} />)}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  // Các phân hệ khác (docs, students,...)
   const pendingList = rows.filter((r) => isItemPending(m, r))
   const unknownList = rows.filter((r) => !isItemPending(m, r) && !r.status)
   const doneList = rows.filter((r) => !isItemPending(m, r) && r.status)
@@ -1313,9 +1338,6 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
   const renderCard = (r, isDone) => {
     if (m.id === 'docs' || m.id === 'gl_docs') {
       return <DocCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
-    }
-    if (m.id === 'exams') {
-      return <ExamCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
     }
     if (m.id === 'students') {
       return <StudentCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
@@ -1379,7 +1401,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Lịch thi & Kết quả', 'Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác', 'Thu – Chi Đề án'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác', 'Thu – Chi Đề án'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1400,7 +1422,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Tiến độ khảo thí', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52', 'Thu – Chi Đề án'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52', 'Thu – Chi Đề án'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1845,7 +1867,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
-        : m.id === 'exams' && view === 'Tiến độ khảo thí' ? <ExamPipeline rows={rows} onOpen={setEdit} />
+        : m.id === 'exams' && view === 'Tiến độ khảo thí' && viewLayout !== 'cards' ? <ExamPipeline rows={rows} onOpen={setEdit} sel={sel} setSel={setSel} />
         : m.special === 'sessions' && view === 'Kiểm tra trùng lịch' ? <ConflictCheck rows={rows} onOpen={setEdit} />
         : isTabularView && viewLayout === 'cards' ? (
           <WorkspaceCardView
@@ -3585,7 +3607,28 @@ function SessionCalendar({ rows, project, onOpen }) {
 
 /* ---------- Timeline từng học phần (chia theo lớp K50-K51 & K52) ---------- */
 /* ---------- 04 Khảo thí: tiến độ đề thi → phòng thi → gửi bài Rennes chấm → bảng điểm → HĐ Khảo thí ---------- */
-function ExamPipeline({ rows, onOpen }) {
+/* Học kỳ của một kỳ thi: ô "Học kỳ" nếu đã ghi, không thì tra theo tên học phần trong chương trình đào tạo */
+const courseKey = (t) => String(t || '').toLowerCase().replace(/\bktl\b/g, 'kinh tế lượng').replace(/\bnh\b/g, 'ngân hàng').replace(/&/g, 'và').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+function examSemester(r) {
+  const own = String(r.term || '').match(/\d+/)
+  if (own) return +own[0]
+  const c = CURRICULUM_COURSES.find((x) => courseKey(x.nameVi) === courseKey(r.course))
+  const m = c && String(c.sem).match(/\d+/)
+  return m ? +m[0] : null
+}
+function examGroups(rows) {
+  const map = new Map()
+  rows.forEach((r) => {
+    const cohort = r.className || '', sem = examSemester(r)
+    const key = cohort + '|' + (sem ?? '')
+    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? 'Khóa ' + cohort : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
+    map.get(key).rows.push(r)
+  })
+  return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort) || (b.sem ?? 0) - (a.sem ?? 0)) // khóa và học kỳ mới nhất lên trên
+}
+
+function ExamPipeline({ rows, onOpen, sel, setSel }) {
+  const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
   const stage = (r) => [
     { k: 'Đề thi', done: ['Đã duyệt đề', 'Đã in & niêm phong'].includes(r.paperStatus), info: r.paperStatus || 'Chưa nhận đề' },
     { k: 'Phòng & coi thi', done: !!r.room && !!r.proctor && r.roomStatus !== 'Chưa đăng ký', info: [r.room && 'P.' + r.room, r.proctor].filter(Boolean).join(' · ') || 'Chưa bố trí' },
@@ -3597,19 +3640,23 @@ function ExamPipeline({ rows, onOpen }) {
   return (
     <div className="card tbl-wrap">
       <table className="tbl ws-tbl exam-pipe">
-        <thead><tr><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Gửi bài Rennes chấm</th><th>Bảng điểm thang 20</th><th>HĐ Khảo thí</th></tr></thead>
-        <tbody>{rows.map((r) => {
+        <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Gửi bài Rennes chấm</th><th>Bảng điểm thang 20</th><th>HĐ Khảo thí</th></tr></thead>
+        <tbody>{examGroups(rows).map((g) => <Fragment key={g.key}>
+          <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{g.title} · {g.rows.length} kỳ thi</td></tr>
+          {g.rows.map((r) => {
           const st = stage(r)
           const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
           return (
             <tr key={r.id} className="click" onClick={() => onOpen(r)}>
-              <td className="td-title"><b>{r.course}</b><div className="small muted">{r.examType} · {r.className} · {fmtDate(r.date)} {r.start || ''}</div></td>
+              <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
+              <td className="td-title"><b>{r.course}</b><div className="small muted">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div></td>
               {st.map((x, i) => (
                 <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
               ))}
             </tr>
           )
-        })}</tbody>
+        })}
+        </Fragment>)}</tbody>
       </table>
       <div className="small faint" style={{ padding: '8px 14px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
     </div>

@@ -183,6 +183,7 @@ export const MODULES = [
       { k: 'course', label: 'Học phần', type: 'text', req: true, w: 220 },
       { k: 'examType', label: 'Loại', type: 'select', options: S('Giữa kỳ', 'Cuối kỳ', 'Thi lại', 'Phúc khảo', 'Quy đổi điểm') },
       { k: 'className', label: 'Lớp / khóa', type: 'text' },
+      { k: 'term', label: 'Học kỳ', type: 'text', ph: 'Để trống = theo chương trình đào tạo' },
       { k: 'date', label: 'Ngày thi', type: 'date' },
       { k: 'start', label: 'Giờ', type: 'time' },
       { k: 'room', label: 'Phòng', type: 'text' },
