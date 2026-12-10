@@ -14,241 +14,82 @@ const COLORS = ['#0b7480', '#d4712f', '#7c3aed', '#2563eb', '#16a34a', '#db2777'
 
 /* ================= COMPONENT 1: KHUNG ĐÀO TẠO FBDPF1 (MỤC 3: KẾ HOẠCH & LỊCH GIẢNG) ================= */
 export function CurriculumCoursesTab() {
-  const [qCourse, setQCourse] = useState('')
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
-  const [flt, setFlt] = useState({})
-  const [activeMenuCol, setActiveMenuCol] = useState(null)
+  const [q, setQ] = useState('')
+  const [type, setType] = useState('')
+  const [onlyRennes, setOnlyRennes] = useState(false)
+  const types = useMemo(() => [...new Set(CURRICULUM_COURSES.map((c) => c.typeVi).filter(Boolean))], [])
+  const rennesCount = CURRICULUM_COURSES.filter((c) => c.isRennes).length
 
-  const courseCols = useMemo(() => [
-    { k: 'stt', label: 'STT', type: 'number', w: 65, align: 'center' },
-    { k: 'semClean', label: 'Học kỳ', type: 'select', w: 125 },
-    { k: 'nameVi', label: 'Tên học phần (Tiếng Việt)', type: 'text', minW: 200 },
-    { k: 'nameEn', label: 'Tên học phần (Tiếng Anh)', type: 'text', minW: 180 },
-    { k: 'credits', label: 'Số TC', type: 'number', w: 85, align: 'center' },
-    { k: 'typeVi', label: 'Khối môn', type: 'select', w: 130 },
-    { k: 'inCharge', label: 'Đơn vị phụ trách', type: 'select', w: 140 }
-  ], [])
-
-  const enrichedCourses = useMemo(() => {
-    return CURRICULUM_COURSES.map((c) => ({
-      ...c,
-      semClean: c.sem.replace(/·.*/, '').trim()
-    }))
-  }, [])
-
-  const uniqueValuesMap = useMemo(() => {
-    const map = {}
-    courseCols.forEach((col) => {
-      const counts = {}
-      enrichedCourses.forEach((c) => {
-        const val = c[col.k] == null || c[col.k] === '' ? '(Trống)' : String(c[col.k])
-        counts[val] = (counts[val] || 0) + 1
-      })
-      map[col.k] = Object.entries(counts)
-        .map(([value, count]) => ({ value, count }))
-        .sort((a, b) => a.value.localeCompare(b.value, 'vi'))
+  // Gom theo học kỳ: "HỌC KỲ 1 · 17 Tín chỉ" → { no: 1, credits: 17 }
+  const groups = useMemo(() => {
+    const nq = normalize(q.trim())
+    const map = new Map()
+    CURRICULUM_COURSES.forEach((c) => {
+      const no = +(c.sem.match(/\d+/) || [0])[0]
+      if (!map.has(no)) map.set(no, { no, total: +(c.sem.match(/(\d+)\s*Tín/i) || [0, 0])[1], rows: [] })
+      if (nq && !normalize(`${c.nameVi} ${c.nameEn} ${c.typeVi}`).includes(nq)) return
+      if (type && c.typeVi !== type) return
+      if (onlyRennes && !c.isRennes) return
+      map.get(no).rows.push(c)
     })
-    return map
-  }, [courseCols, enrichedCourses])
-
-  const activeFilterCount = useMemo(() => {
-    return Object.entries(flt).filter(([k, v]) => {
-      if (!v) return false
-      if (Array.isArray(v)) return v.length > 0
-      return true
-    }).length
-  }, [flt])
-
-  const filteredCourses = useMemo(() => {
-    const q = normalize(qCourse.trim())
-    let list = enrichedCourses.filter((c) => {
-      if (q && !normalize(`${c.nameVi} ${c.nameEn} ${c.typeVi} ${c.sem}`).includes(q)) {
-        return false
-      }
-      for (const [k, v] of Object.entries(flt)) {
-        if (!v) continue
-        const cellVal = c[k] == null || c[k] === '' ? '(Trống)' : String(c[k])
-        if (Array.isArray(v)) {
-          if (v.length > 0 && !v.includes(cellVal)) return false
-        } else {
-          if (cellVal !== v) return false
-        }
-      }
-      return true
-    })
-
-    if (sortConfig.key) {
-      list.sort((a, b) => {
-        const valA = a[sortConfig.key]
-        const valB = b[sortConfig.key]
-        const emptyA = valA == null || valA === ''
-        const emptyB = valB == null || valB === ''
-        if (emptyA && emptyB) return 0
-        if (emptyA) return 1
-        if (emptyB) return -1
-        let cmp = 0
-        if (['stt', 'credits'].includes(sortConfig.key)) {
-          cmp = (Number(valA) || 0) - (Number(valB) || 0)
-        } else {
-          cmp = String(valA).localeCompare(String(valB), 'vi', { numeric: true })
-        }
-        return sortConfig.direction === 'desc' ? -cmp : cmp
-      })
-    }
-    return list
-  }, [enrichedCourses, qCourse, flt, sortConfig])
+    return [...map.values()].sort((a, b) => a.no - b.no)
+  }, [q, type, onlyRennes])
+  const shown = groups.reduce((s, g) => s + g.rows.length, 0)
+  const td = { padding: '9px 12px', borderBottom: '1px solid var(--border)', verticalAlign: 'top' }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Bộ lọc học phần */}
-      <div className="filterbar card" style={{ padding: '10px 14px', alignItems: 'center' }}>
-        <div className="search sm" style={{ minWidth: 260 }}>
+      <div className="filterbar card" style={{ padding: '10px 14px', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div className="search sm" style={{ minWidth: 240 }}>
           <L.Search size={15} />
-          <input
-            className="input"
-            placeholder="Tìm tên môn (Việt / Anh)..."
-            value={qCourse}
-            onChange={(e) => setQCourse(e.target.value)}
-          />
+          <input className="input" placeholder="Tìm tên học phần (Việt / Anh)…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-
-        {activeFilterCount > 0 && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>
-            <L.Filter size={12} color="#b45309" strokeWidth={2.4} />
-            <span style={{ fontWeight: 600 }}>Đang lọc {activeFilterCount} cột</span>
-            <button
-              type="button"
-              className="btn sm ghost"
-              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#b45309', fontWeight: 700 }}
-              onClick={() => setFlt({})}
-              title="Xóa bộ lọc để xem tất cả"
-            >
-              <L.X size={12} /> Bỏ lọc
-            </button>
-          </div>
-        )}
-
-        {sortConfig.key && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#e1f1f2', color: '#03616a', padding: '3px 10px', borderRadius: 99, border: '1px solid #b9dde0' }}>
-            <L.ArrowUpDown size={12} color="#03616a" />
-            <span>Sắp xếp: <b>{courseCols.find((c) => c.k === sortConfig.key)?.label || sortConfig.key}</b> ({sortConfig.direction === 'asc' ? 'Tăng dần' : 'Giảm dần'})</span>
-            <button
-              type="button"
-              className="btn sm ghost"
-              style={{ padding: '0 4px', height: 18, minHeight: 18, fontSize: 11, color: '#03616a' }}
-              onClick={() => setSortConfig({ key: null, direction: 'asc' })}
-            >
-              <L.X size={12} />
-            </button>
-          </div>
-        )}
-
-        <div className="row" style={{ gap: 8, marginLeft: 'auto' }}>
-          <span className="chip" style={{ background: '#f1f8f8', color: '#03616a', fontWeight: 600, border: '1px solid #e1f1f2' }}>
-            ⭐ 8 học phần Rennes trực tiếp giảng dạy
-          </span>
-          <span className="small muted">
-            {filteredCourses.length} / 48 học phần
-          </span>
-        </div>
+        <select className="select sm" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">Mọi khối môn</option>
+          {types.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <label className="small row" style={{ gap: 5 }}>
+          <input type="checkbox" checked={onlyRennes} onChange={(e) => setOnlyRennes(e.target.checked)} />
+          Chỉ {rennesCount} học phần Rennes giảng dạy
+        </label>
+        <span className="small muted" style={{ marginLeft: 'auto' }}>{shown}/{CURRICULUM_COURSES.length} học phần</span>
       </div>
 
-      {/* Bảng khung đào tạo */}
-      <div className="card table-wrap" style={{ overflowX: 'auto', background: '#fff' }}>
-        <table className="table" style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f7fafa', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
-              {courseCols.map((col) => (
-                <th
-                  key={col.k}
-                  style={{
-                    padding: '8px 10px',
-                    width: col.w ? `${col.w}px` : undefined,
-                    minWidth: col.minW ? `${col.minW}px` : undefined,
-                    textAlign: col.align || 'left'
-                  }}
-                >
-                  <ExcelColumnHeader
-                    colKey={col.k}
-                    label={col.label}
-                    type={col.type}
-                    align={col.align || 'left'}
-                    sortConfig={sortConfig}
-                    onSort={(key, dir) => setSortConfig({ key, direction: dir })}
-                    filterValue={flt[col.k]}
-                    onFilter={(val) =>
-                      setFlt((prev) => {
-                        const next = { ...prev }
-                        if (val == null || (Array.isArray(val) && val.length === 0)) {
-                          delete next[col.k]
-                        } else {
-                          next[col.k] = val
-                        }
-                        return next
-                      })
-                    }
-                    uniqueValues={uniqueValuesMap[col.k] || []}
-                    activeMenuCol={activeMenuCol}
-                    setActiveMenuCol={setActiveMenuCol}
-                  />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filteredCourses.map((c) => (
-              <tr
-                key={c.stt}
-                style={{
-                  borderBottom: '1px solid var(--border)',
-                  background: c.isRennes ? '#f1f8f8' : 'transparent',
-                }}
-              >
-                <td style={{ padding: '10px 14px', color: 'var(--muted)' }}>{c.stt}</td>
-                <td style={{ padding: '10px 14px', fontWeight: 600, color: '#10282b' }}>
-                  {c.sem.replace(/·.*/, '').trim()}
-                </td>
-                <td style={{ padding: '10px 14px' }}>
-                  <b style={{ color: c.isRennes ? 'var(--teal-900)' : '#10282b' }}>{c.nameVi}</b>
-                  {c.isRennes && (
-                    <span
-                      className="badge"
-                      style={{
-                        marginLeft: 8,
-                        fontSize: 10.5,
-                        background: '#fcebdc',
-                        color: '#b85a1d',
-                        border: '1px solid #f2c9a8',
-                        fontWeight: 700,
-                        padding: '1px 6px',
-                        borderRadius: 4,
-                      }}
-                    >
-                      Rennes
-                    </span>
-                  )}
-                </td>
-                <td style={{ padding: '10px 14px', color: '#5d7275', fontStyle: 'italic' }}>{c.nameEn}</td>
-                <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600 }}>{c.credits}</td>
-                <td style={{ padding: '10px 14px', color: '#5d7275' }}>{c.typeVi}</td>
-                <td style={{ padding: '10px 14px' }}>
-                  <span
-                    className="badge"
-                    style={{
-                      background: c.isRennes ? '#f1f8f8' : '#f7fafa',
-                      color: c.isRennes ? '#03616a' : '#5d7275',
-                      border: c.isRennes ? '1px solid #b9dde0' : '1px solid var(--border)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {c.dept}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {groups.filter((g) => g.rows.length).map((g) => (
+        <div key={g.no} className="card" style={{ background: '#fff', overflow: 'hidden' }}>
+          <div className="row between" style={{ padding: '10px 14px', background: '#f7fafa', borderBottom: '1px solid var(--border)' }}>
+            <span style={{ fontWeight: 600, color: 'var(--teal-900)' }}>Học kỳ {g.no}</span>
+            <span className="small muted">{g.total} tín chỉ · {g.rows.length} học phần{g.rows.some((c) => c.isRennes) ? ` · ${g.rows.filter((c) => c.isRennes).length} do Rennes dạy` : ''}</span>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', fontSize: 13.5, borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: 'var(--muted)', fontSize: 12 }}>
+                  <th style={{ ...td, width: 48, fontWeight: 500 }}>STT</th>
+                  <th style={{ ...td, fontWeight: 500 }}>Học phần</th>
+                  <th style={{ ...td, width: 70, fontWeight: 500, textAlign: 'center' }}>Số TC</th>
+                  <th style={{ ...td, width: 150, fontWeight: 500 }}>Khối môn</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((c) => (
+                  <tr key={c.stt} style={{ background: c.isRennes ? '#f4fafa' : undefined }}>
+                    <td style={{ ...td, color: 'var(--muted)' }}>{c.stt}</td>
+                    <td style={td}>
+                      <span style={{ fontWeight: 500, color: '#10282b' }}>{c.nameVi}</span>
+                      {c.isRennes && <span style={{ marginLeft: 8, fontSize: 11, color: '#b85a1d', background: '#fcebdc', padding: '1px 6px', borderRadius: 4 }}>Rennes</span>}
+                      {c.nameEn && <div className="small muted" style={{ marginTop: 1 }}>{c.nameEn}</div>}
+                    </td>
+                    <td style={{ ...td, textAlign: 'center' }}>{c.credits}</td>
+                    <td style={{ ...td, color: '#5d7275' }}>{c.typeVi}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+      {!shown && <div className="card card-pad small muted">Không có học phần nào khớp bộ lọc.</div>}
     </div>
   )
 }
