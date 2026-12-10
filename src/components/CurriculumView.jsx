@@ -347,14 +347,6 @@ export default function CurriculumView({
 
           <button
             type="button"
-            className="btn sm accent"
-            onClick={() => onOpenDocStudio && onOpenDocStudio({ template: 'contractInfo', item: selectedLecturer || mergedLecturers[0] })}
-            style={{ background: '#fef6ef', color: '#b85a1d', borderColor: '#f2c9a8', fontWeight: 600, fontSize: 12 }}
-          >
-            <L.FileSignature size={14} /> Mẫu biểu & HĐ
-          </button>
-          <button
-            type="button"
             className="btn sm primary"
             onClick={() => setNewLecturerOpen(true)}
             style={{ fontSize: 12 }}
