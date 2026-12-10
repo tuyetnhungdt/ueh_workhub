@@ -25,7 +25,8 @@ export function TripCards({ rows, onOpen, project, lecturers = [] }) {
 
   // các đoàn nhiều GV có tiêu đề riêng; các chuyến lẻ liền nhau gom chung một lưới
   const blocks = []
-  groupDelegations(rows).forEach((g) => {
+  groupDelegations(rows).reverse().forEach((g) => { // đợt mới nhất lên trên
+    g = { ...g, trips: [...g.trips].reverse() }
     if (g.trips.length > 1) blocks.push(g)
     else { const last = blocks[blocks.length - 1]; if (last && !last.title) last.trips.push(...g.trips); else blocks.push({ ...g, title: '' }) }
   })

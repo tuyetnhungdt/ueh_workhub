@@ -323,8 +323,6 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                     {/* Bộ lọc tích hợp trực tiếp vào tiêu đề tên giảng viên */}
                     <LecturerHeaderPicker curLec={l} lecs={lecs} onSelect={(id) => setCur(id)} />
                     <span className="chip">{l.side === 'Rennes' ? 'Université de Rennes' : 'UEH'}</span>
-                    <Pill v={l.contractStatus} />
-                    {l.side === 'Rennes' && <Pill v={l.gradesSent} />}
                   </div>
                   <div className="small muted" style={{ marginTop: 4 }}>{[l.academicTitle, l.specialization].filter(Boolean).join(' · ')}</div>
                   <div className="row wrap small" style={{ gap: 14, marginTop: 6 }}>
@@ -381,7 +379,7 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                 const tabsList = [
                   ['profile', 'Hồ sơ', 'IdCard'],
                   ['courses', 'Lịch dạy', 'CalendarCheck'],
-                  ...(l.side !== 'UEH' ? [['trips', 'Chuyến công tác & vé', 'Plane']] : []),
+                  ...(l.side !== 'UEH' ? [['trips', 'Chuyến công tác', 'Plane']] : []),
                   ['prefs', 'Yêu cầu đặc biệt', 'Utensils'],
                 ]
                 return (
@@ -1240,10 +1238,27 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
   )
 }
 
-/* ---------- Chuyến công tác & vé ---------- */
+/* ---------- Chuyến công tác ---------- */
 function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
   const toast = useToast()
+  const { saveItem } = useStore()
   const [pv, setPv] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+  // Thêm giấy tờ vào đúng đợt công tác
+  const addFiles = async (t, fileList) => {
+    if (!fileList.length) return
+    setBusyId(t.id)
+    try {
+      const up = []
+      for (const file of fileList) up.push(await uploadFile(t.projectId, file))
+      saveItem(t.projectId, 'trips', { ...t, files: [...(t.files || []), ...up] }, `giấy tờ đợt công tác của ${t.lecturer}`)
+      toast(`Đã thêm ${up.length} giấy tờ`)
+    } catch (err) {
+      toast(err.message || 'Lỗi khi tải file')
+    } finally {
+      setBusyId(null)
+    }
+  }
   if (!trips.length) {
     return (
       <div className="card" style={{ padding: 24, textAlign: 'center' }}>
@@ -1267,7 +1282,7 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
           </button>
         </div>
       )}
-      {trips.sort((a, b) => (b.arriveAt || '').localeCompare(a.arriveAt || '')).map((t) => {
+      {[...trips].sort((a, b) => (b.teachFrom || b.arriveAt || '').localeCompare(a.teachFrom || a.arriveAt || '')).map((t) => {
         const c = tripCalc(t)
         return (
           <div key={t.id} className="card card-pad">
@@ -1284,14 +1299,21 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
               <span>Thù lao thực nhận <b>{eur(c.net)}</b></span><span>Tổng EUR <b>{eur(c.eurTotal)}</b></span><span>Quy VND <b>{money(c.vnd)} ₫</b></span>
               {t.advanceEur ? <span>Tạm ứng <b>{eur(t.advanceEur)}</b> ({t.advanceStatus})</span> : null}
             </div>
+            <div className="row between" style={{ marginTop: 10, gap: 8 }}>
+              <b className="small">Giấy tờ ({(t.files || []).length})</b>
+              <label className={cx('btn sm', busyId === t.id && 'busy')} style={{ cursor: 'pointer' }}>
+                <L.FilePlus2 size={13} />{busyId === t.id ? 'Đang tải lên…' : 'Thêm giấy tờ'}
+                <input type="file" multiple hidden disabled={busyId === t.id} onChange={(e) => { addFiles(t, Array.from(e.target.files)); e.target.value = '' }} />
+              </label>
+            </div>
             {(t.files || []).length > 0 && (
-              <div style={{ marginTop: 10 }}>
+              <div style={{ marginTop: 8 }}>
                 {t.files.map((f, i) => {
                   const k = t.id + i
                   return (
                     <div key={i} className={cx('fileitem-wrap', pv === k && 'open')} style={{ marginBottom: 6 }}>
                       <div className="fileitem"><L.Ticket size={16} color="var(--orange-600)" /><span className="grow ellipsis">{f.name}</span>
-                        {isPdf(f) && <button className={cx('btn sm', pv === k ? 'primary' : 'ghost')} onClick={() => setPv(pv === k ? null : k)}>{pv === k ? 'Ẩn' : 'Xem vé'}</button>}
+                        {isPdf(f) && <button className={cx('btn sm', pv === k ? 'primary' : 'ghost')} onClick={() => setPv(pv === k ? null : k)}>{pv === k ? 'Ẩn' : 'Xem'}</button>}
                         <button className="iconbtn" onClick={() => openFile(f).catch((e) => toast(e.message))}><L.ExternalLink size={14} /></button></div>
                       {pv === k && <FilePreview file={f} height={420} />}
                     </div>

@@ -108,7 +108,7 @@ export function lecturerDocs(lec, items) {
   const add = (f, source) => { const k = nzf(f); if (!k || seen.has(k)) return; seen.add(k); out.push({ ...f, source, kind: docKind(f.name) }) }
   ;(lec.files || []).forEach((f) => add(f, 'Hồ sơ giảng viên'))
   items.filter((x) => x.module === 'trips' && x.projectId === lec.projectId && sameName(x.lecturer, lec.fullName))
-    .sort((a, b) => (a.teachFrom || '').localeCompare(b.teachFrom || ''))
+    .sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
     .forEach((t) => (t.files || []).forEach((f) => add(f, `Đoàn công tác ${t.teachFrom ? t.teachFrom.slice(8, 10) + '/' + t.teachFrom.slice(5, 7) : ''}${t.teachTo ? '–' + t.teachTo.slice(8, 10) + '/' + t.teachTo.slice(5, 7) + '/' + t.teachTo.slice(0, 4) : ''}`)))
   return out
 }

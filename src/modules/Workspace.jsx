@@ -876,7 +876,7 @@ export function expenseTripGroups(rows, items = []) {
         sub: [t.course, when].filter(Boolean).join(' · '),
         rows: rows.filter((r) => r.tripId === t.id),
       }
-    }),
+    }).reverse(), // đợt mới nhất lên trên (số thứ tự "đợt n/m" vẫn đếm theo thời gian)
     {
       key: 'common', kind: 'common', title: 'Chi phí chung',
       sub: 'Không gắn với đợt công tác nào: in ấn hồ sơ, văn phòng phẩm, chi phí vận hành',
@@ -3672,8 +3672,8 @@ function ConflictCheck({ rows, onOpen }) {
   // Gom các buổi đè giờ nhau theo cùng 1 khóa (lớp / GV / phòng) trong cùng ngày → mỗi cụm là 1 xung đột
   const TYPES = [
     { id: 'class', label: 'Lớp học 2 môn cùng lúc', key: (s) => s.className, valid: (g) => new Set(g.map((s) => s.course)).size > 1, desc: (k, g) => `Lớp ${k} có ${new Set(g.map((s) => s.course)).size} môn cùng lúc` },
-    { id: 'lecturer', label: 'GV dạy 2 lớp cùng lúc', key: (s) => s.lecturer, valid: (g) => new Set(g.map((s) => s.className + '|' + s.course)).size > 1, desc: (k, g) => `${k} dạy ${g.length} buổi cùng lúc` },
-    { id: 'room', label: 'Trùng phòng học', key: (s) => s.room, valid: (g) => new Set(g.map((s) => s.className + '|' + s.course)).size > 1, desc: (k, g) => `Phòng ${k} có ${g.length} buổi cùng lúc` },
+    { id: 'lecturer', label: 'GV dạy 2 nơi cùng lúc', key: (s) => s.lecturer, valid: (g) => new Set(g.map((s) => s.course)).size > 1 || new Set(g.map((s) => s.room).filter(Boolean)).size > 1, desc: (k, g) => `${k} dạy ${g.length} buổi cùng lúc` },
+    { id: 'room', label: 'Trùng phòng học', key: (s) => s.room, valid: (g) => new Set(g.map((s) => s.course + '|' + s.lecturer)).size > 1, desc: (k, g) => `Phòng ${k} có ${g.length} buổi cùng lúc` },
   ]
   const clusters = []
   TYPES.forEach((T) => {
@@ -3700,15 +3700,15 @@ function ConflictCheck({ rows, onOpen }) {
       <div className={cx('callout', clusters.length ? 'review' : 'info')}>
         {clusters.length ? <L.TriangleAlert size={18} color="var(--danger)" style={{ flexShrink: 0 }} /> : <L.ShieldCheck size={18} color="var(--teal-700)" style={{ flexShrink: 0 }} />}
         <div>{clusters.length
-          ? <><b>{clusters.length} khung giờ bị trùng</b> trong {live.length} buổi đang hiệu lực: {count('class')} lớp học 2 môn cùng lúc · {count('lecturer')} GV dạy 2 lớp cùng lúc · {count('room')} trùng phòng. Xử lý trước khi gửi UEH và Rennes ký xác nhận.</>
+          ? <><b>{clusters.length} khung giờ bị trùng</b> trong {live.length} buổi đang hiệu lực: {count('class')} lớp học 2 môn cùng lúc · {count('lecturer')} GV dạy 2 nơi cùng lúc · {count('room')} trùng phòng. Xử lý trước khi gửi UEH và Rennes ký xác nhận.</>
           : <><b>Không có xung đột</b> trong {live.length} buổi đang hiệu lực.</>}
           {noRoom.length ? ` · ${noRoom.length} buổi chưa có phòng.` : ''}
-          <div className="small muted" style={{ marginTop: 4 }}>Quy tắc: báo trùng khi 1 lớp học 2 môn cùng lúc, 1 giảng viên dạy 2 lớp/buổi cùng lúc, hoặc 2 lớp dùng chung 1 phòng cùng lúc. Buổi đồng giảng (cùng học phần, cùng lớp) không tính.</div>
+          <div className="small muted" style={{ marginTop: 4 }}>Quy tắc: báo trùng khi 1 lớp học 2 môn cùng lúc, 1 giảng viên phải dạy 2 học phần hoặc ở 2 phòng cùng lúc, hoặc 1 phòng có 2 học phần / 2 giảng viên khác nhau cùng lúc. Lớp ghép (2 lớp học chung 1 phòng, cùng học phần, cùng giảng viên) và buổi đồng giảng không tính.</div>
         </div>
       </div>
       {clusters.length > 0 && (
         <div className="seg" style={{ alignSelf: 'flex-start', flexWrap: 'wrap' }}>
-          {[['all', 'Tất cả', clusters.length], ['class', 'Lớp học 2 môn cùng lúc', count('class')], ['lecturer', 'GV dạy 2 lớp cùng lúc', count('lecturer')], ['room', 'Trùng phòng', count('room')]].map(([id, t, n]) => (
+          {[['all', 'Tất cả', clusters.length], ['class', 'Lớp học 2 môn cùng lúc', count('class')], ['lecturer', 'GV dạy 2 nơi cùng lúc', count('lecturer')], ['room', 'Trùng phòng', count('room')]].map(([id, t, n]) => (
             <button key={id} className={type === id ? 'on' : ''} onClick={() => setType(id)}>{t} ({n})</button>
           ))}
         </div>

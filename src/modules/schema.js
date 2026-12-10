@@ -258,7 +258,7 @@ export const MODULES = [
   {
     id: 'trips', pending: (r) => !['Hoàn tất', 'Hủy'].includes(r.status) || r.payStatus !== 'Đã thanh toán' || (r.steps || []).some((c) => !c.done), recordWork: true, cat: 'c06', name: 'Hoạt động giảng dạy', icon: 'Plane', item: 'đoàn công tác',
     desc: 'Mỗi đoàn công tác GV Rennes: các khóa được dạy trong đợt (K50, K51, K52, Applied Finance), vé, khách sạn, visa, đón tiễn và chi phí tự tính theo MOA (104€/giờ sau thuế, phụ cấp 120€/ngày, TGV ≤150€). Liên kết với lịch giảng (03), hồ sơ GV (05) và chi phí (08).',
-    title: 'lecturer', status: 'status', date: 'arriveAt', special: 'trips',
+    title: 'lecturer', status: 'status', date: 'arriveAt', special: 'trips', sort: (a, b) => (b.teachFrom || b.arriveAt || '').localeCompare(a.teachFrom || a.arriveAt || ''), // đợt mới nhất lên trên
     fields: [
       { k: 'lecturer', label: 'Giảng viên', type: 'text', req: true, w: 180 },
       { k: 'course', label: 'Học phần giảng', type: 'select', options: COURSE_NAMES },
