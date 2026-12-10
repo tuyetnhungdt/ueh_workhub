@@ -509,7 +509,9 @@ const nzName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/
 const lecFilesShown = (slides) => slides.map((s, i) => ({ s, i })).filter(({ s }) => !s.missing && s.file?.source === 'Hồ sơ giảng viên')
 function DocGrid({ l, onPick }) {
   const { state } = useStore()
-  const trips = (state.items || []).filter((x) => x.module === 'trips' && x.projectId === l.projectId && x.status !== 'Hủy' && sameName(x.lecturer, l.fullName))
+  const mine = (state.items || []).filter((x) => x.module === 'trips' && x.status !== 'Hủy' && sameName(x.lecturer, l.fullName))
+  const same = mine.filter((x) => x.projectId === l.projectId)
+  const trips = (same.length ? same : mine)
     .sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
   if (!trips.length) return <div className="faint small" style={{ margin: '4px 0 8px' }}>Chưa có đợt công tác nào.</div>
   const lecFiles = l.files || []

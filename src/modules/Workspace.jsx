@@ -404,261 +404,6 @@ function TaskBar({ task, onClose }) {
   )
 }
 
-/* ---------- Cấu hình quy trình & to-do list thông minh cho từng phân hệ ---------- */
-const MODULE_WORKFLOWS_CONFIG = {
-  sessions: {
-    wfCode: 'WF01',
-    getBatch: (items) => {
-      const active = items.find((x) => x.course && x.lecturer) || items[0]
-      if (active) {
-        return [active.lecturer, active.course, active.date && fmtDate(active.date), active.teachingGroup].filter(Boolean).join(' · ')
-      }
-      return 'Chưa có buổi giảng'
-    },
-    steps: [
-      {
-        id: 'ueh_check',
-        text: 'UEH kiểm tra xung đột phòng học và thời khóa biểu',
-        evalDone: (items) => items.length > 0 && items.some((s) => s.room && s.date),
-      },
-      {
-        id: 'ueh_sign',
-        text: 'Đại diện UEH ký xác nhận',
-        evalDone: (items) => items.some((s) => s.uehConfirmed === 'Đã xác nhận' || s.status === 'Đã xác nhận' || s.status === 'Đã dạy'),
-      },
-      {
-        id: 'rennes_sign',
-        text: 'Đại diện Rennes ký xác nhận',
-        evalDone: (items) => items.some((s) => s.rennesConfirmed === 'Đã xác nhận'),
-      },
-    ],
-  },
-  trips: {
-    wfCode: 'WF02',
-    getBatch: (items) => {
-      const active = items.find((x) => x.lecturer) || items[0]
-      return active ? [active.lecturer, active.course, active.arriveAt && fmtDate(active.arriveAt.slice(0, 10))].filter(Boolean).join(' · ') : 'Chưa có đoàn công tác'
-    },
-    steps: [
-      {
-        id: 'confirm_stay',
-        text: 'Xác nhận danh sách GV & khoảng thời gian lưu trú',
-        evalDone: (items) => items.some((t) => t.teachFrom && t.teachTo),
-      },
-      {
-        id: 'book_flights',
-        text: 'Đặt vé máy bay khứ hồi (TGV + chặng bay)',
-        evalDone: (items) => items.some((t) => t.outFlight || t.ticketCost > 0),
-      },
-      {
-        id: 'hotel_visa',
-        text: 'Đặt khách sạn và chuẩn bị thư mời visa',
-        evalDone: (items) => items.some((t) => ['Đã duyệt', 'Đã xác nhận'].includes(t.hotelStatus) || t.visa === 'Đã cấp visa'),
-      },
-      {
-        id: 'sign_contract',
-        text: 'Soạn & ký HĐ thỉnh giảng + cam kết thuế TNCN 20%',
-        evalDone: (items) => items.some((t) => t.contractNo || t.payStatus === 'Đã thanh toán'),
-      },
-    ],
-  },
-  transfers: {
-    wfCode: 'WF03',
-    getBatch: (items) => {
-      const active = items[0]
-      return active ? [active.term, active.studentCount ? `${active.studentCount} SV` : ''].filter(Boolean).join(' · ') : 'Chưa có đợt chuyển học phí'
-    },
-    steps: [
-      {
-        id: 'student_audit',
-        text: 'Đối soát số lượng SV thực tế và mức phí (€900/SV)',
-        evalDone: (items) => items.some((t) => t.studentCount > 0),
-      },
-      {
-        id: 'draft_order',
-        text: 'Lập tờ trình & dự thảo lệnh chuyển tiền quốc tế',
-        evalDone: (items) => items.some((t) => ['Đã duyệt', 'Đã chuyển', 'Rennes đã xác nhận'].includes(t.status)),
-      },
-      {
-        id: 'leader_approve',
-        text: 'Ban Giám hiệu / KHTC duyệt lệnh chuyển tiền',
-        evalDone: (items) => items.some((t) => ['Đã chuyển', 'Rennes đã xác nhận'].includes(t.status)),
-      },
-    ],
-  },
-  expenses: {
-    wfCode: 'WF04',
-    getBatch: (items) => (items.length ? `${items.length} khoản chi có chứng từ` : 'Chưa có khoản chi'),
-    steps: [
-      {
-        id: 'collect_docs',
-        text: 'Tập hợp hợp đồng, hóa đơn VAT, vé máy bay & KS',
-        evalDone: (items) => items.some((e) => e.voucher || (e.files && e.files.length > 0)),
-      },
-      {
-        id: 'audit_tax',
-        text: 'Kiểm tra tính hợp lệ của chứng từ & biên lai thuế',
-        evalDone: (items) => items.some((e) => (e.checks || []).length > 0 && e.checks.slice(0, 5).every((c) => c.done)),
-      },
-      {
-        id: 'bgh_payment',
-        text: 'Ban Giám hiệu duyệt lệnh chi & quyết toán',
-        evalDone: (items) => items.some((e) => ['Đã chi', 'Đã quyết toán'].includes(e.status)),
-      },
-    ],
-  },
-  exams: {
-    wfCode: 'WF05',
-    getBatch: (items) => {
-      const active = items[0]
-      return active ? [active.course, active.examType, active.className, active.date && fmtDate(active.date)].filter(Boolean).join(' · ') : 'Chưa có kỳ thi'
-    },
-    steps: [
-      {
-        id: 'exam_schedule',
-        text: 'Đề thi & phòng thi được phê duyệt',
-        evalDone: (items) => items.some((e) => ['Đã duyệt đề', 'Đã in & niêm phong'].includes(e.paperStatus) && e.room && e.proctor),
-      },
-      {
-        id: 'grades_submitted',
-        text: 'GV Rennes chấm và nộp bảng điểm gốc thang 20',
-        evalDone: (items) => items.some((e) => e.gradesReceivedAt || e.status === 'Đã có kết quả'),
-      },
-      {
-        id: 'convert_passed',
-        text: 'Quy đổi thang 10 & Hội đồng Khảo thí phê duyệt',
-        evalDone: (items) => items.some((e) => e.councilStatus === 'Đã duyệt'),
-      },
-    ],
-  },
-  students: {
-    wfCode: 'WF06',
-    getBatch: (items) => (items.length ? `${items.length} sinh viên` : 'Chưa có danh sách sinh viên'),
-    steps: [
-      {
-        id: 'credit_audit',
-        text: 'Rà soát tích lũy tín chỉ & chuẩn ngoại ngữ B2',
-        evalDone: (items) => items.some((s) => s.b2Status === 'Đạt B2' && +s.credits > 0),
-      },
-      {
-        id: 'form_reconciliation',
-        text: 'Đối soát dữ liệu UEH và form đăng ký Rennes',
-        evalDone: (items) => items.some((s) => s.rennesForm === 'Khớp dữ liệu UEH'),
-      },
-      {
-        id: 'lms_issued',
-        text: 'Rennes tiếp nhận & cấp tài khoản email/LMS',
-        evalDone: (items) => items.some((s) => ['Đã cấp', 'Đã kích hoạt'].includes(s.accountStatus)),
-      },
-    ],
-  },
-  docs: {
-    wfCode: 'WF07',
-    getBatch: (items) => {
-      const moa = items.find((d) => (d.title || '').includes('MOA') || (d.title || '').includes('Phụ lục'))
-      return moa ? `${moa.title}${moa.expiry ? ` (Hiệu lực: ${fmtDate(moa.expiry)})` : ''}` : 'Chưa có văn bản MOA'
-    },
-    steps: [
-      {
-        id: 'legal_review',
-        text: 'Rà soát nội dung & đối chiếu pháp lý MOA',
-        evalDone: (items) => items.some((d) => (d.title || '').includes('MOA')),
-      },
-      {
-        id: 'dean_sign',
-        text: 'Trưởng khoa KHTC rà soát & ký nháy',
-        evalDone: (items) => items.some((d) => ['Đang trình ký', 'Đã ký', 'Đã gửi'].includes(d.status)),
-      },
-      {
-        id: 'official_sign',
-        text: 'Đại diện Rennes & BGH UEH ký chính thức',
-        evalDone: (items) => items.some((d) => ['Đã ký', 'Đã gửi'].includes(d.status)),
-      },
-    ],
-  },
-  lecturers: {
-    wfCode: 'GV-HĐ',
-    getBatch: (items) => (items.length ? `${items.length} giảng viên` : 'Chưa có giảng viên'),
-    steps: [
-      {
-        id: 'cv_syllabus',
-        text: 'Tiếp nhận CV khoa học & Syllabus học phần',
-        evalDone: (items) => items.some((l) => l.courses),
-      },
-      {
-        id: 'sign_contract',
-        text: 'Ký HĐ thỉnh giảng & cam kết thuế TNCN 20%',
-        evalDone: (items) => items.some((l) => l.contractStatus === 'Đã ký HĐ'),
-      },
-      {
-        id: 'teaching_audit',
-        text: 'Nghiệm thu giờ giảng thực tế & thanh toán thù lao',
-        evalDone: (items) => items.some((l) => l.acceptance === 'Đã ký biên bản nghiệm thu'),
-      },
-    ],
-  },
-  grades: {
-    wfCode: 'KT-KQ',
-    getBatch: (items) => (items.length ? `${items.length} bản ghi điểm` : 'Chưa có bảng điểm'),
-    steps: [
-      {
-        id: 'get_grades',
-        text: 'Thu thập bảng điểm gốc thang 20 từ ĐH Rennes',
-        evalDone: (items) => items.some((g) => g.score20 !== '' && g.score20 != null),
-      },
-      {
-        id: 'scale_convert',
-        text: 'Tự động quy đổi sang thang điểm 10 (hệ số chia 2)',
-        evalDone: (items) => items.some((g) => g.score20 !== '' && g.score20 != null),
-      },
-      {
-        id: 'degree_eval',
-        text: 'Xét điều kiện bằng Rennes (TB ≥ 10/20 & không môn < 10)',
-        evalDone: (items) => items.some((g) => g.score20 !== '' && +g.score20 >= 10),
-      },
-    ],
-  },
-  tickets: {
-    wfCode: 'CS-SV',
-    getBatch: (items) => (items.length ? `${items.length} yêu cầu hỗ trợ` : 'Chưa có yêu cầu hỗ trợ'),
-    steps: [
-      {
-        id: 'email_triage',
-        text: 'Tiếp nhận & phân loại email SV theo chuyên môn',
-        evalDone: (items) => items.length > 0,
-      },
-      {
-        id: 'officer_assigned',
-        text: 'Phân công chuyên viên xử lý theo hạn SLA 48h',
-        evalDone: (items) => items.some((t) => t.handler),
-      },
-      {
-        id: 'case_closed',
-        text: 'Phản hồi và hoàn tất giải quyết ticket',
-        evalDone: (items) => items.some((t) => t.status === 'Đã giải quyết'),
-      },
-    ],
-  },
-}
-
-function CardWorkflowBox({ moduleId, items = [] }) {
-  const cfg = MODULE_WORKFLOWS_CONFIG[moduleId]
-  if (!cfg || !cfg.steps || !cfg.steps.length) return null
-
-  return (
-    <div className="wf-box" onClick={(e) => e.stopPropagation()}>
-      <ul className="wf-bullet-list">
-        {cfg.steps.map((s, idx) => (
-          <li key={s.id || idx} className={cx('wf-bullet-item', s.evalDone && s.evalDone(items) && 'done')}>
-            {s.evalDone && s.evalDone(items) ? <L.CheckCircle2 size={14} className="wf-ok" /> : <span className="wf-bullet-dot" />}
-            <span className="wf-bullet-text">{s.text}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /* ---------- Danh mục hồ sơ tiêu biểu & chuẩn hóa giao diện cho mọi dự án ---------- */
 // Điểm nổi bật trên thẻ phân hệ: lấy từ dữ liệu thật của phân hệ (không còn danh sách mẫu viết cứng)
 function getModuleHighlights(m, list) {
@@ -729,9 +474,7 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                   <div className="row" style={{ gap: 10, alignItems: 'center' }}>
                     <span className="ws-ic"><Icon name={m.icon} size={20} /></span>
                     <div>
-                      <div className="small faint" style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.02em' }}>
-                        {c?.no || '··'} · {c?.name || 'Phân hệ'}
-                      </div>
+                      <div className="small faint" style={{ fontSize: 11, fontWeight: 600 }} title={c?.name}>Mục {c?.no || '··'}</div>
                       <h3 style={{ fontSize: 15, fontWeight: 700, margin: '2px 0 0', color: 'var(--text)', lineHeight: 1.3 }}>
                         {m.name}
                       </h3>
@@ -774,16 +517,13 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                 {/* Box Hồ sơ tiêu biểu / Quy trình thực tế */}
                 {highlights.length > 0 ? (
                   <div className="ws-highlights-box">
-                    <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6, color: 'var(--muted)' }}>
-                      Hồ sơ tiêu biểu
-                    </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {highlights.map((h, idx) => {
                         const [toneCol, toneBg] = TONE[STATUS_TONE[h.status] || 'muted'] || ['#5d7275', '#eef3f3']
                         return (
                           <div key={idx} className="row between" style={{ fontSize: 12, alignItems: 'center', gap: 8 }}>
                             <span className="grow ellipsis" style={{ color: 'var(--text)', fontWeight: 400 }} title={`${h.label}${h.sub ? ': ' + h.sub : ''}`}>
-                              • {h.label}{h.sub ? <>: <span className="muted">{h.sub}</span></> : ''}
+                              {h.label}{h.sub ? <>: <span className="muted">{h.sub}</span></> : ''}
                             </span>
                             {h.status && (
                               <span
@@ -806,7 +546,7 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                     </div>
                   </div>
                 ) : (
-                  <CardWorkflowBox moduleId={m.id} items={list} />
+                  <div className="small faint" style={{ padding: '6px 0' }}>Chưa có {m.item || 'bản ghi'} nào.</div>
                 )}
               </div>
 

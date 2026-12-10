@@ -84,7 +84,6 @@ const SYLLABI = {
     rf(HL + 'Money, Banking, and Financial Markets - Prof. Poutineau 07.2026/HCM Syllabus 2026.pdf', PDF),
     rf(HL + 'Money, Banking, and Financial Markets - Prof. Poutineau 07.2026/2025_Teaching Materials-20260713T042230Z-2-001.zip', 'application/zip'),
   ],
-  'Franck Martin': [rf('MTE Derivatives 2026 en.docx', DOCX)],
 }
 
 export function buildItems(pid = 'p1') {
@@ -209,6 +208,23 @@ export function buildItems(pid = 'p1') {
 
   /* ---- 5. Khoản chi trong file Thu – Chi Đề án (thêm SAU CÙNG để giữ id các bản ghi cũ) ---- */
   TC_EXPENSES.forEach((r) => push('expenses', { currency: 'VND', status: '', payee: '', invoiceNo: '', files: [], ...r }, 'u3'))
+
+  /* ---- 6. Đề thi bổ sung từ thư mục "Lịch giảng và Học liệu phía Rennes" cập nhật 10/12/2026
+     (thêm SAU CÙNG để giữ nguyên id các bản ghi đã nạp lên Supabase) ---- */
+  ;[
+    {
+      course: 'Sản phẩm phái sinh', examType: 'Giữa kỳ', className: 'K50–K51', date: '2026-12-04',
+      grader: 'Franck Martin', status: '', paperStatus: 'Đã nhận đề từ GV', steps: [],
+      files: [rf(HL + 'Derivatives - Prof. Martin/MTE Derivatives 2026 en.docx', DOCX)],
+      note: 'Tiêu đề đề thi: "Mid Term Exam, 04.12.2026, 2 hours" (thang 21 điểm; MCQ đúng/sai + bài tập định giá quyền chọn theo mô hình Black–Scholes).',
+    },
+    {
+      course: 'Kinh tế lượng chuỗi thời gian', examType: 'Cuối kỳ', className: 'K50–K51', date: '',
+      grader: 'Christophe Tavera', status: '', paperStatus: 'Đã nhận đề từ GV', steps: [],
+      files: [rf(HL + 'Time series econometrics - Tavera 11.2026/FINAL EXAM UEH TIME SERIES.docx', DOCX)],
+      note: 'Tên file "FINAL EXAM UEH TIME SERIES.docx" nhưng tiêu đề trong file lại ghi "Time Series Econometrics - MID TERM EXAM – Nov 2026 (2h)" (khác bài giữa kỳ đã có ở trên, bài đó ghi "(1h)" và dùng Simple Exponential Smoothing; bài này dùng Double Exponential Smoothing) – cần Rennes xác nhận đây đúng là đề thi cuối kỳ trước khi dùng để tổ chức thi.',
+    },
+  ].forEach((r) => push('exams', r, 'u2'))
 
   return out
 }
