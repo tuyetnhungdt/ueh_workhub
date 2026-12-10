@@ -15,6 +15,7 @@ create table if not exists public.records (
 -- Cấp quyền Data API cho người đã đăng nhập (cần khi tắt "Automatically expose new tables")
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.records to authenticated;
+grant select, insert, update, delete on public.records to service_role;  -- cho script quản trị (scripts/upload-files.mjs)
 revoke all on public.records from anon;
 
 alter table public.records enable row level security;
