@@ -122,7 +122,7 @@ export default function ProjectDetail({ id, tab, sub }) {
         <div style={{ minWidth: 220 }}>
           <div className="row between small"><span className="muted">Tiến độ</span><b>{pct}%</b></div>
           <div style={{ margin: '6px 0' }}><Progress value={pct} /></div>
-          <div className="small faint">{fmtDate(p.startDate)} → {fmtDate(p.endDate)} · {left >= 0 ? `còn ${left} ngày` : 'đã kết thúc'}</div>
+          <div className="small faint">{p.endDate ? <>{fmtDate(p.startDate)} → {fmtDate(p.endDate)} · {left >= 0 ? `còn ${left} ngày` : 'đã kết thúc'}</> : 'Chưa đặt thời hạn'}</div>
         </div>
         <div className="row" style={{ gap: 10 }}>
           <AvatarStack users={members} size={30} max={5} />

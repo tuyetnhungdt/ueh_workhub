@@ -409,9 +409,9 @@ const MODULE_WORKFLOWS_CONFIG = {
     getBatch: (items) => {
       const active = items.find((x) => x.course && x.lecturer) || items[0]
       if (active) {
-        return `${active.lecturer || 'Prof. Franck Martin'} · ${active.course || 'Kinh tế lượng tài chính'} · Tuần 18–24/10/2026 (${active.teachingGroup || 'K50–K51'})`
+        return [active.lecturer, active.course, active.date && fmtDate(active.date), active.teachingGroup].filter(Boolean).join(' · ')
       }
-      return 'Prof. Franck Martin · Kinh tế lượng tài chính · Tuần 18–24/10/2026'
+      return 'Chưa có buổi giảng'
     },
     steps: [
       {
@@ -435,7 +435,7 @@ const MODULE_WORKFLOWS_CONFIG = {
     wfCode: 'WF02',
     getBatch: (items) => {
       const active = items.find((x) => x.lecturer) || items[0]
-      return active ? `${active.lecturer} · ${active.course || 'Học phần Rennes'} · Đợt công tác tháng 12/2026` : 'Prof. Franck Martin · Kinh tế lượng tài chính · Đợt công tác tháng 12/2026'
+      return active ? [active.lecturer, active.course, active.arriveAt && fmtDate(active.arriveAt.slice(0, 10))].filter(Boolean).join(' · ') : 'Chưa có đoàn công tác'
     },
     steps: [
       {
@@ -464,7 +464,7 @@ const MODULE_WORKFLOWS_CONFIG = {
     wfCode: 'WF03',
     getBatch: (items) => {
       const active = items[0]
-      return active ? `${active.term || 'HK1 2026–2027'} · Khóa K50–K51 (€27,000 / ${active.studentCount || 30} SV)` : 'HK1 2026–2027 · Khóa K50–K51 (€27,000 / 30 SV)'
+      return active ? [active.term, active.studentCount ? `${active.studentCount} SV` : ''].filter(Boolean).join(' · ') : 'Chưa có đợt chuyển học phí'
     },
     steps: [
       {
@@ -486,7 +486,7 @@ const MODULE_WORKFLOWS_CONFIG = {
   },
   expenses: {
     wfCode: 'WF04',
-    getBatch: () => 'Quyết toán Đợt 1 – Học phần S3 (Thù lao GV + Vé máy bay + KS)',
+    getBatch: (items) => (items.length ? `${items.length} khoản chi có chứng từ` : 'Chưa có khoản chi'),
     steps: [
       {
         id: 'collect_docs',
@@ -509,7 +509,7 @@ const MODULE_WORKFLOWS_CONFIG = {
     wfCode: 'WF05',
     getBatch: (items) => {
       const active = items[0]
-      return active ? `Kỳ thi HP ${active.course || 'Kinh tế lượng'} · ${active.className || 'ISB-K51-01'} (${active.date ? fmtDate(active.date) : 'Đợt 1'})` : 'Kỳ thi kết thúc học phần S3 – Khóa K50–K51 (Kinh tế lượng tài chính)'
+      return active ? [active.course, active.examType, active.className, active.date && fmtDate(active.date)].filter(Boolean).join(' · ') : 'Chưa có kỳ thi'
     },
     steps: [
       {
@@ -531,7 +531,7 @@ const MODULE_WORKFLOWS_CONFIG = {
   },
   students: {
     wfCode: 'WF06',
-    getBatch: () => 'Khóa K50–K51 – Xét chuyển tiếp Giai đoạn 2 cấp song bằng',
+    getBatch: (items) => (items.length ? `${items.length} sinh viên` : 'Chưa có danh sách sinh viên'),
     steps: [
       {
         id: 'credit_audit',
@@ -554,7 +554,7 @@ const MODULE_WORKFLOWS_CONFIG = {
     wfCode: 'WF07',
     getBatch: (items) => {
       const moa = items.find((d) => (d.title || '').includes('MOA') || (d.title || '').includes('Phụ lục'))
-      return moa ? `${moa.title} (Hiệu lực: ${moa.expiry ? fmtDate(moa.expiry) : '2026–2030'})` : 'Thỏa thuận điều chỉnh MOA UEH – Rennes (Hiệu lực 2026–2030)'
+      return moa ? `${moa.title}${moa.expiry ? ` (Hiệu lực: ${fmtDate(moa.expiry)})` : ''}` : 'Chưa có văn bản MOA'
     },
     steps: [
       {
@@ -576,7 +576,7 @@ const MODULE_WORKFLOWS_CONFIG = {
   },
   lecturers: {
     wfCode: 'GV-HĐ',
-    getBatch: () => 'Đợt 2 – 2 Giảng viên Rennes (Prof. Franck Martin & Dr. Dubois)',
+    getBatch: (items) => (items.length ? `${items.length} giảng viên` : 'Chưa có giảng viên'),
     steps: [
       {
         id: 'cv_syllabus',
@@ -597,7 +597,7 @@ const MODULE_WORKFLOWS_CONFIG = {
   },
   grades: {
     wfCode: 'KT-KQ',
-    getBatch: () => 'Học phần Kinh tế lượng tài chính – S3 (30 Sinh viên Khóa K50–K51)',
+    getBatch: (items) => (items.length ? `${items.length} bản ghi điểm` : 'Chưa có bảng điểm'),
     steps: [
       {
         id: 'get_grades',
@@ -618,7 +618,7 @@ const MODULE_WORKFLOWS_CONFIG = {
   },
   tickets: {
     wfCode: 'CS-SV',
-    getBatch: () => 'Hỗ trợ SV: Học vụ, Học phí & Tài khoản LMS Rennes (SLA 48h)',
+    getBatch: (items) => (items.length ? `${items.length} yêu cầu hỗ trợ` : 'Chưa có yêu cầu hỗ trợ'),
     steps: [
       {
         id: 'email_triage',
@@ -658,104 +658,8 @@ function CardWorkflowBox({ moduleId, items = [] }) {
 }
 
 /* ---------- Danh mục hồ sơ tiêu biểu & chuẩn hóa giao diện cho mọi dự án ---------- */
-const HIGHLIGHTS_CATALOG = {
-  // Gia Lai Project Modules (gl_...)
-  gl_docs: [
-    { label: '0440/QĐ-TTKPKH', sub: 'Quyết định giao nhiệm vụ Đề án', status: 'Đã ký' },
-    { label: '11578/STC-DNKTTT', sub: 'Sở Tài chính góp ý vốn mồi', status: 'Chờ ý kiến Sở ngành' },
-    { label: 'CV-UEH/GL-01', sub: 'UEH phúc đáp Sở KH&CN', status: 'Đang phúc đáp' },
-  ],
-  gl_surveys: [
-    { label: 'PII-GL-2026', sub: '52 chỉ số ĐMST địa phương PII', status: 'Đã nhận số liệu' },
-    { label: 'KS-DN-01', sub: '120 DN & HTX (thu 48 phiếu)', status: 'Đã gửi phiếu' },
-    { label: 'CD-TN-A13', sub: 'Cổ đông tư nhân A1-A3', status: 'Cần thu thập thêm' },
-  ],
-  gl_drafts: [
-    { label: 'DA-GL-v1.0', sub: 'Dự thảo Đề án v1.0 tích hợp', status: 'Bản thảo' },
-    { label: 'REF-HCM-v6.3', sub: 'Đề án Quỹ TP.HCM v6.3 tham khảo', status: 'Bản hoàn thiện' },
-    { label: 'PUB-UEH-STD', sub: 'Thuyết minh định dạng chuẩn UEH', status: 'Bản hoàn thiện' },
-  ],
-  gl_meetings: [
-    { label: 'SIHUB TP.HCM (12/11)', sub: 'Trao đổi kỹ thuật với Tổ chuyên viên', status: 'Có biên bản họp' },
-    { label: 'UBND Tỉnh (21/11)', sub: 'Làm việc trực tiếp tại TP. Pleiku', status: 'Sắp diễn ra' },
-    { label: 'Hội thảo (28/11)', sub: 'Tham vấn Doanh nhân trẻ Gia Lai', status: 'Sắp diễn ra' },
-  ],
-  gl_trips: [
-    { label: 'Đoàn Pleiku Đ2 (20–22/11)', sub: 'Làm việc UBND Tỉnh & Sở KH&CN', status: 'Chờ duyệt vé' },
-    { label: 'Khảo sát Pleiku Đ1 (08–10/11)', sub: 'Khảo sát DN & HTX địa phương', status: 'Quyết toán xong' },
-    { label: 'Đoàn Hội thảo Đ3 (27–29/11)', sub: 'Tham vấn chuyên gia cuối tháng 11', status: 'Đã đặt' },
-  ],
-  gl_experts: [
-    { label: 'ThS. Nguyễn Hoàng Long', sub: 'Trưởng nhóm Tư vấn Đề án', status: 'Đúng hạn' },
-    { label: 'TS. Trần Văn Nam', sub: 'Chuyên đề Khung pháp lý NĐ 366', status: 'Đúng hạn' },
-    { label: 'ThS. Đỗ Thị Quyên', sub: 'Chuyên đề Hiện trạng KTXH & PII', status: 'Cần đôn đốc' },
-  ],
-  gl_legal_lib: [
-    { label: 'Luật DN 59 & NĐ 365, 366', sub: 'Khung pháp lý Quỹ ĐTMH (Luật → NĐ)', status: 'Văn bản pháp lý' },
-    { label: 'NQ 60/NQ-HĐND', sub: 'Phát triển KTXH & ĐMST Gia Lai', status: 'Văn bản pháp lý' },
-    { label: 'HCM VIF & Báo cáo NIC', sub: 'Đề án thực tiễn & Báo cáo vĩ mô', status: 'Tài liệu tham khảo' },
-  ],
-  gl_finance: [
-    { label: 'Tạm ứng Đ1 (30%)', sub: '135.000.000 đ qua Kho bạc Gia Lai', status: 'Đã chi' },
-    { label: 'Thù lao 05 chuyên đề', sub: '180.000.000 đ theo tiến độ nộp', status: 'Đang giải ngân' },
-    { label: 'Công tác phí Pleiku Đ2', sub: '26.500.000 đ vé máy bay & KS', status: 'Chứng từ chờ duyệt' },
-  ],
-
-  // Rennes Project Modules
-  docs: [
-    { label: 'Thỏa thuận điều chỉnh MOA', sub: 'Rennes phụ trách 8 học phần', status: 'Đã ký' },
-    { label: 'Kế hoạch đào tạo 2026–2027', sub: 'Ban hành theo QĐ UEH-ISB', status: 'Đã ký' },
-    { label: 'Brochure tuyển sinh song bằng', sub: 'Bản song ngữ VIE & FR', status: 'Dự thảo' },
-  ],
-  students: [
-    { label: 'K50–K51 (Ghép)', sub: '30 sinh viên song bằng Rennes', status: 'Đang học' },
-    { label: 'K52 (Độc lập)', sub: 'Khóa tuyển sinh mới 2026', status: 'Dự kiến' },
-    { label: 'Chuẩn tiếng Anh B2 CEFR', sub: 'Đạt chuẩn 100% sinh viên', status: 'Đạt' },
-  ],
-  sessions: [
-    { label: 'Kinh tế vĩ mô', sub: 'ISB-K51-01 · 8 buổi (48 giờ)', status: 'Đã dạy' },
-    { label: 'Tài chính doanh nghiệp', sub: 'ISB-K50-01 · 6 buổi (36 giờ)', status: 'Đang dạy' },
-    { label: 'Kinh tế lượng chuỗi thời gian', sub: 'ISB-K51-02 · 10 buổi (60 giờ)', status: 'Dự kiến' },
-  ],
-  exams: [
-    { label: 'Kinh tế vĩ mô (Giữa kỳ)', sub: 'Phòng B1.205 · 30 SV', status: 'Đã có kết quả' },
-    { label: 'Tài chính quốc tế', sub: 'Phòng B1.302 · Đề thi Rennes', status: 'Dự kiến' },
-    { label: 'Kinh tế lượng tài chính', sub: 'Hội đồng chấm song phương', status: 'Dự kiến' },
-  ],
-  lecturers: [
-    { label: 'GS. Cécile Casteur', sub: 'Tiền tệ & Ngân hàng (Univ. Rennes)', status: 'Đã ký HĐ' },
-    { label: 'GS. Christophe Tavera', sub: 'Kinh tế vĩ mô (Univ. Rennes)', status: 'Đã ký HĐ' },
-    { label: 'ThS. Bùi Quốc Huy', sub: 'Đầu tư tài chính (UEH)', status: 'Đã ký HĐ' },
-  ],
-  trips: [
-    { label: 'Đợt 1 (15–28/11/2026)', sub: 'GS. Christophe Tavera & GS. Franck Martin', status: 'Hoàn tất' },
-    { label: 'Đợt 2 (01–15/12/2026)', sub: 'TS. Isabelle & TS. Laurent (Pháp)', status: 'Đã xác nhận' },
-    { label: 'Đợt 3 (05–20/01/2027)', sub: 'Hội đồng chấm luận văn & khảo thí', status: 'Dự kiến' },
-  ],
-  transfers: [
-    { label: 'Học phí K50 Kỳ 5 (EUR)', sub: '€ 27.000 (€900/SV × 30 SV)', status: 'Rennes đã xác nhận' },
-    { label: 'Học phí K51 Kỳ 3 (EUR)', sub: '€ 27.000 (€900/SV × 30 SV)', status: 'Đã chuyển' },
-    { label: 'Phí đăng ký văn bằng Rennes', sub: '€ 5.250 (€175/SV lệ phí)', status: 'Đề nghị' },
-  ],
-  grades: [
-    { label: 'Bảng điểm thang 20 (Rennes)', sub: 'Kỳ 1 & Kỳ 2 năm học 2025–2026', status: 'Đã chuyển' },
-    { label: 'Quy đổi điểm thang 10 (UEH)', sub: 'Đã đồng bộ lên hệ thống ISB Portal', status: 'Đã chuyển' },
-    { label: 'Xét điều kiện bằng Rennes', sub: '30/30 SV đạt chuẩn ≥ 10/20', status: 'Đủ điều kiện' },
-  ],
-  tickets: [
-    { label: 'Cấp email @etudiant.univ-rennes.fr', sub: 'IT Rennes đã cấp đợt 1 cho 30 SV', status: 'Đã giải quyết' },
-    { label: 'Xác nhận nộp học phí kỳ thu', sub: 'Kế toán ISB xác nhận hoá đơn', status: 'Đã giải quyết' },
-    { label: 'Thủ tục visa du học năm 3', sub: 'Tư vấn Campus France & phỏng vấn', status: 'Đang xử lý' },
-  ],
-  reports: [
-    { label: 'Báo cáo tổng hợp vận hành 2026', sub: '10 hạng mục · 7 quy trình kiểm soát', status: 'Bản hoàn thiện' },
-    { label: 'Biên bản đối soát 56 đầu việc', sub: 'Thực hiện định kỳ hàng tháng', status: 'Đã duyệt' },
-    { label: 'Hồ sơ kiểm định FIBAA', sub: 'Cập nhật minh chứng chương trình', status: 'Đang xử lý' },
-  ],
-}
-
+// Điểm nổi bật trên thẻ phân hệ: lấy từ dữ liệu thật của phân hệ (không còn danh sách mẫu viết cứng)
 function getModuleHighlights(m, list) {
-  if (HIGHLIGHTS_CATALOG[m.id]) return HIGHLIGHTS_CATALOG[m.id]
   if (list && list.length > 0) {
     return list.slice(0, 3).map((r) => {
       const label = r[m.title] || r.name || r.title || r.subject || r.fullName || r.code || r.item || 'Bản ghi'
@@ -988,11 +892,12 @@ export function getExpenseGroup(r) {
 export function isItemPending(m, r) {
   if (!r) return false
   if (m?.id === 'expenses') {
-    return !['Đã chi', 'Đã quyết toán'].includes(r.status) || (r.checks || []).some((c) => !c.done)
+    // ô trạng thái trống (file gốc không ghi) → không tự xếp vào "Cần xử lý"
+    return (!!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status)) || (r.checks || []).some((c) => !c.done)
   }
   if (m?.id === 'docs' || m?.id === 'gl_docs') {
     return (
-      !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Hết hiệu lực'].includes(r.status) ||
+      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Hết hiệu lực'].includes(r.status)) ||
       (r.signers || []).some((c) => !c.done) ||
       (r.docComments || []).some((c) => !c.resolved)
     )
@@ -1033,7 +938,7 @@ function ExpenseCard({ r, isDone, onOpen }) {
           <b className="wc-title">{r.item || 'Khoản chi'}</b>
           <div className="wc-sub">{[r.category, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
-        <Pill v={r.status || 'Đề nghị'} />
+        {r.status ? <Pill v={r.status} /> : null}
       </div>
 
       <div className="wc-line">
@@ -1068,7 +973,7 @@ function DocCard({ r, isDone, onOpen }) {
           <b className="wc-title">{r.title || 'Văn bản chưa đặt tên'}</b>
           <div className="wc-sub">{[r.docType, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
-        <Pill v={r.status || 'Dự thảo'} />
+        {r.status ? <Pill v={r.status} /> : null}
       </div>
 
       <div className="wc-line">
@@ -1275,7 +1180,8 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
           // cộng riêng từng loại tiền, không cộng lẫn EUR với VND
           const byCur = g.rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {})
           const pendingList = g.rows.filter((r) => isItemPending(m, r))
-          const doneList = g.rows.filter((r) => !isItemPending(m, r))
+          const unknownList = g.rows.filter((r) => !isItemPending(m, r) && !r.status)
+          const doneList = g.rows.filter((r) => !isItemPending(m, r) && r.status)
 
           return (
             <div key={g.key} className="ws-card-group">
@@ -1298,6 +1204,10 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                     <span className="chip" style={{ background: '#fef3c7', color: '#b45309', fontWeight: 700, fontSize: 11.5, border: '1px solid #fde68a' }}>
                       ⏳ {pendingList.length} cần xử lý
                     </span>
+                  ) : unknownList.length > 0 ? (
+                    <span className="chip" style={{ background: '#f8fafc', color: '#64748b', fontWeight: 600, fontSize: 11.5, border: '1px solid #e2e8f0' }}>
+                      {unknownList.length} chưa ghi trạng thái
+                    </span>
                   ) : (
                     <span className="chip" style={{ background: '#ecfdf5', color: '#047857', fontWeight: 600, fontSize: 11.5, border: '1px solid #a7f3d0' }}>
                       ✓ Đã hoàn tất đủ
@@ -1308,7 +1218,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
 
               {/* Phần 1: Cần xử lý hiện lên đầu */}
               {pendingList.length > 0 && (
-                <div style={{ marginBottom: doneList.length > 0 ? 18 : 0 }}>
+                <div style={{ marginBottom: doneList.length + unknownList.length > 0 ? 18 : 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#b45309', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <L.AlertCircle size={14} />
                     CẦN XỬ LÝ ({pendingList.length})
@@ -1321,7 +1231,22 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                 </div>
               )}
 
-              {/* Phần 2: Đã xử lý / đã hoàn thành để màu xám hiện ở dưới */}
+              {/* Phần 2: file gốc không ghi trạng thái → để riêng, không coi là đã chi */}
+              {unknownList.length > 0 && (
+                <div style={{ marginBottom: doneList.length > 0 ? 18 : 0 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <L.CircleDashed size={14} />
+                    CHƯA GHI TRẠNG THÁI ({unknownList.length})
+                  </div>
+                  <div className="ws-item-grid">
+                    {unknownList.map((r) => (
+                      <ExpenseCard key={r.id} r={r} isDone={false} onOpen={onOpen} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Phần 3: Đã xử lý / đã hoàn thành để màu xám hiện ở dưới */}
               {doneList.length > 0 && (
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 9, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1344,7 +1269,8 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
 
   // Các phân hệ khác (docs, exams,...)
   const pendingList = rows.filter((r) => isItemPending(m, r))
-  const doneList = rows.filter((r) => !isItemPending(m, r))
+  const unknownList = rows.filter((r) => !isItemPending(m, r) && !r.status)
+  const doneList = rows.filter((r) => !isItemPending(m, r) && r.status)
 
   const renderCard = (r, isDone) => {
     if (m.id === 'docs' || m.id === 'gl_docs') {
@@ -1366,13 +1292,26 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     <div className="ws-card-view">
       {/* Cần xử lý hiện lên đầu */}
       {pendingList.length > 0 && (
-        <div style={{ marginBottom: doneList.length > 0 ? 22 : 0 }}>
+        <div style={{ marginBottom: doneList.length + unknownList.length > 0 ? 22 : 0 }}>
           <div style={{ fontSize: 12.5, fontWeight: 700, color: '#b45309', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
             <L.AlertCircle size={15} />
             CẦN XỬ LÝ ({pendingList.length})
           </div>
           <div className="ws-item-grid">
             {pendingList.map((r) => renderCard(r, false))}
+          </div>
+        </div>
+      )}
+
+      {/* File gốc không ghi trạng thái → nhóm riêng, không coi là đã xong */}
+      {unknownList.length > 0 && (
+        <div style={{ marginBottom: doneList.length > 0 ? 22 : 0 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <L.CircleDashed size={15} />
+            CHƯA GHI TRẠNG THÁI ({unknownList.length})
+          </div>
+          <div className="ws-item-grid">
+            {unknownList.map((r) => renderCard(r, false))}
           </div>
         </div>
       )}

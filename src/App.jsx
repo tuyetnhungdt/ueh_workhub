@@ -150,7 +150,7 @@ function Sidebar({ open, mini, onToggle }) {
       </div>
       <div className="sidebar-foot">
         <button className="collapse-btn" onClick={onToggle} title={mini ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}>{mini ? <L.PanelLeftOpen size={17} /> : <><L.PanelLeftClose size={17} /><span className="lbl">Thu gọn</span></>}</button>
-        <span className="mode"><L.Database size={13} /><span className="lbl">{mode === 'demo' ? 'Chế độ demo · lưu trên trình duyệt' : 'Đồng bộ thời gian thực'}</span></span>
+        <span className="mode"><L.Database size={13} /><span className="lbl">{mode === 'demo' ? 'Bản local · lưu trên trình duyệt' : 'Đồng bộ thời gian thực'}</span></span>
       </div>
     </aside>
   )
@@ -419,10 +419,10 @@ function UserMenu() {
               <button
                 className="menu-item"
                 onClick={() => {
-                  if (confirm('Khôi phục dữ liệu mẫu ban đầu? Mọi thay đổi trong trình duyệt này sẽ mất.')) store.resetDemo()
+                  if (confirm('Nạp lại dữ liệu khởi tạo (dữ liệu thật từ hồ sơ Rennes)? Mọi thay đổi trong trình duyệt này sẽ mất.')) store.resetDemo()
                 }}
               >
-                <L.RotateCcw size={16} />Khôi phục dữ liệu mẫu
+                <L.RotateCcw size={16} />Nạp lại dữ liệu khởi tạo
               </button>
             </>
           )}

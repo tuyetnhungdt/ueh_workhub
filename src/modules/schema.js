@@ -90,7 +90,7 @@ export function getLegalRank(r) {
 
 export const MODULES = [
   {
-    id: 'docs', newOnNoMatch: true, pending: (r) => !['Đã ký', 'Đã gửi', 'Hết hiệu lực'].includes(r.status) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
+    id: 'docs', newOnNoMatch: true, pending: (r) => (!!r.status && !['Đã ký', 'Đã gửi', 'Hết hiệu lực'].includes(r.status)) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
     desc: 'MOA, phụ lục, công văn đi/đến, biên bản họp, quyết định – lưu file gốc, số hiệu, trạng thái.',
     title: 'title', status: 'status', date: 'date',
     fields: [
@@ -348,7 +348,7 @@ export const MODULES = [
     sums: ['studentCount', 'debt'],
   },
   {
-    id: 'expenses', pending: (r) => !['Đã chi', 'Đã quyết toán'].includes(r.status), recordWork: true, cat: 'c08', name: 'Chi phí & quyết toán', icon: 'Calculator', item: 'khoản chi',
+    id: 'expenses', pending: (r) => !!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status), recordWork: true, cat: 'c08', name: 'Chi phí & quyết toán', icon: 'Calculator', item: 'khoản chi',
     desc: 'Từng khoản chi (thù lao, vé, khách sạn…), chứng từ, trạng thái thanh toán và tổng hợp theo loại.',
     title: 'item', status: 'status', date: 'date',
     fields: [

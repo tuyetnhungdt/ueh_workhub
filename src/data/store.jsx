@@ -11,7 +11,9 @@ const LS_USER = 'ueh_workhub_user'
 const SB_URL = import.meta.env.VITE_SUPABASE_URL
 const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 export const HAS_SUPABASE = !!(SB_URL && SB_KEY)
-const FORCE_DEMO = (() => { try { return localStorage.getItem('ueh_force_demo') === '1' } catch { return false } })()
+// Đã bỏ bản demo dữ liệu mẫu trên web: có Supabase thì luôn dùng dữ liệu thật. Không có Supabase (chạy local) → lưu trên trình duyệt.
+try { localStorage.removeItem('ueh_force_demo') } catch {}
+const FORCE_DEMO = false
 export const MODE = HAS_SUPABASE && !FORCE_DEMO ? 'supabase' : 'demo'
 export const enterDemo = () => { try { localStorage.setItem('ueh_force_demo', '1'); localStorage.removeItem('ueh_workhub_user') } catch {} ; location.hash = '/'; location.reload() }
 export const exitDemo = () => { try { localStorage.removeItem('ueh_force_demo'); localStorage.removeItem('ueh_workhub_user') } catch {} ; location.hash = '/'; location.reload() }

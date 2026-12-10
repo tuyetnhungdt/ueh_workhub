@@ -189,7 +189,7 @@ export default function Dashboard() {
                     <div className="grow">
                       <div className="row between"><b className="ellipsis">{p.name}</b><span className="small muted">{pct}%</span></div>
                       <div style={{ margin: '6px 0 4px' }}><Progress value={pct} /></div>
-                      <div className="small faint">{pt.length} việc · {pt.filter((t) => t.status !== 'done').length} đang mở{od ? <span className="tone-danger"> · {od} quá hạn</span> : null} · còn {Math.max(0, daysUntil(p.endDate))} ngày</div>
+                      <div className="small faint">{pt.length} việc · {pt.filter((t) => t.status !== 'done').length} đang mở{od ? <span className="tone-danger"> · {od} quá hạn</span> : null}{p.endDate ? ` · còn ${Math.max(0, daysUntil(p.endDate))} ngày` : ''}</div>
                     </div>
                     <AvatarStack users={p.members.map((m) => state.users.find((u) => u.id === m.userId)).filter(Boolean)} size={26} />
                   </div>

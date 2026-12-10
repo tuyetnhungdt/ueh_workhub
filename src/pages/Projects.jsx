@@ -69,7 +69,7 @@ export default function Projects() {
               </div>
               <div className="row between" style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
                 <AvatarStack users={p.members.map((m) => state.users.find((u) => u.id === m.userId)).filter(Boolean)} size={28} max={5} />
-                <span className="small faint"><L.CalendarRange size={13} style={{ verticalAlign: -2 }} /> {fmtDate(p.endDate)} · {daysUntil(p.endDate) >= 0 ? `còn ${daysUntil(p.endDate)} ngày` : 'đã kết thúc'}</span>
+                <span className="small faint"><L.CalendarRange size={13} style={{ verticalAlign: -2 }} /> {p.endDate ? <>{fmtDate(p.endDate)} · {daysUntil(p.endDate) >= 0 ? `còn ${daysUntil(p.endDate)} ngày` : 'đã kết thúc'}</> : 'Chưa đặt thời hạn'}</span>
               </div>
             </div>
           )

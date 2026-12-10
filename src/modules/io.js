@@ -159,13 +159,14 @@ export async function realDocUrl(f) {
 /* Nguồn của file: 'upload' (đã tải lên) | 'real' (văn bản chính thức trong thư mục) | 'sample' (văn bản mẫu) */
 export async function docSource(f) {
   if (!f) return 'sample'
-  if (f.path || f.dataUrl) return 'upload'
+  if (f.path || f.dataUrl || f.url) return 'upload'
   return (await realDocUrl(f)) ? 'real' : 'sample'
 }
 export const isOffice = (f) => /\.(docx?|xlsx?|pptx?)$/i.test(f?.name || '')
 
 /* Trả về URL xem được của file: { url, revoke } */
 export async function fileUrl(f) {
+  if (f.url) return { url: f.url } // văn bản công khai đặt trong public/docs (VD: thư ngỏ tuyển sinh)
   if (f.path) {
     const { getSupabase } = await import('../data/store.jsx')
     const sb = await getSupabase()

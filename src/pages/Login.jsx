@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
-import { useStore, HAS_SUPABASE, enterDemo, exitDemo } from '../data/store.jsx'
+import { useStore, HAS_SUPABASE } from '../data/store.jsx'
 import { getRoleConfig, normalizeRole, USER_STATUS, ROLES } from '../data/rbac.js'
 import { Avatar, Modal } from '../components/ui.jsx'
 import { buildSeed } from '../data/seed.js'
@@ -68,7 +68,7 @@ export default function Login() {
               <div>
                 <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>Chào mừng trở lại 👋</h2>
                 <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>
-                  Bản demo: chọn tài khoản để trải nghiệm theo từng vai trò phân quyền.
+                  Bản chạy trên máy (chưa nối Supabase): chọn tài khoản để đăng nhập.
                 </p>
               </div>
               <button
@@ -148,8 +148,6 @@ export default function Login() {
             <button className="btn primary" disabled={busy}>{busy ? 'Đang xử lý…' : tab === 'in' ? 'Đăng nhập' : 'Tạo tài khoản & gửi duyệt'}</button>
           </form>
         )}
-        {store.mode === 'supabase' && <div className="demo-link">Muốn xem thử trước? <button type="button" onClick={enterDemo}>Xem bản demo với dữ liệu mẫu</button></div>}
-        {store.mode === 'demo' && HAS_SUPABASE && <div className="demo-link"><button type="button" onClick={exitDemo}>← Quay lại đăng nhập tài khoản thật</button></div>}
       </div>
 
       {/* Modal đăng ký thành viên mới trong Demo */}
