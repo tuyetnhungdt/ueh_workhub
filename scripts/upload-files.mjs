@@ -14,6 +14,10 @@
 //
 // Script KHÔNG in khóa ra màn hình, KHÔNG tải hộ chiếu (tên file có "passport" / "hộ chiếu") và bỏ qua thư mục bàn giao.
 // Chạy lại nhiều lần không tạo bản trùng: mỗi file gốc có 1 đường dẫn cố định trong kho, dùng chung cho mọi bản ghi gắn nó.
+// File ĐÃ tải lên đúng (path khớp) được bỏ qua, KHÔNG tải lại — nếu lần nào cũng thấy chậm như lần đầu,
+// khả năng cao là đang chạy với --force (ép tải lại hết) hoặc lần chạy trước bị dừng giữa chừng nên
+// phần còn lại chưa kịp lưu "path" vào Supabase. Script tải nhiều file CÙNG LÚC (thay vì từng file một)
+// để lần chạy đầu (hoặc khi có nhiều file mới) đỡ lâu hơn.
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -27,6 +31,21 @@ const FORCE = args.includes('--force')
 const dirArg = args.indexOf('--dir')
 const ROOT = path.resolve(dirArg >= 0 ? args[dirArg + 1] : 'D:/ueh_isb/Jobs/Admin/Rennes')
 const SKIP = [/passport/i, /hộ chiếu/i, /ho chieu/i, /^UEH_Rennes_Web_Handover/i]
+const CONCURRENCY = 8 // số file tải / số bản ghi lưu cùng lúc
+
+// chạy fn(item) cho từng phần tử, tối đa `limit` việc cùng lúc, trả về theo đúng thứ tự
+async function pMap(items, limit, fn) {
+  const out = new Array(items.length)
+  let i = 0
+  async function worker() {
+    while (i < items.length) {
+      const idx = i++
+      out[idx] = await fn(items[idx], idx)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  return out
+}
 
 // ---- đọc cấu hình từ biến môi trường hoặc các file .env trong thư mục đang chạy ----
 const env = { ...process.env }
@@ -89,47 +108,56 @@ function fileRefs(v, out = []) {
   return out
 }
 
-// ---- 3. Tải lên & gắn ----
-const uploaded = new Map() // rel → key
+// ---- 3. Xác định việc cần làm (không gọi mạng ở bước này — chỉ so khớp trong bộ nhớ) ----
 const used = new Set()
 const missing = []
-let nUp = 0, nKeep = 0, nRec = 0
+const toUpload = new Map() // rel → full path (mỗi file gốc chỉ tải 1 lần dù nhiều bản ghi cùng dùng)
+const changedRecords = new Map() // r.id → r (bản ghi có ít nhất 1 file vừa gắn path mới)
+let nKeep = 0, nSkippedPrivate = 0
 for (const r of records) {
   const refs = fileRefs(r.data)
-  let changed = false
   for (const f of refs) {
     const rel = f.rel ? nfc(f.rel) : byName.get(nfc(f.name)) || ''
     if (!rel) { if (!f.path && !f.url && !f.dataUrl) missing.push(`${r.kind}/${r.id}: ${f.name}`); continue }
-    if (skipped(rel)) { console.log(`  · bỏ qua (hộ chiếu): ${rel}`); continue }
+    if (skipped(rel)) { nSkippedPrivate++; continue }
     const full = local.get(rel)
     if (!full) { missing.push(`${r.kind}/${r.id}: ${rel}`); continue }
     used.add(rel)
     const key = storageKey(rel)
     if (f.path === key && !FORCE) { nKeep++; continue }
-    if (!uploaded.has(rel)) {
-      if (DRY) console.log(`  ↑ (thử) ${rel}`)
-      else {
-        const buf = fs.readFileSync(full)
-        const { error } = await sb.storage.from(BUCKET).upload(key, buf, { contentType: mimeOf(rel), upsert: true })
-        if (error) { console.error(`  ✖ ${rel}: ${error.message}`); continue }
-        console.log(`  ↑ ${rel}`)
-      }
-      uploaded.set(rel, key); nUp++
-    }
+    if (!toUpload.has(rel)) toUpload.set(rel, full)
     const st = fs.statSync(full)
     Object.assign(f, { path: key, rel, size: st.size, type: f.type || mimeOf(rel), at: f.at || new Date().toISOString() })
-    changed = true
-  }
-  if (changed) {
-    nRec++
-    if (!DRY) {
-      const { error } = await sb.from('records').update({ data: r.data, updated_at: new Date().toISOString() }).eq('kind', r.kind).eq('id', r.id)
-      if (error) console.error(`  ✖ không lưu được ${r.kind}/${r.id}: ${error.message}`)
-    }
+    changedRecords.set(r.id, r)
   }
 }
 
-console.log(`\n${DRY ? 'CHẠY THỬ – chưa tải gì. ' : ''}Đã tải ${nUp} file, gắn vào ${nRec} bản ghi; ${nKeep} file đã có sẵn trong kho.`)
+// ---- 4. Tải file lên (nhiều file cùng lúc) rồi lưu bản ghi (nhiều bản ghi cùng lúc) ----
+const jobs = [...toUpload.entries()]
+let nUp = 0, nFail = 0
+if (jobs.length) console.log(`Đang tải ${jobs.length} file (tối đa ${CONCURRENCY} file cùng lúc)…`)
+await pMap(jobs, CONCURRENCY, async ([rel, full], idx) => {
+  const key = storageKey(rel)
+  if (DRY) { console.log(`  ↑ (thử, ${idx + 1}/${jobs.length}) ${rel}`); nUp++; return }
+  const buf = fs.readFileSync(full)
+  const { error } = await sb.storage.from(BUCKET).upload(key, buf, { contentType: mimeOf(rel), upsert: true })
+  if (error) { console.error(`  ✖ (${idx + 1}/${jobs.length}) ${rel}: ${error.message}`); nFail++; return }
+  nUp++
+  console.log(`  ↑ (${nUp}/${jobs.length}) ${rel}`)
+})
+
+const recs = [...changedRecords.values()]
+let nRec = 0
+if (!DRY && recs.length) {
+  console.log(`Đang lưu ${recs.length} bản ghi (tối đa ${CONCURRENCY} bản ghi cùng lúc)…`)
+  await pMap(recs, CONCURRENCY, async (r, idx) => {
+    const { error } = await sb.from('records').update({ data: r.data, updated_at: new Date().toISOString() }).eq('kind', r.kind).eq('id', r.id)
+    if (error) { console.error(`  ✖ (${idx + 1}/${recs.length}) không lưu được ${r.kind}/${r.id}: ${error.message}`); return }
+    nRec++
+  })
+} else if (DRY) nRec = recs.length
+
+console.log(`\n${DRY ? 'CHẠY THỬ – chưa tải gì. ' : ''}Đã tải ${nUp} file${nFail ? ` (${nFail} lỗi)` : ''}, gắn vào ${nRec} bản ghi; ${nKeep} file đã có sẵn trong kho (bỏ qua, không tải lại)${nSkippedPrivate ? `; ${nSkippedPrivate} lượt bỏ qua vì là hộ chiếu/giấy tờ cá nhân` : ''}.`)
 if (missing.length) { console.log(`\nKhông tìm thấy file gốc cho ${missing.length} mục (văn bản sẽ hiện "Chưa tải file lên"):`); missing.forEach((m) => console.log('  - ' + m)) }
 const orphan = [...local.keys()].filter((rel) => !used.has(rel) && !skipped(rel))
 if (orphan.length) { console.log(`\nFile gốc chưa gắn với bản ghi nào (${orphan.length}) – không tải:`); orphan.forEach((m) => console.log('  - ' + m)) }
