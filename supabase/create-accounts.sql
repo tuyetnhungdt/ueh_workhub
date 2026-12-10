@@ -1,22 +1,21 @@
--- UEH WorkHub – TẠO SẴN TÀI KHOẢN cho 4 người phụ trách Song bằng UEH – Rennes
+-- UEH WorkHub – TẠO SẴN 4 TÀI KHOẢN người phụ trách Song bằng UEH – Rennes (ĐĂNG NHẬP NHANH: bấm tên là vào)
 -- Chạy trong Supabase → SQL Editor → Run (SAU schema.sql, security.sql, seed-rennes.sql). Chạy lại nhiều lần không tạo trùng.
 --
--- • Mỗi người được 1 MÃ KÍCH HOẠT ngẫu nhiên (in ra ở bảng kết quả cuối). Quản trị gửi riêng mã cho từng người.
--- • Lần đầu đăng nhập: email + mã kích hoạt → web BẮT BUỘC đặt mật khẩu riêng (mã hết hiệu lực).
--- • Sau đó mỗi người tự đổi mật khẩu trong menu tài khoản → "Đổi mật khẩu".
--- • Tài khoản đã có sẵn thì KHÔNG bị đổi. Ai quên mật khẩu: thêm email vào v_reset rồi Run lại → cấp mã kích hoạt mới.
--- • Mã chỉ hiện MỘT LẦN ở bảng kết quả; database chỉ lưu bản băm, không xem lại được.
+-- 1) Sửa dòng có dấu ← : đặt MẬT KHẨU CHUNG cho 4 tài khoản (tự chọn, ≥ 8 ký tự).
+-- 2) Trên Vercel đặt biến môi trường VITE_QUICK_LOGIN_KEY = đúng mật khẩu đó, rồi deploy lại.
+--    → Trang đăng nhập hiện 4 người, bấm vào tên là vào, không phải gõ gì.
+-- LƯU Ý: mật khẩu chung nằm trong mã web nên AI MỞ ĐƯỢC TRANG WEB CŨNG VÀO ĐƯỢC như 4 người này.
+--    Khi muốn mỗi người có mật khẩu riêng: đổi v_password thành chuỗi khác + xóa biến VITE_QUICK_LOGIN_KEY.
 -- Sau khi chạy file này, chạy tiếp supabase/real-data.sql để gắn công việc/dữ liệu đúng người.
 
-create temp table if not exists _ma_kich_hoat (ten text, email text, ma_kich_hoat text, ghi_chu text) on commit preserve rows;
-truncate _ma_kich_hoat;
+create temp table if not exists _tai_khoan (ten text, email text, ghi_chu text) on commit preserve rows;
+truncate _tai_khoan;
 
 do $$
 declare
-  v_reset text[] := array[]::text[];  -- ← VD: array['tamnvt@ueh.edu.vn'] để cấp lại mã cho người quên mật khẩu
+  v_password text := 'ĐẶT-MẬT-KHẨU-CHUNG-Ở-ĐÂY';  -- ← sửa
   p record;
   v_uid uuid;
-  v_code text;
   v_pid text;
   v_role text;
 begin
@@ -27,7 +26,7 @@ begin
     ('Đào Thị Tuyết Nhung',       'tuyetnhungdt@ueh.edu.vn', 'Trợ lý',         'assistant',       'assistant',       '#0891b2')
   ) as t(name, email, title, sys_role, proj_role, color) loop
 
-    v_code := upper(encode(extensions.gen_random_bytes(5), 'hex'));  -- 10 ký tự 0-9A-F
+    if length(v_password) < 8 or v_password like 'ĐẶT-%' then raise exception 'Hãy sửa v_password (≥ 8 ký tự) ở đầu file trước khi chạy.'; end if;
     select id into v_uid from auth.users where lower(email) = p.email limit 1;
 
     if v_uid is null then
@@ -37,23 +36,22 @@ begin
         raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
         confirmation_token, email_change, email_change_token_new, recovery_token)
       values ('00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated', p.email,
-        extensions.crypt(v_code, extensions.gen_salt('bf')), now(),
+        extensions.crypt(v_password, extensions.gen_salt('bf')), now(),
         '{"provider":"email","providers":["email"]}'::jsonb,
-        jsonb_build_object('name', p.name, 'title', p.title, 'must_change_password', true), now(), now(),
+        jsonb_build_object('name', p.name, 'title', p.title), now(), now(),
         '', '', '', '');
       insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
       values (gen_random_uuid(), v_uid, v_uid::text,
         jsonb_build_object('sub', v_uid::text, 'email', p.email, 'email_verified', true), 'email', now(), now(), now());
-      insert into _ma_kich_hoat values (p.name, p.email, v_code, 'Tài khoản mới');
-    elsif p.email = any(v_reset) then
-      update auth.users
-         set encrypted_password = extensions.crypt(v_code, extensions.gen_salt('bf')),
-             raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"must_change_password": true}'::jsonb,
-             updated_at = now()
-       where id = v_uid;
-      insert into _ma_kich_hoat values (p.name, p.email, v_code, 'Cấp lại mã (quên mật khẩu)');
+      insert into _tai_khoan values (p.name, p.email, 'Đã tạo tài khoản');
     else
-      insert into _ma_kich_hoat values (p.name, p.email, '—', 'Đã có tài khoản, giữ nguyên mật khẩu');
+      -- Tài khoản đã có: đặt về mật khẩu chung để bấm-tên-là-vào hoạt động
+      update auth.users
+         set encrypted_password = extensions.crypt(v_password, extensions.gen_salt('bf')),
+             raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) - 'must_change_password',
+             email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now()
+       where id = v_uid;
+      insert into _tai_khoan values (p.name, p.email, 'Đã có tài khoản → đặt về mật khẩu chung');
     end if;
 
     -- 2) Hồ sơ người dùng trong web: gắn với tài khoản; hồ sơ đã có thì giữ nguyên quyền
@@ -77,5 +75,4 @@ begin
   end loop;
 end $$;
 
--- Mã kích hoạt (chỉ hiện lần này). Gửi riêng cho từng người, KHÔNG gửi chung nhóm.
-select * from _ma_kich_hoat;
+select * from _tai_khoan;

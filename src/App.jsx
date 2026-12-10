@@ -429,7 +429,8 @@ function UserMenu() {
               </button>
             </>
           )}
-          {mode === 'supabase' && (
+          {/* Tạm ẩn "Đổi mật khẩu": đang dùng đăng nhập nhanh bằng mật khẩu chung (đổi riêng sẽ làm hỏng bấm-tên-là-vào) */}
+          {false && mode === 'supabase' && (
             <button className="menu-item" onClick={() => { setPwOpen(true); setOpen(false) }}>
               <L.KeyRound size={16} />Đổi mật khẩu
             </button>

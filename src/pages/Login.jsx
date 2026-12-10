@@ -3,11 +3,24 @@ import * as L from 'lucide-react'
 import { useStore, HAS_SUPABASE } from '../data/store.jsx'
 import { getRoleConfig, normalizeRole, USER_STATUS, ROLES } from '../data/rbac.js'
 import { Avatar, Modal } from '../components/ui.jsx'
-import { buildSeed } from '../data/seed.js'
+import { buildSeed, SEED_USERS } from '../data/seed.js'
+
+// Đăng nhập nhanh: bấm vào tên là vào (mật khẩu chung đặt ở biến môi trường VITE_QUICK_LOGIN_KEY trên Vercel)
+const QUICK_KEY = import.meta.env.VITE_QUICK_LOGIN_KEY
 
 export default function Login() {
   const store = useStore()
-  const demoUsers = store.state?.users || buildSeed().users
+  const quick = store.mode === 'supabase'
+  const demoUsers = quick ? SEED_USERS : store.state?.users || buildSeed().users
+  const [showForm, setShowForm] = useState(false)
+  const quickLogin = async (u) => {
+    setErr('')
+    if (!QUICK_KEY) return setErr('Chưa cấu hình đăng nhập nhanh (biến VITE_QUICK_LOGIN_KEY). Dùng "Đăng nhập bằng email & mật khẩu".')
+    setBusy(true)
+    try { await store.signIn(u.email, QUICK_KEY) }
+    catch (x) { setErr(/invalid login/i.test(x.message || '') ? `Tài khoản ${u.email} chưa được tạo hoặc đã đổi mật khẩu riêng. Hãy đăng nhập bằng email & mật khẩu.` : x.message) }
+    finally { setBusy(false) }
+  }
   const [tab, setTab] = useState('in')
   const [f, setF] = useState({ email: '', password: '', name: '', title: '' })
   const [info, setInfo] = useState('')
@@ -62,16 +75,16 @@ export default function Login() {
         </div>
       </div>
       <div className="login-form">
-        {store.mode === 'demo' ? (
+        {!quick || !showForm ? (
           <>
             <div className="row between" style={{ alignItems: 'flex-start' }}>
               <div>
                 <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>Chào mừng trở lại 👋</h2>
                 <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>
-                  Bản chạy trên máy (chưa nối Supabase): chọn tài khoản để đăng nhập.
+                  {quick ? 'Bấm vào tên của bạn để vào làm việc.' : 'Bản chạy trên máy (chưa nối Supabase): chọn tài khoản để đăng nhập.'}
                 </p>
               </div>
-              <button
+              {!quick && <button
                 type="button"
                 className="btn sm"
                 style={{ background: '#ecfdf5', color: '#047857', borderColor: '#a7f3d0', fontWeight: 600 }}
@@ -79,7 +92,7 @@ export default function Login() {
               >
                 <L.UserPlus size={14} />
                 Đăng ký mới
-              </button>
+              </button>}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 14, maxHeight: 480, overflowY: 'auto', paddingRight: 4 }}>
@@ -89,7 +102,7 @@ export default function Login() {
                 const isRejected = u.status === USER_STATUS.REJECTED
 
                 return (
-                  <button key={u.id} className="login-user" onClick={() => store.loginAs(u.id)}>
+                  <button key={u.id} className="login-user" disabled={busy} onClick={() => (quick ? quickLogin(u) : store.loginAs(u.id))}>
                     <Avatar user={u} size={38} />
                     <span className="grow" style={{ textAlign: 'left' }}>
                       <div className="row" style={{ gap: 6, alignItems: 'center' }}>
@@ -124,10 +137,13 @@ export default function Login() {
                 )
               })}
             </div>
+            {quick && err && <div className="callout review" style={{ marginTop: 12 }}><L.CircleAlert size={18} color="var(--orange-600)" style={{ flexShrink: 0 }} />{err}</div>}
+            {quick && <button type="button" className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => { setShowForm(true); setErr('') }}>Đăng nhập bằng email & mật khẩu</button>}
           </>
         ) : (
           <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h2 style={{ fontSize: 24, fontWeight: 800 }}>Đăng nhập</h2>
+            <button type="button" className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => { setShowForm(false); setErr('') }}><L.ArrowLeft size={14} />Chọn tên để đăng nhập nhanh</button>
             {tab === 'up' && (
               <>
                 <div className="grid2">
@@ -139,7 +155,6 @@ export default function Login() {
             )}
             <div className="field"><label>Email</label><input className="input" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
             <div className="field"><label>Mật khẩu</label><input className="input" type="password" autoComplete="current-password" required minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
-            <div className="small faint" style={{ marginTop: -6 }}>Lần đầu đăng nhập: nhập <b>mã kích hoạt</b> quản trị gửi bạn vào ô Mật khẩu, sau đó hệ thống sẽ yêu cầu bạn đặt mật khẩu riêng. Quên mật khẩu: liên hệ quản trị để cấp mã kích hoạt mới.</div>
             {info && <div className="callout info"><L.MailCheck size={18} color="var(--teal-700)" style={{ flexShrink: 0 }} />{info}</div>}
             {err && <div className="callout review"><L.CircleAlert size={18} color="var(--orange-600)" style={{ flexShrink: 0 }} />{err}</div>}
             <button className="btn primary" disabled={busy}>{busy ? 'Đang xử lý…' : 'Đăng nhập'}</button>
