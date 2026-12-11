@@ -1257,11 +1257,11 @@ export const REAL_SESSIONS = [
   "end": "16:15",
   "room": "B1-503",
   "mode": "Trực tiếp",
-  "status": "Đã xác nhận",
+  "status": "Dời lịch",
   "uehConfirmed": "Đã xác nhận",
   "rennesConfirmed": "",
   "scheduleVersion": "HKC2026",
-  "note": "HKC2026.DHCQ.K50.N1 Bổ sung · Nguồn: Lịch giảng 5 môn HKC2026 - GV RENNES.pdf (trang 2)"
+  "note": "HKC2026.DHCQ.K50.N1 Bổ sung · Nguồn: Lịch giảng 5 môn HKC2026 - GV RENNES.pdf (trang 2) · Nghỉ chiều Thứ Sáu 11/12 vì SV tham gia lễ tốt nghiệp AF; thầy Rondeau dự kiến dạy bù online đầu tháng 1/2027 (chưa chốt ngày cụ thể)"
  },
  {
   "course": "Tài chính quốc tế",
