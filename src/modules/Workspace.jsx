@@ -31,6 +31,7 @@ import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, Sess
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue } from '../lib/utils.js'
+import { setWhere } from '../lib/where.js'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -1378,6 +1379,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     return null
   })
   const [pendingOnly, setPendingOnly] = useState(false)
+  // cho người cùng online biết mình đang ở tab nào, mở hồ sơ nào
+  useEffect(() => { setWhere({ view, item: edit?.id }) }, [view, edit?.id])
+  useEffect(() => () => setWhere({ view: undefined, item: undefined }), [])
   // mở bản ghi theo liên kết ?item=<id> (từ khung "Liên kết dữ liệu")
   useEffect(() => {
     const onHash = () => {
