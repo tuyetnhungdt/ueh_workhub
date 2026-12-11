@@ -826,19 +826,25 @@ function DocCard({ r, isDone, onOpen }) {
         {r.status ? <Pill v={r.status} /> : null}
       </div>
 
-      <div className="wc-line">
-        <L.Hash size={16} color="var(--teal-700)" />
-        <div className="grow"><b style={{ fontFamily: 'monospace' }}>{r.number || '—'}</b><div className="small muted">Số / ký hiệu văn bản</div></div>
-      </div>
-      <div className="wc-line">
-        <L.Building2 size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.partner}>{r.partner || '—'}</b><div className="small muted">Đối tác / cơ quan liên quan</div></div>
-      </div>
+      {r.number && (
+        <div className="wc-line" title="Số / ký hiệu văn bản">
+          <L.Hash size={16} color="var(--teal-700)" />
+          <div className="grow"><b style={{ fontFamily: 'monospace' }}>{r.number}</b></div>
+        </div>
+      )}
+      {r.partner && (
+        <div className="wc-line" title={'Đối tác / cơ quan liên quan: ' + r.partner}>
+          <L.Building2 size={16} color="var(--orange-600)" />
+          <div className="grow"><b>{r.partner}</b></div>
+        </div>
+      )}
 
-      <div className="wc-kv">
-        <span>Trình ký <b>{signerCount ? `${doneSigners}/${signerCount}` : '—'}</b></span>
-        <span>Góp ý mở <b style={unresolvedComments ? { color: '#b45309' } : undefined}>{unresolvedComments}</b></span>
-      </div>
+      {(signerCount > 0 || unresolvedComments > 0) && (
+        <div className="wc-kv">
+          <span>Trình ký <b>{signerCount ? `${doneSigners}/${signerCount}` : '—'}</b></span>
+          <span>Góp ý mở <b style={unresolvedComments ? { color: '#b45309' } : undefined}>{unresolvedComments}</b></span>
+        </div>
+      )}
 
       {signerCount > 0 && (
         <div className="wc-row">
@@ -885,7 +891,7 @@ function ExamCard({ r, isDone, onOpen }) {
       </div>
       <div className="wc-line">
         <L.UserCheck size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.proctor}>{r.proctor || 'Chưa phân công'}</b><div className="small muted">Cán bộ coi thi</div></div>
+        <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
 
       <div className="wc-foot">
@@ -940,11 +946,11 @@ function StudentCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.Mail size={16} color="var(--teal-700)" />
-        <div className="grow"><b title={r.email}>{r.email || 'Chưa có email'}</b><div className="small muted">{r.phone || 'Chưa có SĐT'}</div></div>
+        <div className="grow"><b title={r.email}>{r.email || 'Chưa có email'}</b>{r.phone && <div className="small muted">{r.phone}</div>}</div>
       </div>
       <div className="wc-line">
         <L.Globe size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.rennesEmail}>{r.rennesEmail || 'Chưa có email Rennes'}</b><div className="small muted">{r.rennesId || r.lmsAccount || 'Chưa cấp mã Rennes'}</div></div>
+        <div className="grow"><b title={r.rennesEmail}>{r.rennesEmail || 'Chưa có email Rennes'}</b>{(r.rennesId || r.lmsAccount) && <div className="small muted">{r.rennesId || r.lmsAccount}</div>}</div>
       </div>
 
       <div className="wc-kv">
