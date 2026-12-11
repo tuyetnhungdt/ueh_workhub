@@ -7,6 +7,33 @@ import { cx } from '../lib/utils.js'
 const NARROW_TYPES = ['date', 'time', 'number', 'phone', 'money', 'datetime']
 const SHORT_KEY = /(code|^no$|No$|Id$|number|ref|room|term|cohort|count|copies|hours|days|rate|^fx$|gender|version|class)/i
 const FULL_KEY = /(address|specializ|purpose|basis|courses|recipients|route)/i
+// Đưa vào mảng field-key của một mục (formLayout.js) để buộc ngắt sang hàng mới tại đó,
+// dùng khi muốn 2 mục cạnh nhau (xem packSectionRows) cao bằng nhau dù trường vẫn còn chỗ trên hàng.
+export const ROW_BREAK = '§break§'
+
+/* Độ rộng tối đa (px) hợp lý cho một ô theo loại/nội dung thực tế — để ô không bao giờ
+   rộng hơn mức cần thiết, kể cả khi được "nở" ra lấp chỗ trống trong hàng. */
+function capPx(fd) {
+  if (fd.type === 'select') {
+    const n = Math.max(0, ...(fd.options || []).map((o) => String(o.label ?? o).length))
+    return Math.round(Math.max(90, Math.min(300, n * 8 + 64)))
+  }
+  if (fd.type === 'date') return 150
+  if (fd.type === 'time') return 120
+  if (fd.type === 'datetime') return 190
+  if (fd.type === 'phone') return 170
+  if (fd.type === 'email') return 260
+  if (fd.type === 'user') return 220
+  if (fd.type === 'number' || fd.type === 'money') {
+    const maxDigits = fd.digits ?? (fd.type === 'money' ? 13 : 9)
+    return Math.round(Math.max(85, Math.min(190, maxDigits * 11 + 55)))
+  }
+  if (fd.type === 'radio') return null
+  if (FULL_KEY.test(fd.k)) return null
+  if (fd.maxLen) return Math.round(Math.max(110, Math.min(320, fd.maxLen * 7 + 50)))
+  if (SHORT_KEY.test(fd.k)) return 150
+  return 240 // text tự do không giới hạn chiều dài: cho một mức vừa phải, không chiếm cả hàng
+}
 
 /* Base width (out of 12 columns) a field needs for its content */
 export function baseSpan(fd) {
@@ -48,15 +75,19 @@ export function packRows(fields) {
       for (const c of grow) { if (left <= 0) break; c.span++; left-- }
       grow = grow.filter((c) => c.span < c.max)
     }
+    // ô cuối hàng luôn lấp hết khoảng trống còn lại (nếu có), để viền phải của mọi hàng thẳng với nhau
+    row[row.length - 1].fill = true
     out.push(...row)
     row = []
     used = 0
   }
   for (const fd of fields) {
+    if (fd.__break) { flush(); continue }
     const s = Math.min(12, baseSpan(fd))
     if (used + s > 12) flush()
     // chỉ ô văn bản tự do (gõ dài) mới nên "nở" ra chiếm khoảng trống còn lại; select/ngày/giờ/ô ngắn giữ đúng độ rộng cần thiết
-    row.push({ fd, span: s, max: Math.min(12, s * 2), grow: fd.type === 'text' && !fd.span && !SHORT_KEY.test(fd.k) })
+    const cap = capPx(fd)
+    row.push({ fd, span: s, cap, max: Math.min(12, s * 2), grow: fd.type === 'text' && !fd.span && !SHORT_KEY.test(fd.k) })
     used += s
     if (used >= 12) flush()
   }
