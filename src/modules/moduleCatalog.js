@@ -282,6 +282,9 @@ export const PROJECT_TEMPLATES = {
   },
 }
 
+// Tên cũ đã lưu trong cài đặt dự án → coi như chưa đặt tên riêng, dùng tên mặc định mới
+export const savedTitle = (t) => (t === 'Hộp thư sinh viên' ? '' : t)
+
 /**
  * Trả về danh sách phân hệ được cấu hình cho một dự án cụ thể.
  * Tự động hợp nhất Base Module Schema + Project Custom Configuration.
@@ -318,7 +321,7 @@ export function getProjectConfiguredModules(project) {
       result.push({
         ...baseMod,
         customKey: cfg.moduleKey,
-        name: cfg.customTitle || baseMod.name,
+        name: savedTitle(cfg.customTitle) || baseMod.name,
         icon: cfg.customIcon || baseMod.icon,
         desc: cfg.customDesc || baseMod.desc,
         sortOrder: cfg.sortOrder ?? idx,

@@ -1,3 +1,4 @@
+import { savedTitle } from '../modules/moduleCatalog.js'
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
@@ -1299,7 +1300,7 @@ function ScopeMatrixModal({ project, onClose, onSave }) {
                 <th style={{ width: 180 }}>Vai trò</th>
                 {configuredModules.map((m) => (
                   <th key={m.moduleKey || m.id} style={{ textAlign: 'center', minWidth: 90 }}>
-                    {m.customTitle || m.name}
+                    {savedTitle(m.customTitle) || m.name}
                   </th>
                 ))}
               </tr>
