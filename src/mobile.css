@@ -85,6 +85,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .ws-nav > .small { display: none; }
   .rec-link, .doc-bar, .bulkbar { font-size: 12.5px; }
 
+  /* hồ sơ giảng viên: hợp đồng & thanh toán gộp về 1 cột, 2 cột quá hẹp trên điện thoại */
+  .contract-pay-row { flex-wrap: wrap; }
+  .contract-pay-row > .grow { flex: 1 1 100%; }
+
   /* dự án đang tham gia (Tổng quan): tên dự án xuống dòng thay vì cắt chữ, avatar dồn xuống dưới */
   .dash-proj-row { flex-wrap: wrap; }
   .dash-proj-row > .grow { flex: 1 1 calc(100% - 46px); }
