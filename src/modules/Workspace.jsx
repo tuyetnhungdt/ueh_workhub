@@ -3042,25 +3042,56 @@ function GradesTableView({ rows, sel, setSel, onOpen }) {
   )
 }
 
-/* ---------- Modal Cập nhật nhanh trạng thái Buổi học (Hoàn thành / Hủy) ---------- */
+/* ---------- Modal Cập nhật nhanh trạng thái Buổi học (Hoàn thành / Dời / Hủy) ---------- */
 function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
-  const { saveItem } = useStore()
+  const { saveItem, createTask } = useStore()
   const toast = useToast()
+  const [reschedule, setReschedule] = useState(null) // null | 'choose' | 'fillNow'
+  const [mk, setMk] = useState({ makeupDate: '', makeupStart: session.start || '', makeupEnd: session.end || '', makeupRoom: session.room || '' })
 
-  const setStatus = (statusLabel) => {
+  const when = `ca ${session.start || '?'} ngày ${fmtDate(session.date)}`
+
+  const setStatus = (statusLabel, patch = {}, activityText) => {
     saveItem(
       project?.id || 'p1',
       'sessions',
-      { ...session, status: statusLabel },
-      `cập nhật trạng thái buổi ${sessNo} môn “${session.course}” thành “${statusLabel}”`
+      { ...session, status: statusLabel, ...patch },
+      null,
+      { activityText: activityText || `cập nhật trạng thái buổi ${sessNo} môn “${session.course}” thành “${statusLabel}”` }
     )
     toast(statusLabel === 'Đã dạy' ? 'Đã hoàn thành buổi học' : statusLabel === 'Hủy' ? 'Đã đánh dấu hủy buổi học' : `Đã chuyển sang “${statusLabel}”`)
+    onClose()
+  }
+
+  const confirmCancel = () => setStatus('Hủy', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} bị hủy`)
+
+  const fillMakeupNow = () => {
+    if (!mk.makeupDate) { toast('Chọn ngày dạy bù trước đã'); return }
+    setStatus('Dời lịch', mk, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} được dời sang ${fmtDate(mk.makeupDate)}${mk.makeupStart ? ` lúc ${mk.makeupStart}` : ''}`)
+  }
+
+  const fillMakeupLater = () => {
+    saveItem(
+      project?.id || 'p1', 'sessions', { ...session, status: 'Dời lịch' }, null,
+      { activityText: `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} bị dời lịch — chưa có lịch dạy bù` }
+    )
+    createTask({
+      title: `Điền lịch dạy bù: ${session.course} (buổi ${sessNo}, ${when})`,
+      projectId: project?.id || 'p1',
+      categoryId: 'c03',
+      priority: 'high',
+      dueDate: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10),
+      links: { sessions: session.id },
+      description: `Buổi học môn "${session.course}" ${when} đã dời lịch nhưng chưa có lịch dạy bù. Vào buổi học này để điền ngày/giờ dạy bù.`,
+    })
+    toast('Đã dời lịch · đã tạo việc nhắc điền lịch dạy bù')
     onClose()
   }
 
   const cls = session.teachingGroup || session.className || (session.cohort?.includes('52') ? 'ISB-K52-01' : 'ISB-K51-01')
   const isDone = session.status === 'Đã dạy'
   const isCancel = session.status === 'Hủy'
+  const isPostponed = session.status === 'Dời lịch'
 
   return (
     <Modal title={`Buổi học: ${session.course} (${sessNo})`} onClose={onClose} width={480}>
@@ -3077,76 +3108,113 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
             <div style={{ gridColumn: 'span 2' }}>
               <span className="muted">Giảng viên:</span> <b>{session.lecturer || 'Chưa phân công'} ({session.side || 'UEH'})</b>
             </div>
+            {isPostponed && session.makeupDate && (
+              <div style={{ gridColumn: 'span 2' }}>
+                <span className="muted">Dạy bù:</span> <b>{fmtDate(session.makeupDate)}{session.makeupStart ? ` · ${session.makeupStart}–${session.makeupEnd || ''}` : ''}{session.makeupRoom ? ` · P.${session.makeupRoom}` : ''}</b>
+              </div>
+            )}
             <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
               <span className="muted">Trạng thái hiện tại:</span>
-              <span className={cx('badge', isDone ? 'pill-success' : isCancel ? 'pill-danger' : 'pill-info')}>
+              <span className={cx('badge', isDone ? 'pill-teal' : (isCancel || isPostponed) ? 'pill-warn' : 'pill-info')}>
                 {session.status || 'Dự kiến'}
               </span>
             </div>
           </div>
         </div>
 
-        <div>
-          <label style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#5d7275', display: 'block', marginBottom: 8 }}>
-            Cập nhật tình trạng buổi học:
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <button
-              type="button"
-              className="btn"
-              style={{
-                background: isDone ? '#1e8a4c' : '#1e8a4c',
-                color: '#fff',
-                borderColor: '#1e8a4c',
-                justifyContent: 'center',
-                fontWeight: 700,
-                padding: '10px 14px',
-                gap: 6,
-              }}
-              onClick={() => setStatus('Đã dạy')}
-            >
-              <L.CheckCircle2 size={16} />
-              Hoàn thành (Đã dạy)
-            </button>
+        {!reschedule ? (
+          <div>
+            <label style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: '#5d7275', display: 'block', marginBottom: 8 }}>
+              Cập nhật tình trạng buổi học:
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <button
+                type="button"
+                className="btn"
+                style={{
+                  background: 'var(--teal-700)',
+                  color: '#fff',
+                  borderColor: 'var(--teal-700)',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  padding: '10px 14px',
+                  gap: 6,
+                }}
+                onClick={() => setStatus('Đã dạy', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} đã hoàn thành`)}
+              >
+                <L.CheckCircle2 size={16} />
+                Hoàn thành (Đã dạy)
+              </button>
 
-            <button
-              type="button"
-              className="btn"
-              style={{
-                background: isCancel ? '#c62828' : '#c62828',
-                color: '#fff',
-                borderColor: '#c62828',
-                justifyContent: 'center',
-                fontWeight: 700,
-                padding: '10px 14px',
-                gap: 6,
-              }}
-              onClick={() => setStatus('Hủy')}
-            >
-              <L.XCircle size={16} />
-              Hủy buổi học
-            </button>
-          </div>
+              <button
+                type="button"
+                className="btn"
+                style={{
+                  background: 'var(--orange-600)',
+                  color: '#fff',
+                  borderColor: 'var(--orange-600)',
+                  justifyContent: 'center',
+                  fontWeight: 700,
+                  padding: '10px 14px',
+                  gap: 6,
+                }}
+                onClick={() => setReschedule('choose')}
+              >
+                <L.CalendarClock size={16} />
+                Dời lịch
+              </button>
+            </div>
 
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <button
-              type="button"
-              className="btn sm"
-              style={{ flex: 1, justifyContent: 'center' }}
-              onClick={() => setStatus('Dời lịch')}
-            >
-              <L.CalendarClock size={14} /> Dời lịch
-            </button>
-            <button
-              type="button"
-              className="btn sm"
-              style={{ flex: 1, justifyContent: 'center' }}
-              onClick={() => setStatus('Đã xác nhận')}
-            >
-              <L.Clock size={14} /> Đã xác nhận
-            </button>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+              <button
+                type="button"
+                className="btn sm ghost"
+                style={{ flex: 1, justifyContent: 'center', color: 'var(--danger)' }}
+                onClick={confirmCancel}
+              >
+                <L.XCircle size={14} /> Hủy
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={() => setStatus('Đã xác nhận', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} đã được xác nhận`)}
+              >
+                <L.Clock size={14} /> Đã xác nhận
+              </button>
+            </div>
           </div>
-        </div>
+        ) : reschedule === 'choose' ? (
+          <div style={{ border: '1px solid var(--orange-200, #f3d3b8)', background: 'var(--orange-50)', borderRadius: 10, padding: 14 }}>
+            <div style={{ fontWeight: 700, color: 'var(--orange-700)', marginBottom: 10 }}>
+              <L.CalendarClock size={15} style={{ verticalAlign: -2, marginRight: 6 }} />
+              Dời lịch buổi học — bạn muốn điền lịch dạy bù khi nào?
+            </div>
+            <div className="stack" style={{ gap: 8 }}>
+              <button type="button" className="btn" style={{ justifyContent: 'center', background: 'var(--orange-600)', color: '#fff', borderColor: 'var(--orange-600)' }} onClick={() => setReschedule('fillNow')}>
+                <L.CalendarCheck2 size={15} /> Điền lịch dạy bù ngay
+              </button>
+              <button type="button" className="btn sm ghost" style={{ justifyContent: 'center' }} onClick={fillMakeupLater}>
+                <L.BellRing size={14} /> Điền sau (tạo việc nhắc)
+              </button>
+              <button type="button" className="btn sm ghost" style={{ justifyContent: 'center' }} onClick={() => setReschedule(null)}>Quay lại</button>
+            </div>
+          </div>
+        ) : (
+          <div style={{ border: '1px solid var(--orange-200, #f3d3b8)', background: 'var(--orange-50)', borderRadius: 10, padding: 14 }}>
+            <div style={{ fontWeight: 700, color: 'var(--orange-700)', marginBottom: 10 }}>Lịch dạy bù</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <label className="field"><span>Ngày dạy bù *</span><input type="date" className="input" value={mk.makeupDate} onChange={(e) => setMk({ ...mk, makeupDate: e.target.value })} /></label>
+              <label className="field"><span>Phòng</span><input type="text" className="input" value={mk.makeupRoom} onChange={(e) => setMk({ ...mk, makeupRoom: e.target.value })} /></label>
+              <label className="field"><span>Giờ bắt đầu</span><input type="time" className="input" value={mk.makeupStart} onChange={(e) => setMk({ ...mk, makeupStart: e.target.value })} /></label>
+              <label className="field"><span>Giờ kết thúc</span><input type="time" className="input" value={mk.makeupEnd} onChange={(e) => setMk({ ...mk, makeupEnd: e.target.value })} /></label>
+            </div>
+            <div className="row" style={{ gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
+              <button type="button" className="btn sm ghost" onClick={() => setReschedule('choose')}>Quay lại</button>
+              <button type="button" className="btn" style={{ background: 'var(--orange-600)', color: '#fff', borderColor: 'var(--orange-600)' }} onClick={fillMakeupNow}>Lưu & dời lịch</button>
+            </div>
+          </div>
+        )}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e3eaeb', paddingTop: 12, marginTop: 4 }}>
           <button

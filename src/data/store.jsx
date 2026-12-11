@@ -786,7 +786,8 @@ export function StoreProvider({ children }) {
         const old = data.id && S().items.find((x) => x.id === data.id)
         const rec = stampItem(old, { ...(old || {}), ...data, id: data.id || uid('i'), projectId, module, updatedAt: now(), updatedBy: myId, createdAt: old?.createdAt || now(), createdBy: old?.createdBy || myId }, now())
         const changes = diffItem(old, rec)
-        const log = opts.silent || (old && !changes.length) ? [] : [act(projectId, null, `${old ? 'cập nhật' : 'thêm'} ${label || 'bản ghi'}`, { module, itemId: rec.id, changes })]
+        const text = opts.activityText || `${old ? 'cập nhật' : 'thêm'} ${label || 'bản ghi'}`
+        const log = opts.silent || (old && !changes.length) ? [] : [act(projectId, null, text, { module, itemId: rec.id, changes })]
         dispatch([{ op: 'put', kind: 'items', data: rec }, ...log])
         return rec.id
       },
