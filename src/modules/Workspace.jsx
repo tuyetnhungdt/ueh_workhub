@@ -3695,7 +3695,7 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
           </div>
           {examSemesterGroups(cg.rows).map((sg) => (
             <div key={sg.sem ?? 'none'}>
-              <div className="exam-sem">{sg.sem ? 'Học kỳ ' + sg.sem : 'Chưa xác định học kỳ'} · {sg.rows.length} kỳ thi</div>
+              <div className="exam-sem">{sg.sem ? 'Học kỳ ' + sg.sem : 'Chưa xác định học kỳ'}</div>
               {examCourseGroups(sg.rows).map((cog) => (
                 <div key={cog.course} className="exam-course">
                   <div className="exam-course-name">{cog.course}</div>
