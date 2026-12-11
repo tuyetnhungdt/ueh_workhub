@@ -9,7 +9,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import MyTasks from '../pages/MyTasks.jsx'
 import OpsView from './OpsView.jsx'
-import { isRennesProject, isOpsTask } from './ops.js'
+import { isRennesProject, isOpsTask, worksOfDoc } from './ops.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
@@ -30,7 +30,7 @@ import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
-import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue } from '../lib/utils.js'
+import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -360,7 +360,7 @@ export function ApproveBar({ task, compact }) {
       <L.BadgeCheck size={20} />
       <div className="grow" style={{ minWidth: 0 }}>
         <b>Chờ bạn duyệt</b>
-        <div className="small">{who ? who + ' đã gửi duyệt' : 'Đã gửi duyệt'} · “{task.title}”. Kiểm tra sản phẩm bên dưới.</div>
+        <div className="small">{who ? who + ' đã gửi duyệt' : 'Đã gửi duyệt'} · “{taskTitle(task)}”. Kiểm tra sản phẩm bên dưới.</div>
       </div>
       <button className="btn success" onClick={approve}><L.Check size={16} />Duyệt hoàn thành</button>
       <button className="btn" onClick={reject}><L.Undo2 size={16} />Yêu cầu chỉnh sửa</button>
@@ -393,7 +393,7 @@ function TaskBar({ task, onClose }) {
       <L.Hammer size={18} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="small" style={{ opacity: .85 }}>Đang thực hiện{parent ? ' · ' + parent.title : ''}</div>
-        <b className="ellipsis" style={{ display: 'block' }}>{task.title}</b>
+        <b className="ellipsis" style={{ display: 'block' }}>{taskTitle(task)}</b>
       </div>
       <span className="tb-chip">{ST[task.status]}</span>
       {d != null && task.status !== 'done' && <span className={cx('tb-chip', d < 0 && 'late')}><L.CalendarClock size={13} />{d < 0 ? `Quá hạn ${-d} ngày` : d === 0 ? 'Hạn hôm nay' : `Còn ${d} ngày`}</span>}
@@ -433,7 +433,7 @@ function MyModuleTasks({ tasks }) {
         {list.map((t) => (
           <button key={t.id} type="button" className="mytask-row" onClick={() => openTask(t.id)}>
             <StatusCircle status={t.status} size={16} />
-            <span className="grow ellipsis">{t.title}</span>
+            <span className="grow ellipsis">{taskTitle(t)}</span>
             <span className={cx('small', isOverdue(t) ? 'late' : 'faint')}>{t.dueDate ? fmtDate(t.dueDate) : 'Chưa có hạn'}</span>
           </button>
         ))}
@@ -465,8 +465,8 @@ function BoardTasks({ title, list, users, done }) {
           const who = (t.assigneeIds || []).map((i) => users.find((u) => u.id === i)).filter(Boolean)
           const left = done ? null : daysUntil(t.dueDate)
           return (
-            <button key={t.id} type="button" className="mytask-row" title={t.title} onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
-              <span className="grow ellipsis">{t.title}</span>
+            <button key={t.id} type="button" className="mytask-row" title={taskTitle(t)} onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
+              <span className="grow ellipsis">{taskTitle(t)}</span>
               <span className={cx('small', !done && left < 0 ? 'late' : 'faint')}>{done ? fmtDate(toISODate(t.completedAt)).slice(0, 5) : left < 0 ? `Quá ${-left} ngày` : left === 0 ? 'Hôm nay' : fmtDate(t.dueDate).slice(0, 5)}</span>
               {who.length ? <AvatarStack users={who} size={20} max={3} /> : <span className="small faint">Chưa giao</span>}
             </button>
@@ -810,11 +810,15 @@ function DocCard({ r, isDone, onOpen }) {
   const signerCount = r.signers?.length || 0
   const doneSigners = r.signers ? r.signers.filter((s) => s.done).length : 0
   const fileCount = r.files?.length || 0
+  const { state } = useStore()
+  const { openTask } = useUI()
+  const works = worksOfDoc(state.tasks, r)
+  const work = works[0]
 
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / phê duyệt văn bản">
       <div className="wc-head">
-        <CardStatus mid={'docs'} r={r} isDone={isDone} />
+        {work ? <StatusCircle status={work.status} size={20} title={STATUS[work.status].label} /> : <CardStatus mid={'docs'} r={r} isDone={isDone} />}
         <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.title || 'Văn bản chưa đặt tên'}</b>
           <div className="wc-sub">{[r.docType, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
@@ -844,6 +848,14 @@ function DocCard({ r, isDone, onOpen }) {
           </span>
         </div>
       )}
+
+      {works.map((t) => (
+        <button key={t.id} type="button" className="mytask-row" title="Mở công việc làm ra văn bản này" onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
+          <StatusCircle status={t.status} size={16} />
+          <span className="grow ellipsis">{taskTitle(t)}</span>
+          <span className="small muted">{STATUS[t.status].label}</span>
+        </button>
+      ))}
 
       <div className="wc-foot">
         {unresolvedComments > 0
@@ -1551,8 +1563,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         return (
           <div className={cx('rec-link', !cur && 'empty')}>
             <L.Link2 size={16} />
-            {cur ? <span className="grow">Việc <b>“{task.title}”</b> {match.sure ? 'gắn với' : 'khớp với'} {m.item} <b>“{cur[m.title]}”</b>{!match.sure && <span className="faint"> (tự nhận diện – lưu để gắn)</span>}</span>
-              : <span className="grow">Việc <b>“{task.title}”</b> chưa gắn {m.item} nào.</span>}
+            {cur ? <span className="grow">Việc <b>“{taskTitle(task)}”</b> {match.sure ? 'gắn với' : 'khớp với'} {m.item} <b>“{cur[m.title]}”</b>{!match.sure && <span className="faint"> (tự nhận diện – lưu để gắn)</span>}</span>
+              : <span className="grow">Việc <b>“{taskTitle(task)}”</b> chưa gắn {m.item} nào.</span>}
             {cur && <button className="btn sm primary" onClick={() => setEdit(cur)}><L.PencilLine size={14} />Mở {m.item}</button>}
             <button className="btn sm" onClick={newForTask}><L.Plus size={14} />Tạo {m.item} mới cho việc này</button>
             <select className="select sm" value="" onChange={(e) => { const it = items.find((x) => x.id === e.target.value); if (it) { linkTask(it.id); setEdit(it) } }}>
@@ -3545,7 +3557,7 @@ function examGroups(rows) {
   rows.forEach((r) => {
     const cohort = r.className || '', sem = examSemester(r)
     const key = cohort + '|' + (sem ?? '')
-    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? 'Khóa ' + cohort : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
+    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? (cohort.startsWith('Khóa') ? cohort : 'Khóa ' + cohort) : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
     map.get(key).rows.push(r)
   })
   return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort) || (b.sem ?? 0) - (a.sem ?? 0)) // khóa và học kỳ mới nhất lên trên
@@ -3562,27 +3574,43 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
   ]
   if (!rows.length) return <div className="card"><Empty icon="ClipboardCheck" text="Chưa có kỳ thi." /></div>
   return (
-    <div className="card tbl-wrap">
-      <table className="tbl ws-tbl exam-pipe">
-        <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Chấm thi</th><th>Điểm thi</th><th>HĐ Khảo thí</th></tr></thead>
-        <tbody>{examGroups(rows).map((g) => <Fragment key={g.key}>
-          <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{g.title} · {g.rows.length} kỳ thi</td></tr>
+    <div className="card exam-list">
+      <label className="exam-all">
+        <input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} />
+        Kỳ thi
+      </label>
+      {examGroups(rows).map((g) => (
+        <div key={g.key} className="tl-sec">
+          <div className="tl-group">
+            <L.GraduationCap size={16} />
+            <b>{g.title}</b>
+            <span className="tl-count">{g.rows.length} kỳ thi</span>
+          </div>
           {g.rows.map((r) => {
-          const st = stage(r)
-          const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
-          return (
-            <tr key={r.id} className="click" onClick={() => onOpen(r)}>
-              <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
-              <td className="td-title"><b>{r.course}</b><div className="small muted">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div></td>
-              {st.map((x, i) => (
-                <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
-              ))}
-            </tr>
-          )
-        })}
-        </Fragment>)}</tbody>
-      </table>
-      <div className="small faint" style={{ padding: '8px 14px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
+            const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
+            return (
+              <div key={r.id} className="exam-row" onClick={() => onOpen(r)}>
+                <span className="exam-tick" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></span>
+                <div className="tl-info">
+                  <b>{r.course}</b>
+                  <div className="small muted">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'].filter(Boolean).join(' · ')}</div>
+                  {r.status && <div className="small faint">{r.status}</div>}
+                </div>
+                <ol className="exam-steps">
+                  {stage(r).map((x, i) => (
+                    <li key={x.k} className={cx(x.done && 'ok', i === 3 && waitLong && 'late')}>
+                      <span className="exam-mark">{x.done ? <L.CheckCircle2 size={16} /> : <L.Circle size={16} />}</span>
+                      <small>{x.k}</small>
+                      <span>{x.info}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          })}
+        </div>
+      ))}
+      <div className="small faint" style={{ paddingTop: 10 }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
     </div>
   )
 }

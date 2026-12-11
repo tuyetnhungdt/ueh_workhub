@@ -4,7 +4,7 @@ import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from 
 import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
 import { Avatar, Icon, Modal } from './components/ui.jsx'
 import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
-import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText } from './lib/utils.js'
+import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText, taskTitle } from './lib/utils.js'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import MyTasks from './pages/MyTasks.jsx'
@@ -219,7 +219,7 @@ function Search() {
             const p = state.projects.find((x) => x.id === t.projectId)
             return (
               <div key={t.id} className="sr" onClick={() => { openTask(t.id); setOpen(false); setQ('') }}>
-                <div className="task-title" style={{ fontSize: 13 }}>{t.title}</div>
+                <div className="task-title" style={{ fontSize: 13 }}>{taskTitle(t)}</div>
                 <div className="task-sub">{p?.code} · {deadlineLabel(t).text}</div>
               </div>
             )
@@ -327,7 +327,7 @@ function Notifications({ onSelectReminder }) {
               <div key={'al' + t.id} className="notif unread" onClick={() => { openTask(t.id); setOpen(false) }}>
                 <span className="ic" style={{ background: isOverdue(t) ? 'var(--danger-bg)' : 'var(--warn-bg)', color: isOverdue(t) ? 'var(--danger)' : 'var(--warn)' }}><L.AlarmClock size={16} /></span>
                 <div className="notif-body">
-                  <div className="notif-txt">{code && <b>[{code}] </b>}<b>{deadlineLabel(t).text}</b> · {t.title}</div>
+                  <div className="notif-txt">{code && <b>[{code}] </b>}<b>{deadlineLabel(t).text}</b> · {taskTitle(t)}</div>
                 </div>
               </div>
             )

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { buildSeed, SEED_V } from './seed.js'
-import { isRennesProject } from '../modules/ops.js'
+import { isRennesProject, applyMerges } from '../modules/ops.js'
 import { LEGACY_CHECKLIST } from './rennesData.js'
-import { DEFAULT_CATEGORIES, DEFAULT_TAGS, STATUS, uid, genCode, formatProjectCode } from '../lib/utils.js'
+import { DEFAULT_CATEGORIES, DEFAULT_TAGS, STATUS, uid, genCode, formatProjectCode, taskTitle } from '../lib/utils.js'
 import { ROLES, USER_STATUS, normalizeRole, getRoleConfig } from './rbac.js'
 
 const KINDS = ['users', 'projects', 'tasks', 'comments', 'activities', 'notifications', 'items', 'checklist', 'emailReminders']
@@ -723,21 +723,21 @@ export function StoreProvider({ children }) {
         const me_ = userName(myId)
         if (patch.status && patch.status !== t.status) {
           next.completedAt = patch.status === 'done' ? now() : null
-          let text = `chuyển “${t.title}” sang ${STATUS[patch.status].label}`
-          let ntext = `${me_} chuyển “${t.title}” sang ${STATUS[patch.status].label}`
+          let text = `chuyển “${taskTitle(t)}” sang ${STATUS[patch.status].label}`
+          let ntext = `${me_} chuyển “${taskTitle(t)}” sang ${STATUS[patch.status].label}`
           let targets = [...t.assigneeIds, t.createdBy]
-          if (patch.status === 'review') { text = `gửi duyệt “${t.title}”`; ntext = `${me_} gửi duyệt “${t.title}”`; targets = [t.createdBy, ...projectManagers(t.projectId)] }
-          if (patch.status === 'done' && t.status === 'review') { text = `duyệt hoàn thành “${t.title}”`; ntext = `${me_} đã duyệt hoàn thành “${t.title}”` }
-          if (opts.returnNote) { text = `yêu cầu chỉnh sửa “${t.title}”`; ntext = `${me_} yêu cầu chỉnh sửa “${t.title}”: ${opts.returnNote}` }
+          if (patch.status === 'review') { text = `gửi duyệt “${taskTitle(t)}”`; ntext = `${me_} gửi duyệt “${taskTitle(t)}”`; targets = [t.createdBy, ...projectManagers(t.projectId)] }
+          if (patch.status === 'done' && t.status === 'review') { text = `duyệt hoàn thành “${taskTitle(t)}”`; ntext = `${me_} đã duyệt hoàn thành “${taskTitle(t)}”` }
+          if (opts.returnNote) { text = `yêu cầu chỉnh sửa “${taskTitle(t)}”`; ntext = `${me_} yêu cầu chỉnh sửa “${taskTitle(t)}”: ${opts.returnNote}` }
           ops.push(act(t.projectId, id, text), ...notify(targets, t.projectId, id, ntext))
           if (opts.returnNote) ops.push({ op: 'put', kind: 'comments', data: { id: uid('cm'), taskId: id, projectId: t.projectId, userId: myId, text: '↩ Yêu cầu chỉnh sửa: ' + opts.returnNote, createdAt: now() } })
         }
         if (patch.assigneeIds) {
           const added = patch.assigneeIds.filter((a) => !t.assigneeIds.includes(a))
-          if (added.length) ops.push(act(t.projectId, id, `giao “${t.title}” cho ${added.map(userName).join(', ')}`), ...notify(added, t.projectId, id, `${me_} giao cho bạn “${t.title}”`))
+          if (added.length) ops.push(act(t.projectId, id, `giao “${taskTitle(t)}” cho ${added.map(userName).join(', ')}`), ...notify(added, t.projectId, id, `${me_} giao cho bạn “${taskTitle(t)}”`))
         }
         if (patch.dueDate && patch.dueDate !== t.dueDate) {
-          ops.push(act(t.projectId, id, `đổi hạn “${t.title}” thành ${patch.dueDate.split('-').reverse().join('/')}`), ...notify(t.assigneeIds, t.projectId, id, `${me_} đổi hạn “${t.title}”`))
+          ops.push(act(t.projectId, id, `đổi hạn “${taskTitle(t)}” thành ${patch.dueDate.split('-').reverse().join('/')}`), ...notify(t.assigneeIds, t.projectId, id, `${me_} đổi hạn “${taskTitle(t)}”`))
         }
         if (opts.logText) ops.push(act(t.projectId, id, opts.logText))
         next.completedAt = next.status === 'done' ? next.completedAt || now() : null
@@ -768,7 +768,7 @@ export function StoreProvider({ children }) {
         dispatch([
           ...ids.map((x) => ({ op: 'del', kind: 'tasks', id: x })),
           ...st.comments.filter((c) => ids.includes(c.taskId)).map((c) => ({ op: 'del', kind: 'comments', id: c.id })),
-          act(t.projectId, null, `xóa công việc “${t.title}”`),
+          act(t.projectId, null, `xóa công việc “${taskTitle(t)}”`),
         ])
       },
       addComment(taskId, text) {
@@ -777,8 +777,8 @@ export function StoreProvider({ children }) {
         dispatch([
           { op: 'put', kind: 'comments', data: { id: uid('cm'), taskId, projectId: t.projectId, userId: myId, text, createdAt: now() } },
           { op: 'put', kind: 'tasks', data: { ...t, updatedAt: now() } },
-          act(t.projectId, taskId, `bình luận trong “${t.title}”`),
-          ...notify([...t.assigneeIds, t.createdBy, ...mentions], t.projectId, taskId, `${userName(myId)} bình luận trong “${t.title}”`),
+          act(t.projectId, taskId, `bình luận trong “${taskTitle(t)}”`),
+          ...notify([...t.assigneeIds, t.createdBy, ...mentions], t.projectId, taskId, `${userName(myId)} bình luận trong “${taskTitle(t)}”`),
         ])
       },
       /* ---------- Bàn làm việc: bản ghi nghiệp vụ ---------- */
@@ -868,7 +868,8 @@ export function StoreProvider({ children }) {
     }
   }, [myId, dispatch])
 
-  const value = { state, me, meId, error, authReady, mustSetPassword, mode: MODE, ...api }
+  const view = useMemo(() => applyMerges(state), [state])
+  const value = { state: view, me, meId, error, authReady, mustSetPassword, mode: MODE, ...api }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

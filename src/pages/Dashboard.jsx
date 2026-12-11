@@ -6,7 +6,7 @@ import { JoinProjectModal } from '../components/JoinProject.jsx'
 import { workHref } from '../modules/schema.js'
 import { useState } from 'react'
 import { DeadlineHeatmap } from '../components/Analytics.jsx'
-import { isOverdue, isDueSoon, daysUntil, progressOf, timeAgo, byUrgency } from '../lib/utils.js'
+import { isOverdue, isDueSoon, daysUntil, progressOf, timeAgo, byUrgency, taskTitle } from '../lib/utils.js'
 
 export default function Dashboard() {
   const { state, me } = useStore()
@@ -113,7 +113,7 @@ export default function Dashboard() {
                   <table className="tbl"><tbody>
                     {filteredToReview.map((t) => (
                       <tr key={t.id} className="click" onClick={() => { const h = workHref(t, state.tasks); h ? go(h) : openTask(t.id) }}>
-                        <td><div className="task-title" style={{ fontWeight: 400 }}>{t.title}</div><div className="task-sub">{projName(t.projectId)?.code}</div></td>
+                        <td><div className="task-title" style={{ fontWeight: 400 }}>{taskTitle(t)}</div><div className="task-sub">{projName(t.projectId)?.code}</div></td>
                         <td><AvatarStack users={t.assigneeIds.map((id) => state.users.find((u) => u.id === id)).filter(Boolean)} /></td>
                         <td><Deadline task={t} /></td>
                         <td style={{ textAlign: 'right' }}><span className="btn sm accent">Xem & duyệt</span></td>
@@ -155,7 +155,7 @@ export default function Dashboard() {
                         </td></tr>,
                         ...g.list.map((t) => (
                           <tr key={t.id} className="click" onClick={() => { const h = workHref(t, state.tasks); h ? go(h) : openTask(t.id) }}>
-                            <td><div className="row" style={{ gap: 8 }}><PriorityIcon priority={t.priority} /><span className="task-title" style={{ fontWeight: 400 }}>{t.title}</span></div></td>
+                            <td><div className="row" style={{ gap: 8 }}><PriorityIcon priority={t.priority} /><span className="task-title" style={{ fontWeight: 400 }}>{taskTitle(t)}</span></div></td>
                             <td><StatusBadge status={t.status} /></td>
                             <td><Deadline task={t} /></td>
                           </tr>

@@ -236,12 +236,6 @@ export function CategoryTwoColView({ category, roots, tasks, allTasks = tasks, p
                   <span className="badge ref">{kid.externalRef}</span>
                 )}
                 <span className="kid-name" title={taskTitle(kid)}>{taskTitle(kid)}</span>
-                {kid.teachingGroup && kid.teachingGroup !== 'Chung' && kid.teachingGroup !== 'All' && (
-                  <span className="chip sm">{kid.teachingGroup}</span>
-                )}
-                {kid.sourceStatus === 'Chờ dữ liệu' && (
-                  <span className="badge warn sm">Chờ dữ liệu</span>
-                )}
                 {kid.status === 'review' && (
                   <span className="badge review sm">Chờ duyệt</span>
                 )}
@@ -436,16 +430,6 @@ function TaskRow({ t, depth, kids, open, toggle, showProject, perms, state, onOp
           </span>
         )}
         <span className="ellipsis">{taskTitle(t)}{parent && <span className="parent-ctx"> · {parent.title}</span>}</span>
-        {t.teachingGroup && t.teachingGroup !== 'Chung' && t.teachingGroup !== 'All' && (
-          <span className="chip" style={{ fontSize: 10, padding: '1px 5px', marginLeft: 4 }}>
-            {t.teachingGroup}
-          </span>
-        )}
-        {t.sourceStatus === 'Chờ dữ liệu' && (
-          <span className="badge" style={{ background: '#fff4e0', color: '#b45309', fontSize: 10, padding: '1px 6px', marginLeft: 4 }}>
-            Chờ dữ liệu
-          </span>
-        )}
         {t.status === 'review' && <span className="badge" style={{ background: 'var(--orange-100)', color: 'var(--orange-700)', padding: '1px 7px', fontSize: 11 }}>Chờ duyệt</span>}
         {sub.length > 0 && <span className="qmeta"><L.ListTree size={12} />{sub.filter((x) => x.status === 'done').length}/{sub.length}</span>}
         {ck.length > 0 && <span className="qmeta"><L.CheckSquare size={12} />{ck.filter((x) => x.done).length}/{ck.length}</span>}
@@ -545,16 +529,6 @@ export function BoardView({ project, tasks, onOpen }) {
               </span>
             )}
             {taskTitle(t)}
-            {t.teachingGroup && t.teachingGroup !== 'Chung' && t.teachingGroup !== 'All' && (
-              <span className="chip" style={{ fontSize: 9.5, padding: '0 4px', marginLeft: 4 }}>
-                {t.teachingGroup}
-              </span>
-            )}
-            {t.sourceStatus === 'Chờ dữ liệu' && (
-              <span className="badge" style={{ background: '#fff4e0', color: '#b45309', fontSize: 9.5, padding: '0 5px', marginLeft: 4 }}>
-                Chờ DL
-              </span>
-            )}
           </div>
         </div>
         {t.parentId && <div className="small faint" style={{ margin: '4px 0 0 25px' }}>↳ {state.tasks.find((x) => x.id === t.parentId)?.title}</div>}
@@ -799,7 +773,7 @@ export function TimelineView({ project, tasks }) {
           <div className="g-head" />
           {rows.map((r, i) => r.type === 'cat'
             ? <div key={i} className="g-name cat"><span className="no">{r.c.no}</span><span className="ellipsis">{r.c.name}</span></div>
-            : <div key={i} className="g-name" onClick={() => openTask(r.t.id)}><StatusCircle status={r.t.status} size={15} /><span className="ellipsis" style={{ paddingLeft: r.t.parentId ? 14 : 0 }}>{r.t.title}</span></div>)}
+            : <div key={i} className="g-name" onClick={() => openTask(r.t.id)}><StatusCircle status={r.t.status} size={15} /><span className="ellipsis" style={{ paddingLeft: r.t.parentId ? 14 : 0 }}>{taskTitle(r.t)}</span></div>)}
         </div>
         <div className="g-right">
           <div style={scale === 'week' ? { width: span * DW, position: 'relative' } : { width: '100%', position: 'relative' }}>
@@ -833,7 +807,7 @@ export function TimelineView({ project, tasks }) {
                 return (
                   <div key={i} className="g-row">
                     {b && (
-                      <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${t.title} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
+                      <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${taskTitle(t)} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
                         <span className="g-label" style={{ left: typeof b.width === 'number' ? b.width + 6 : `calc(${b.width} + 6px)` }}>{taskTitle(t)}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
                       </div>
                     )}

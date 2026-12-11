@@ -73,7 +73,7 @@ export default function OpsView({ project }) {
   return (
     <div className="ops">
       <div className="row between wrap" style={{ gap: 10 }}>
-        <h2 className="ops-h"><span className="ws-no">11</span>Quản trị vận hành chung</h2>
+        <h2 className="ops-h"><L.ClipboardList size={20} />Quản trị vận hành chung</h2>
         {canManage && (
           <div className="row" style={{ gap: 8 }}>
             <button className="btn sm" onClick={() => setPicking(true)}><L.ListPlus size={14} />Chọn việc có sẵn</button>
@@ -116,15 +116,19 @@ export default function OpsView({ project }) {
         </div>
       )}
 
-      {groups.map((g) => (
-        <div key={g.key} className="card ops-group">
-          <div className="ops-group-head">
-            {g.user && <Avatar user={g.user} size={20} />}
-            <b>{g.label}</b><span className="n">{g.list.length}</span>
-          </div>
-          {g.list.map((t) => <OpsRow key={t.id} project={project} t={t} canManage={canManage} onEdit={() => setForm(t)} />)}
+      {groups.length > 0 && (
+        <div className="card ops-list">
+          {groups.map((g) => (
+            <div key={g.key} className="tl-sec">
+              <div className="tl-group">
+                {g.user ? <Avatar user={g.user} size={20} /> : <L.CalendarRange size={16} />}
+                <b>{g.label}</b><span className="tl-count">{g.list.length} việc</span>
+              </div>
+              {g.list.map((t) => <OpsRow key={t.id} project={project} t={t} canManage={canManage} onEdit={() => setForm(t)} />)}
+            </div>
+          ))}
         </div>
-      ))}
+      )}
       {!groups.length && <div className="card ops-empty"><L.Inbox size={30} /><span>{filter ? 'Không có việc nào theo bộ lọc này.' : 'Chưa có việc nào.'}</span></div>}
 
       {form && <OpsForm project={project} task={form.id ? form : null} routine={view === 'routine'} onClose={() => setForm(null)} />}
@@ -142,14 +146,14 @@ function OpsRow({ project, t, canManage, onEdit }) {
   return (
     <div className={cx('ops-row', t.status === 'done' && 'done', isOverdue(t) && 'late')} onClick={() => openTask(t.id)}>
       <StatusCircle status={t.status} size={18} onClick={(e) => cycle(t, e)} />
-      <div className="ops-title">
-        <span>{taskTitle(t)}{t.teachingGroup && t.teachingGroup !== 'Chung' && <span className="chip ops-cohort">{t.teachingGroup}</span>}</span>
+      <div className="ops-title tl-info">
+        <b>{taskTitle(t)}</b>
+        <button type="button" className="ops-mod" disabled={!mod} title={mod ? `Mở mục ${mod.name}` : ''} onClick={(e) => { e.stopPropagation(); go(`/projects/${project.id}/work/${mod.id}`) }}>
+          <span className="ws-no">{catNo(project, t)}</span><span className="ellipsis">{mod?.name || 'Chưa gắn mục'}</span>
+        </button>
         {t.directive && <small className="ops-directive"><L.MessageSquareQuote size={12} />{t.directive}</small>}
         {t.result && <small className="ops-result"><L.CornerDownRight size={12} />{t.result}</small>}
       </div>
-      <button type="button" className="ops-mod" disabled={!mod} title={mod ? `Mở mục ${mod.name}` : ''} onClick={(e) => { e.stopPropagation(); go(`/projects/${project.id}/work/${mod.id}`) }}>
-        <span className="ws-no">{catNo(project, t)}</span><span className="ellipsis">{mod?.name || 'Chưa gắn mục'}</span>
-      </button>
       <span className="ops-who">{who.length ? <AvatarStack users={who} size={22} max={3} /> : <span className="small faint">Chưa giao</span>}</span>
       <span className="ops-due"><Deadline task={t} icon={false} /></span>
       <PriorityIcon priority={t.priority} />
@@ -240,7 +244,7 @@ function OpsPicker({ project, onClose }) {
           <label key={t.id}>
             <input type="checkbox" checked={sel.includes(t.id)} onChange={() => setSel(sel.includes(t.id) ? sel.filter((x) => x !== t.id) : [...sel, t.id])} />
             <span className="ws-no">{catNo(project, t)}</span>
-            <span className="grow">{t.title}</span>
+            <span className="grow">{taskTitle(t)}</span>
             <Deadline task={t} icon={false} />
           </label>
         ))}
