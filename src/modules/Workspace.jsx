@@ -2072,9 +2072,11 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     </div>
   )
 }
+// defaults có thể là mảng cố định hoặc hàm (record) => mảng, để các bước tick-box khớp với loại việc (examType, side, category, docType…)
+const checklistDefaults = (fd, record) => (typeof fd.defaults === 'function' ? fd.defaults(record) : fd.defaults) || []
 export const newItem = (m) => {
   const o = { ...(m.defaults || {}) }
-  m.fields.filter((f) => f.type === 'checklist' && f.defaults).forEach((f) => { o[f.k] = f.defaults.map((text) => ({ text, done: false })) })
+  m.fields.filter((f) => f.type === 'checklist' && f.defaults).forEach((f) => { o[f.k] = checklistDefaults(f, o).map((text) => ({ text, done: false })) })
   return o
 }
 const addD = (n) => toISODate(new Date(Date.now() + n * 864e5))
@@ -2170,6 +2172,24 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
     }, 350)
     return () => clearTimeout(tm)
   }, [])
+  // khi đổi loại việc (examType/side/category/docType), thêm bước còn thiếu & bỏ bước không áp dụng (giữ nguyên bước đã tick)
+  useEffect(() => {
+    setF((x) => {
+      let next = x
+      for (const fd of m.fields) {
+        if (fd.type !== 'checklist' || typeof fd.defaults !== 'function') continue
+        const applicable = fd.defaults(next)
+        const universe = fd.allDefaults || applicable
+        const current = next[fd.k] || []
+        const have = new Set(current.map((c) => c.text))
+        const kept = current.filter((c) => c.done || applicable.includes(c.text) || !universe.includes(c.text))
+        const toAdd = applicable.filter((t) => !have.has(t)).map((text) => ({ text, done: false }))
+        if (kept.length !== current.length || toAdd.length) next = { ...next, [fd.k]: [...kept, ...toAdd] }
+      }
+      return next
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.examType, f.side, f.category, f.docType])
   const [attempted, setAttempted] = useState(false)
   const sections = useMemo(() => buildSections(m), [m])
   const labelOf = (k) => m.fields.find((x) => x.k === k)?.label || k
