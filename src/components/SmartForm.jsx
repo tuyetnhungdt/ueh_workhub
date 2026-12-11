@@ -55,7 +55,7 @@ export function packRows(fields) {
   for (const fd of fields) {
     const s = Math.min(12, baseSpan(fd))
     if (used + s > 12) flush()
-    row.push({ fd, span: s, max: Math.min(12, s * 2), grow: !NARROW_TYPES.includes(fd.type) && !fd.span })
+    row.push({ fd, span: s, max: Math.min(12, s * 2), grow: !NARROW_TYPES.includes(fd.type) && !fd.span && !SHORT_KEY.test(fd.k) })
     used += s
     if (used >= 12) flush()
   }
