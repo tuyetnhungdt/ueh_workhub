@@ -3412,7 +3412,7 @@ function examGroups(rows) {
 function ExamPipeline({ rows, onOpen, sel, setSel }) {
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
   const stage = (r) => [
-    { k: 'Đề thi', done: ['Đã duyệt đề', 'Đã in & niêm phong'].includes(r.paperStatus), info: r.paperStatus || 'Chưa nhận đề' },
+    { k: 'Đề thi', done: ['Đã duyệt đề', 'Đã in & niêm phong', 'Đã bàn giao'].includes(r.paperStatus), info: r.paperStatus || 'Chưa nhận đề' },
     { k: 'Phòng & coi thi', done: !!r.room && !!r.proctor && r.roomStatus !== 'Chưa đăng ký', info: [r.room && 'P.' + r.room, r.proctor].filter(Boolean).join(' · ') || 'Chưa bố trí' },
     { k: 'Gửi bài Rennes chấm', done: !!r.scriptsSentAt, info: r.scriptsSentAt ? `${fmtDate(r.scriptsSentAt)} · ${r.scriptsCount || '?'} bài · ${r.sendMethod || ''}` : 'Chưa gửi' },
     { k: 'Bảng điểm thang 20', done: !!r.gradesReceivedAt, info: r.gradesReceivedAt ? 'Nhận ' + fmtDate(r.gradesReceivedAt) : r.scriptsSentAt ? `Chờ ${Math.max(0, -daysUntil(r.scriptsSentAt))} ngày` : '—' },

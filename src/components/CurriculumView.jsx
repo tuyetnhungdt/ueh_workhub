@@ -148,9 +148,9 @@ export function CurriculumGradingTab() {
                       <span
                         className="badge"
                         style={{
-                          background: isPass ? '#f1f8f8' : '#fdecec',
-                          color: isPass ? '#03616a' : '#c62828',
-                          border: isPass ? '1px solid #b9dde0' : '1px solid #f3b4b4',
+                          background: isPass ? 'var(--teal-100)' : 'var(--orange-100)',
+                          color: isPass ? 'var(--teal-700)' : 'var(--orange-700)',
+                          border: isPass ? '1px solid var(--teal-200)' : '1px solid #e9c3a4',
                           fontWeight: 700,
                           fontSize: 12,
                           padding: '2px 8px',
@@ -161,16 +161,8 @@ export function CurriculumGradingTab() {
                     </td>
                     <td style={{ padding: '11px 14px', color: '#10282b' }}>{m.rank}</td>
                     <td style={{ padding: '11px 14px' }}>
-                      <span
-                        className="badge"
-                        style={{
-                          background: isPass ? '#e2f4e9' : '#fdecec',
-                          color: isPass ? '#1e8a4c' : '#c62828',
-                          fontWeight: 600,
-                          fontSize: 11,
-                          padding: '2px 8px',
-                        }}
-                      >
+                      {/* Chỉ chữ màu đậm theo đúng bảng màu UEH (teal/cam), không bọc khung/nền */}
+                      <span style={{ color: isPass ? 'var(--teal-700)' : 'var(--orange-700)', fontWeight: 700, fontSize: 12.5 }}>
                         {isPass ? 'Công nhận tín chỉ' : 'Thi lại / Học lại'}
                       </span>
                     </td>
