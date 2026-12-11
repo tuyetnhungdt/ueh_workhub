@@ -165,8 +165,22 @@ const supabaseAdapter = {
   async persistOps(ops) {
     const sb = await getSupabase()
     const puts = ops.filter((o) => o.op === 'put').map((o) => ({ kind: o.kind, id: o.data.id, data: o.data, updated_at: new Date().toISOString() }))
-    if (puts.length) await sb.from('records').upsert(puts)
-    for (const o of ops.filter((o) => o.op === 'del')) await sb.from('records').delete().match({ kind: o.kind, id: o.id })
+    const fails = []
+    if (puts.length) {
+      const { error } = await sb.from('records').upsert(puts)
+      if (error) fails.push(error.message)
+    }
+    // Xóa: Supabase không báo lỗi khi bị chặn quyền (chỉ xóa 0 dòng) → kiểm tra bản ghi còn tồn tại không
+    const dels = ops.filter((o) => o.op === 'del')
+    await Promise.all(dels.map(async (o) => {
+      const { error, count } = await sb.from('records').delete({ count: 'exact' }).match({ kind: o.kind, id: o.id })
+      if (error) { fails.push(error.message); return }
+      if (!count) {
+        const { data } = await sb.from('records').select('id').match({ kind: o.kind, id: o.id }).limit(1)
+        if (data?.length) fails.push(`không có quyền xóa ${o.kind}/${o.id}`)
+      }
+    }))
+    if (fails.length) throw new Error(fails[0])
   },
   subscribeOps(onOps) {
     let ch
@@ -177,7 +191,7 @@ const supabaseAdapter = {
           if (p.eventType === 'DELETE') onOps([{ op: 'del', kind: p.old.kind, id: p.old.id }])
           else onOps([{ op: 'put', kind: p.new.kind, data: p.new.data }])
         })
-        .subscribe()
+        .subscribe((status) => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') onOps(null) })
     })
     return () => ch && sbClient.removeChannel(ch)
   },
@@ -262,21 +276,39 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     if (adapter.subscribe) return adapter.subscribe((s) => setState(s))
-    if (adapter.subscribeOps && meId) return adapter.subscribeOps((ops) => {
-      // Vừa được thêm vào dự án mới → tải lại để nhận toàn bộ công việc của dự án đó
-      const known = stateRef.current?.projects || []
-      if (ops.some((o) => o.kind === 'projects' && o.op === 'put' && !known.some((p) => p.id === o.data.id))) adapter.load().then(setState)
-      else setState((s) => (s ? applyOps(s, ops) : s))
-    })
+    if (adapter.subscribeOps && meId) {
+      const reload = () => { if (!pending.current) adapter.load().then(setState).catch(() => {}) }
+      const off = adapter.subscribeOps((ops) => {
+        if (!ops) { reload(); return } // kênh realtime lỗi/mất kết nối → tải lại toàn bộ
+        // Vừa được thêm vào dự án mới → tải lại để nhận toàn bộ công việc của dự án đó
+        const known = stateRef.current?.projects || []
+        if (ops.some((o) => o.kind === 'projects' && o.op === 'put' && !known.some((p) => p.id === o.data.id))) adapter.load().then(setState)
+        else setState((s) => (s ? applyOps(s, ops) : s))
+      })
+      // dự phòng khi realtime chưa bật/bị ngắt: đồng bộ lại khi quay lại tab và mỗi 20 giây
+      const onVis = () => { if (document.visibilityState === 'visible') reload() }
+      document.addEventListener('visibilitychange', onVis)
+      const timer = setInterval(() => { if (document.visibilityState === 'visible') reload() }, 20000)
+      return () => { off?.(); document.removeEventListener('visibilitychange', onVis); clearInterval(timer) }
+    }
   }, [meId])
 
   useEffect(() => {
     if (state && adapter.saveState) adapter.saveState(state)
   }, [state])
 
+  const pending = useRef(0) // số thao tác đang ghi lên máy chủ (không tải đè trạng thái khi đang ghi)
   const dispatch = useCallback((ops) => {
     setState((s) => applyOps(s, ops))
-    adapter.persistOps?.(ops).catch?.((e) => console.error(e))
+    const job = adapter.persistOps?.(ops)
+    if (!job?.then) return
+    pending.current++
+    job.catch((e) => {
+      console.error(e)
+      // máy chủ từ chối/lỗi: trả giao diện về đúng dữ liệu thật và báo người dùng
+      window.dispatchEvent(new CustomEvent('ueh:sync-error', { detail: e?.message || String(e) }))
+      return adapter.load().then(setState).catch(() => {})
+    }).finally(() => { pending.current-- })
   }, [])
 
   const me = state?.users.find((u) => u.authId === meId || u.id === meId) || null

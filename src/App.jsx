@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from './data/store.jsx'
 import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
-import { Avatar, Icon, Modal } from './components/ui.jsx'
+import { Avatar, Icon, Modal, useToast } from './components/ui.jsx'
 import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
 import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText, taskTitle } from './lib/utils.js'
 import Login from './pages/Login.jsx'
@@ -36,6 +36,12 @@ function useHashRoute() {
 
 export default function App() {
   const store = useStore()
+  const toastMsg = useToast()
+  useEffect(() => {
+    const h = (e) => toastMsg('Không lưu được thay đổi lên máy chủ (' + (e.detail || 'lỗi không rõ') + '). Đã tải lại dữ liệu thật.')
+    window.addEventListener('ueh:sync-error', h)
+    return () => window.removeEventListener('ueh:sync-error', h)
+  }, [toastMsg])
   const path = useHashRoute()
   const [taskId, setTaskId] = useState(null)
   const [newTask, setNewTask] = useState(null)

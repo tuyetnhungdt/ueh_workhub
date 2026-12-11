@@ -1431,6 +1431,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const linkTask = (itemId) => { if (task && itemId && task.links?.[activeM.id] !== itemId) store.updateTask(task.id, { links: { ...(task.links || {}), [activeM.id]: itemId } }) }
   const newForTask = () => { const o = newItem(activeM); if (activeM.title) o[activeM.title] = task.title; setEdit(o) }
   const [importing, setImporting] = useState(false)
+  const [importMenu, setImportMenu] = useState(false)
   const [pasting, setPasting] = useState(false)
   const [ticketImp, setTicketImp] = useState(false)
   const emlRef = useRef()
@@ -1613,7 +1614,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           )}
           {!['trips', 'gl_trips', 'docs'].includes(m.id) && (
             <>
-              <button className="btn" onClick={() => setImporting(true)} title="Nhập từ Excel/CSV"><L.Upload size={15} /><span className="hide-sm">Nhập</span></button>
+              <button className="btn" onClick={() => (m.id === 'tickets' ? setImportMenu(true) : setImporting(true))} title={m.id === 'tickets' ? 'Nhập email: tải .eml, dán nội dung, thêm tay hoặc từ Excel/CSV' : 'Nhập từ Excel/CSV'}><L.Upload size={15} /><span className="hide-sm">Nhập</span></button>
               <button className="btn" onClick={exportCSV} title="Xuất Excel (CSV)"><L.Download size={15} /><span className="hide-sm">Xuất</span></button>
             </>
           )}
@@ -2067,6 +2068,23 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         />
       )}
       {ticketImp && <TicketImport project={project} m={m} items={items} onClose={() => setTicketImp(false)} onDone={(r) => { setTicketImp(false); setEdit(r) }} />}
+      {importMenu && (
+        <Modal title="Nhập email" onClose={() => setImportMenu(false)} width={520} footer={<button className="btn ghost" onClick={() => setImportMenu(false)}>Đóng</button>}>
+          <div style={{ display: 'grid', gap: 10 }}>
+            {[
+              [L.MailPlus, 'Tải email (.eml)', 'Chọn một hoặc nhiều file email lưu từ Outlook/Gmail', () => emlRef.current.click()],
+              [L.ClipboardPaste, 'Dán nội dung email', 'Dán nguyên nội dung email (kể cả phần tiêu đề, người gửi)', () => setPasting(true)],
+              [L.Plus, 'Thêm email thủ công', 'Tự gõ tiêu đề, người gửi, nội dung', () => setEdit(box ? { ...newItem(activeM), box } : newItem(activeM))],
+              [L.FileSpreadsheet, 'Nhập danh sách từ Excel/CSV', 'Nhập nhiều email cùng lúc từ file bảng tính', () => setImporting(true)],
+            ].map(([Ic, t, d, fn]) => (
+              <button key={t} type="button" className="btn" style={{ justifyContent: 'flex-start', gap: 12, padding: '12px 14px', height: 'auto', textAlign: 'left' }} onClick={() => { setImportMenu(false); fn() }}>
+                <Ic size={20} color="var(--teal-700)" />
+                <span><b style={{ display: 'block' }}>{t}</b><span className="small muted">{d}</span></span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
       {importing && <ImportModal project={project} m={activeM} items={activeItems} onClose={() => setImporting(false)} template={template} />}
       {pasting && <PasteEmail onClose={() => setPasting(false)} onSave={(p) => { saveItem(project.id, m.id, { ...p, box: box || mailBoxOf(p, lecturers), status: 'Mới', topic: guessTopic(p.subject + ' ' + p.body), due: addD(2), files: [], log: [] }, `email “${p.subject}”`); setPasting(false); toast('Đã thêm email') }} />}
     </div>
