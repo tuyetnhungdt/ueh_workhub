@@ -214,7 +214,7 @@ export default function MyTasks({ initialView }) {
 
           {totalReviewCount === 0 && (
             <div className="card" style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>
-              <L.CheckCircle2 size={36} color="var(--teal-600)" style={{ margin: '0 auto 10px' }} />
+              <L.CheckCircle2 size={36} color="var(--teal-600)" style={{ display: 'block', margin: '0 auto 10px' }} />
               <b>Tất cả đều đã được xử lý!</b>
               <div className="small faint" style={{ marginTop: 4 }}>Không có công việc, email hay thành viên nào đang chờ bạn duyệt.</div>
             </div>

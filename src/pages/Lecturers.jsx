@@ -1244,7 +1244,7 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
       </div>
       {!chosen.length ? (
         <div style={{ padding: '40px 16px', textAlign: 'center', color: '#5d7275' }}>
-          <L.CalendarX size={36} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
+          <L.CalendarX size={36} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.5 }} />
           <div style={{ fontWeight: 600, fontSize: 14 }}>Không tìm thấy giảng viên nào</div>
           <div className="small muted">Vui lòng kiểm tra lại bộ lọc hoặc từ khóa tìm kiếm.</div>
         </div>

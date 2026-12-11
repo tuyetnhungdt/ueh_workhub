@@ -194,7 +194,7 @@ export default function UserApprovalModal({ onClose }) {
           <div>
             {pendingUsers.length === 0 ? (
               <div className="card card-pad empty" style={{ textAlign: 'center', padding: '40px 20px' }}>
-                <L.CheckCircle2 size={44} color="#1e8a4c" style={{ margin: '0 auto 12px' }} />
+                <L.CheckCircle2 size={44} color="#1e8a4c" style={{ display: 'block', margin: '0 auto 12px' }} />
                 <h4 style={{ margin: '0 0 6px' }}>Hàng chờ trống!</h4>
                 <p className="muted small">Không có tài khoản nào đang chờ phê duyệt. Bạn có thể thử nghiệm tạo đơn đăng ký ở tab "Thử đăng ký tài khoản mới".</p>
               </div>

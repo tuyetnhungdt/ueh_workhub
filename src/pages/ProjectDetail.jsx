@@ -144,7 +144,7 @@ export default function ProjectDetail({ id, tab, sub }) {
 
       {!visibleTabs.some((t) => t.id === activeTab) ? (
         <div className="card card-pad empty" style={{ textAlign: 'center', padding: '50px 20px', marginTop: 16 }}>
-          <L.ShieldAlert size={48} color="#c62828" style={{ margin: '0 auto 12px' }} />
+          <L.ShieldAlert size={48} color="#c62828" style={{ display: 'block', margin: '0 auto 12px' }} />
           <h3 style={{ margin: '0 0 8px' }}>Đề mục bị giới hạn theo vai trò dự án</h3>
           <p className="muted small" style={{ maxWidth: 460, margin: '0 auto 16px', lineHeight: 1.5 }}>
             Vai trò của bạn trong dự án <b>{p.name}</b> là <b>{roleCfg.viName}</b>. Đề mục này không nằm trong danh sách được phép truy cập theo thiết lập phân quyền của dự án.
