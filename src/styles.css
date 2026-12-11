@@ -393,11 +393,19 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; }
 /* ---------- Dropdowns ---------- */
 .pop { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg); z-index: 50; width: 380px; max-height: 480px; overflow-y: auto; }
 .pop-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #fff; }
-.notif { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef3f3; cursor: pointer; font-size: 13px; line-height: 1.45; }
+.notif-pop { width: 320px; max-height: 420px; }
+.notif { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #eef3f3; cursor: pointer; font-size: 13px; line-height: 1.45; }
 .notif:hover { background: var(--teal-50); }
 .notif.unread { background: #fbf6f1; }
 .notif.unread:hover { background: var(--orange-50); }
+.notif.is-read { background: #f4f6f6; }
+.notif.is-read:hover { background: #eef1f1; }
+.notif.is-read .notif-txt { color: var(--faint); text-decoration: line-through; }
 .notif .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.notif-body { min-width: 0; flex: 1; }
+.notif-txt { word-break: break-word; }
+.notif-tick { flex-shrink: 0; width: 22px; height: 22px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: var(--faint); display: grid; place-items: center; cursor: pointer; margin-top: 1px; }
+.notif-tick:hover { background: var(--teal-700); border-color: var(--teal-700); color: #fff; }
 .bell-dot { position: absolute; top: 2px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: var(--orange-600); color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--bg); }
 .search { position: relative; width: 340px; max-width: 100%; }
 .search .input { padding-left: 36px; background: #fff; }

@@ -234,15 +234,81 @@ function Search() {
   )
 }
 
+// Đã đọc hoạt động (activities) được lưu theo từng người dùng trên trình duyệt (không có "người nhận" cố định như notifications)
+function useActivityRead(userId) {
+  const key = 'ueh_notif_act_read_' + userId
+  const [ids, setIds] = useState(() => { try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')) } catch { return new Set() } })
+  const markOne = (id) => setIds((prev) => {
+    if (prev.has(id)) return prev
+    const next = new Set(prev); next.add(id)
+    try { localStorage.setItem(key, JSON.stringify([...next])) } catch {}
+    return next
+  })
+  const markMany = (arr) => setIds((prev) => {
+    const next = new Set(prev); arr.forEach((id) => next.add(id))
+    try { localStorage.setItem(key, JSON.stringify([...next])) } catch {}
+    return next
+  })
+  return [ids, markOne, markMany]
+}
+
 function Notifications({ onSelectReminder }) {
   const { state, me, markRead } = useStore()
   const { openTask, go } = useUI()
   const [open, setOpen] = useState(false)
   const ref = useRef()
   useOutside(ref, () => setOpen(false))
+  const [readActIds, markActRead, markActReadMany] = useActivityRead(me.id)
+
+  const myProjectIds = useMemo(() => new Set(visibleProjects(state, me).map((p) => p.id)), [state, me])
   const list = state.notifications.filter((n) => n.userId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  const acts = useMemo(
+    () => (state.activities || []).filter((a) => a.projectId && myProjectIds.has(a.projectId) && a.text).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60),
+    [state.activities, myProjectIds]
+  )
   const alerts = state.tasks.filter((t) => !t.isStream && t.assigneeIds.includes(me.id) && (isOverdue(t) || isDueSoon(t, 1)))
-  const unread = list.filter((n) => !n.read).length
+  const unreadNotifs = list.filter((n) => !n.read).length
+  const unreadActs = acts.filter((a) => !readActIds.has(a.id)).length
+  const unread = unreadNotifs + unreadActs
+
+  const projCode = (pid) => { const p = state.projects.find((x) => x.id === pid); return p?.code ? formatProjectCode(p.code) : '' }
+  const gotoAct = (a) => {
+    if (a.taskId && state.tasks.some((t) => t.id === a.taskId)) { openTask(a.taskId); return }
+    if (a.itemId && a.module) { go(`/projects/${a.projectId}/work/${a.module}?item=${a.itemId}`); return }
+    if (a.projectId) go('/projects/' + a.projectId)
+  }
+
+  // gộp hoạt động + thông báo riêng thành 1 danh sách, chưa đọc lên trên, đã đọc (gạch, xám) đẩy xuống cuối — không tự xoá
+  const rows = useMemo(() => {
+    const a1 = acts.map((a) => ({
+      kind: 'act', id: a.id, createdAt: a.createdAt, read: readActIds.has(a.id),
+      user: state.users.find((u) => u.id === a.userId), text: a.text, code: projCode(a.projectId),
+      onClick: () => { markActRead(a.id); gotoAct(a); setOpen(false) },
+      onMarkRead: () => markActRead(a.id),
+    }))
+    const a2 = list.map((n) => {
+      const taskObj = n.taskId ? state.tasks.find((tk) => tk.id === n.taskId) : null
+      const pid = n.projectId || taskObj?.projectId
+      const hasCode = n.text && n.text.trim().startsWith('[')
+      return {
+        kind: 'notif', id: n.id, createdAt: n.createdAt, read: n.read,
+        user: null, icon: n.reminderId ? 'mail' : 'bell', code: !hasCode ? projCode(pid) : '', text: n.text,
+        onClick: () => {
+          markRead([n.id])
+          if (n.reminderId) { const r = (state.emailReminders || []).find((x) => x.id === n.reminderId); if (r && onSelectReminder) onSelectReminder(r) }
+          else if (n.taskId) openTask(n.taskId)
+          else if (n.projectId) go('/projects/' + n.projectId)
+          setOpen(false)
+        },
+        onMarkRead: () => markRead([n.id]),
+      }
+    })
+    const combined = [...a1, ...a2]
+    const un = combined.filter((x) => !x.read).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
+    const rd = combined.filter((x) => x.read).sort((x, y) => y.createdAt.localeCompare(x.createdAt))
+    return [...un, ...rd]
+  }, [acts, list, readActIds, state.users, state.tasks, state.projects, state.emailReminders])
+
   return (
     <div style={{ position: 'relative' }} ref={ref}>
       <button className="iconbtn" onClick={() => setOpen(!open)} aria-label="Thông báo">
@@ -250,65 +316,52 @@ function Notifications({ onSelectReminder }) {
         {unread + alerts.length > 0 && <span className="bell-dot">{unread + alerts.length}</span>}
       </button>
       {open && (
-        <div className="pop">
+        <div className="pop notif-pop">
           <div className="pop-head">
             <b>Thông báo</b>
-            {unread > 0 && <button className="btn sm ghost" onClick={() => markRead(list.map((n) => n.id))}>Đánh dấu đã đọc</button>}
+            {unread > 0 && (
+              <button className="btn sm ghost" onClick={() => { markRead(list.map((n) => n.id)); markActReadMany(acts.map((a) => a.id)) }}>
+                Đánh dấu tất cả đã đọc
+              </button>
+            )}
           </div>
           {alerts.map((t) => {
-            const p = state.projects.find((x) => x.id === t.projectId)
-            const code = p?.code ? formatProjectCode(p.code) : ''
+            const code = projCode(t.projectId)
             return (
               <div key={'al' + t.id} className="notif unread" onClick={() => { openTask(t.id); setOpen(false) }}>
                 <span className="ic" style={{ background: isOverdue(t) ? 'var(--danger-bg)' : 'var(--warn-bg)', color: isOverdue(t) ? 'var(--danger)' : 'var(--warn)' }}><L.AlarmClock size={16} /></span>
-                <div>
-                  {code && <b>[{code}] </b>}
-                  <b>{deadlineLabel(t).text}</b> · {t.title}
+                <div className="notif-body">
+                  <div className="notif-txt">{code && <b>[{code}] </b>}<b>{deadlineLabel(t).text}</b> · {t.title}</div>
                 </div>
               </div>
             )
           })}
-          {list.length === 0 && alerts.length === 0 && <div className="empty small">Chưa có thông báo</div>}
-          {list.slice(0, 30).map((n) => {
-            const taskObj = n.taskId ? state.tasks.find((tk) => tk.id === n.taskId) : null
-            const p = (n.projectId && state.projects.find((x) => x.id === n.projectId))
-              || (taskObj?.projectId && state.projects.find((x) => x.id === taskObj.projectId))
-            const code = p?.code ? formatProjectCode(p.code) : ''
-            const hasCode = n.text && n.text.trim().startsWith('[')
-            return (
-              <div
-                key={n.id}
-                className={cx('notif', !n.read && 'unread')}
-                onClick={() => {
-                  markRead([n.id])
-                  if (n.reminderId) {
-                    const r = (state.emailReminders || []).find((x) => x.id === n.reminderId)
-                    if (r && onSelectReminder) onSelectReminder(r)
-                  } else if (n.taskId) {
-                    openTask(n.taskId)
-                  } else if (n.projectId) {
-                    go('/projects/' + n.projectId)
-                  }
-                  setOpen(false)
-                }}
-              >
-                <span
-                  className="ic"
-                  style={{
-                    background: n.reminderId ? '#e1f1f2' : 'var(--teal-50)',
-                    color: n.reminderId ? '#03616a' : 'var(--teal-700)',
-                  }}
-                >
-                  {n.reminderId ? <L.MailCheck size={16} /> : <L.BellRing size={16} />}
+          {rows.length === 0 && alerts.length === 0 && <div className="empty small">Chưa có thông báo</div>}
+          {rows.map((r) => (
+            <div key={r.kind + r.id} className={cx('notif', !r.read && 'unread', r.read && 'is-read')} onClick={r.onClick}>
+              {r.user ? (
+                <Avatar user={r.user} size={28} />
+              ) : (
+                <span className="ic" style={{ background: r.icon === 'mail' ? '#e1f1f2' : 'var(--teal-50)', color: r.icon === 'mail' ? '#03616a' : 'var(--teal-700)' }}>
+                  {r.icon === 'mail' ? <L.MailCheck size={16} /> : <L.BellRing size={16} />}
                 </span>
-                <div>
-                  {code && !hasCode && <b>[{code}] </b>}
-                  {n.text}
-                  <div className="faint small">{timeAgo(n.createdAt)}</div>
-                </div>
+              )}
+              <div className="notif-body">
+                <div className="notif-txt">{r.code && <b>[{r.code}] </b>}{r.user && <b>{r.user.name}</b>} {r.text}</div>
+                <div className="faint small">{timeClock(r.createdAt)} · {timeAgo(r.createdAt)}</div>
               </div>
-            )
-          })}
+              {!r.read && (
+                <button
+                  type="button"
+                  className="notif-tick"
+                  title="Đánh dấu đã đọc"
+                  onClick={(e) => { e.stopPropagation(); r.onMarkRead() }}
+                >
+                  <L.Check size={14} />
+                </button>
+              )}
+            </div>
+          ))}
         </div>
       )}
     </div>
