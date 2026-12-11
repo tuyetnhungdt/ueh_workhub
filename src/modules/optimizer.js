@@ -36,7 +36,7 @@ export function subjectOf(name = '') {
 /* ---------- Nhóm lớp (đơn vị xếp lịch) ---------- */
 export const UNITS = [
   { id: 'K50–K51', label: 'K50–51', program: 'Song bằng', cohort: 'K50', cohorts: ['K50', 'K51'], group: 'K50–K51', className: 'FBDPF1 (K50 & K51)' },
-  { id: 'K52', label: 'K52', program: 'Song bằng', cohort: 'K52', cohorts: ['K52'], group: 'K52', className: 'FBDPS K52 (ISB-K52-01)' },
+  { id: 'K52', label: 'K52', program: 'Song bằng', cohort: 'K52', cohorts: ['K52'], group: 'K52', className: 'FBDPS K52 (K52 · 01)' },
   { id: 'AF003', label: 'AF003', program: 'Liên kết', cohort: 'AF003', cohorts: ['AF003'], group: 'Liên kết', className: 'Applied Finance AF003' },
   { id: 'AF004', label: 'AF004', program: 'Liên kết', cohort: 'AF004', cohorts: ['AF004'], group: 'Liên kết', className: 'Applied Finance AF004' },
   { id: 'AF005', label: 'AF005', program: 'Liên kết', cohort: 'AF005', cohorts: ['AF005'], group: 'Liên kết', className: 'Applied Finance AF005' },
@@ -256,7 +256,10 @@ export function tripFinance(trip, items, calc) {
   const trips = items.filter((x) => x.module === 'trips')
   const exps = items.filter((x) => x.module === 'expenses' && x.projectId === trip.projectId)
   const mine = exps.filter((e) => (e.tripId ? e.tripId === trip.id : expenseTripsLite(e, trips).some((t) => t.id === trip.id)))
-  const cat = (re) => mine.filter((e) => re.test(e.category || '')).reduce((s, e) => s + (+e.amount || 0), 0)
+  // thực chi chỉ cộng khoản VND; ngoại tệ báo riêng, không cộng lẫn
+  const isVnd = (e) => (e.currency || 'VND') === 'VND'
+  const foreign = mine.filter((e) => !isVnd(e)).reduce((a, e) => { a[e.currency] = (a[e.currency] || 0) + (+e.amount || 0); return a }, {})
+  const cat = (re) => mine.filter((e) => isVnd(e) && re.test(e.category || '')).reduce((s, e) => s + (+e.amount || 0), 0)
   const fx = +trip.fx || MOA.fx
   const budget = {
     ticket: +trip.ticketCost || 0, hotel: +trip.hotelCost || 0, other: +trip.otherCost || 0,
@@ -264,7 +267,7 @@ export function tripFinance(trip, items, calc) {
   }
   const actual = { ticket: cat(/Vé máy bay/), hotel: cat(/Khách sạn/), fee: cat(/Thù lao/), other: cat(/^(?!Vé máy bay|Khách sạn|Thù lao).*/) }
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0)
-  return { expenses: mine, budget, actual, budgetTotal: sum(budget), actualTotal: sum(actual), settled: mine.filter((e) => e.status === 'Đã quyết toán').length, explicit: mine.filter((e) => e.tripId).length }
+  return { expenses: mine, foreign, budget, actual, budgetTotal: sum(budget), actualTotal: sum(actual), settled: mine.filter((e) => e.status === 'Đã quyết toán').length, explicit: mine.filter((e) => e.tripId).length }
 }
 // bản nhẹ của expenseTrips (tránh import vòng)
 function expenseTripsLite(e, trips) {

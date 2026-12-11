@@ -440,7 +440,7 @@ export default function FlightLogisticsWorkflow({ project, onClose, onOpenDocStu
       id: uid('tr'),
       lecturer: lecturerData.fullName,
       course: selectedCourse.nameVi,
-      className: cohort === 'K52' ? 'ISB-K52-01' : 'ISB-K51-01',
+      className: cohort === 'K52' ? 'K52 · 01' : 'K51 · FBDPF1',
       cohort,
       teachingGroup,
       teachFrom,

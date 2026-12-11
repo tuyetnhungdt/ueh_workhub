@@ -290,14 +290,14 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, cap, error, hint: rawHint, children, onBlur, id }) {
+export function FieldCell({ fd, cap, error, need, hint: rawHint, children, onBlur, id }) {
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
   // cap = cỡ chuẩn của ô; phần dư/thiếu của hàng chia theo tỉ lệ cỡ. Hàng quá ít ô thì dừng ở gấp đôi cỡ.
   const style = cap != null ? { flex: `${cap} 1 ${Math.round(cap * SQUEEZE)}px`, maxWidth: cap * 2 } : { flex: '1 1 100%' }
   return (
-    <div className={cx('sf-cell', error && 'has-err')} style={style} onBlur={onBlur} data-field={fd.k}>
+    <div className={cx('sf-cell', error && 'has-err', need && 'need')} title={need || undefined} style={style} onBlur={onBlur} data-field={fd.k}>
       <label className="sf-label" htmlFor={id}>
         <span>{fd.label}{fd.req && <span className="sf-req">*</span>}</span>
         {hint && <span className="sf-hint">{hint}</span>}

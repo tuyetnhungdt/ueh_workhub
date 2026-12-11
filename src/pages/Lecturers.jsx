@@ -7,7 +7,7 @@ import { MODULE, tripCalc, prefsText, sameName } from '../modules/schema.js'
 import { ItemForm, FilePreview, Pill, money, newItem } from '../modules/Workspace.jsx'
 import { openFile, isPdf, isImage, uploadFile, removeFile, fmtSize, docSource, isOffice } from '../modules/io.js'
 import { lecturerDocs, docKind } from '../modules/links.js'
-import { DOC_COLS, docStatus } from '../modules/tripFlow.js'
+import { DOC_COLS, docStatus, PAY_ROW } from '../modules/tripFlow.js'
 import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil } from '../lib/utils.js'
 
 const M = MODULE.lecturers
@@ -504,7 +504,6 @@ function Profile({ l, onEdit, onSave, projectId }) {
 /* ---------- Giấy tờ của GV: trang đầu = checklist, mũi tên → lướt xem từng giấy tờ (hiển thị full) ----------
    Nguồn: file trong hồ sơ GV + file của mọi đoàn công tác của GV (hộ chiếu, HĐ, bảng kê…) – lưu 1 nơi, hiện cả 2 nơi */
 /* Bảng giấy tờ: mỗi hàng 1 loại giấy, mỗi cột 1 đợt công tác của GV (đợt mới nhất bên trái) */
-const PAY_ROW = { k: 'pay', label: 'Bảng kê thanh toán', re: /bang ke thanh toan|bang ke/ }
 const nzName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
 const lecFilesShown = (slides) => slides.map((s, i) => ({ s, i })).filter(({ s }) => !s.missing && s.file?.source === 'Hồ sơ giảng viên')
 function DocGrid({ l, onPick }) {

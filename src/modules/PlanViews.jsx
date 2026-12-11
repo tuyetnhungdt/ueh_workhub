@@ -118,7 +118,7 @@ export function CurriculumCompare() {
 }
 
 /* ---------- Thu – Chi Đề án ---------- */
-const amt = (v) => (v === '' || v == null ? '' : <span style={{ color: +v < 0 ? '#c62828' : +v > 0 ? 'var(--success)' : undefined }}>{vnd(v)}</span>)
+const amt = (v) => (v === '' || v == null ? '' : <span style={{ color: +v < 0 ? 'var(--orange-600)' : +v > 0 ? 'var(--teal-800)' : undefined }}>{vnd(v)}</span>)
 const money0 = (v) => (+v || 0).toLocaleString('vi-VN') + ' ₫'
 const stTone = (s) => (/^đã thu/i.test(s) ? ['var(--success-bg)', 'var(--success)'] : /chưa/i.test(s) ? ['#fff4e0', '#b45309'] : null)
 
@@ -143,29 +143,36 @@ function parseFund(rows) {
 }
 
 export function ThuChiView() {
+  const [open, setOpen] = useState(false)
   const T = THU_CHI
   const F = useMemo(() => parseFund(T.fund), [T])
   const got = F.thu.filter((r) => /^đã thu/i.test(r.status)).reduce((s, r) => s + (+r.amount || 0), 0)
   const teach = T.teaching.filter((t) => t.lecturer)
   const tline = (t, k) => t.lines.find((l) => l.item === k)?.vnd
-  const Kpi = ({ label, value, sub, color }) => (
-    <div style={{ flex: '1 1 200px', border: '1px solid var(--border)', borderRadius: 12, padding: '12px 14px', background: '#fff' }}>
+  const Kpi = ({ label, value, sub }) => (
+    <div style={{ minWidth: 0 }}>
       <div className="small muted">{label}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, color, marginTop: 2 }}>{money0(value)}</div>
+      <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--teal-800)', marginTop: 2, whiteSpace: 'nowrap' }}>{money0(value)}</div>
       {sub && <div className="small muted" style={{ marginTop: 2 }}>{sub}</div>}
     </div>
   )
   return (
-    <div className="card card-pad">
-      <h3 style={{ margin: '0 0 4px' }}>Thu – Chi Đề án</h3>
-      <div className="small muted" style={{ marginBottom: 12 }}>Tổng hợp quỹ chương trình. Từng khoản chi đã nằm ở tab <b>Bảng</b> / <b>Theo đoàn công tác</b>: chi giảng dạy gắn vào đúng đoàn, chi chung theo nhóm Hoạt động chương trình và Cải tạo Khoa.</div>
-
-      <div className="row wrap" style={{ gap: 10, marginBottom: 16 }}>
-        <Kpi label="Tổng thu" value={F.totalThu} sub={`Đã thu ${money0(got)} · chưa thu ${money0(F.totalThu - got)}`} color="var(--success)" />
-        <Kpi label="Chi thực tế năm 2026" value={F.totalChi} sub="Từ quỹ Đề án" color="#c62828" />
-        <Kpi label="Còn lại" value={F.balance} sub="Tổng thu − chi thực tế" color="var(--teal-800)" />
+    <div className="ws-card-group" style={{ marginBottom: 16 }}>
+      <div className="ws-card-group-head">
+        <div className="ws-card-group-title">
+          <div className="grp-icon"><L.Wallet size={18} color="var(--teal-700)" /></div>
+          <div><b>Quỹ Đề án</b><span className="sub">Thu – chi của chương trình năm 2026</span></div>
+        </div>
+        <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Thu gọn' : 'Xem chi tiết'}{open ? <L.ChevronUp size={14} /> : <L.ChevronDown size={14} />}</button>
       </div>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, padding: '12px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
+        <Kpi label="Tổng thu" value={F.totalThu} sub={<>Đã thu {money0(got)}{F.totalThu > got && <> · <span style={{ color: 'var(--orange-600)' }}>chưa thu {money0(F.totalThu - got)}</span></>}</>} />
+        <Kpi label="Chi thực tế" value={F.totalChi} sub="Từ quỹ Đề án" />
+        <Kpi label="Còn lại" value={F.balance} sub="Tổng thu − chi thực tế" />
+      </div>
+
+      {open && <div className="card card-pad" style={{ marginTop: 10 }}>
       <h4 style={{ margin: '0 0 8px' }}>Nguồn thu</h4>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10, marginBottom: 16 }}>
         {F.thu.map((r, i) => {
@@ -174,7 +181,7 @@ export function ThuChiView() {
             <div key={i} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10, background: r.amount === '' ? '#f8fafc' : '#fff' }}>
               <div style={{ fontWeight: 500, lineHeight: 1.35 }}>{r.label.replace(/[.:]\s*$/, '')}</div>
               <div className="row between" style={{ marginTop: 6, gap: 6 }}>
-                <b style={{ color: r.amount === '' ? 'var(--muted)' : 'var(--success)' }}>{r.amount === '' ? 'Chưa có số tiền' : money0(r.amount)}</b>
+                <b style={{ color: r.amount === '' ? 'var(--muted)' : 'var(--teal-800)' }}>{r.amount === '' ? 'Chưa có số tiền' : money0(r.amount)}</b>
                 {tone && <span style={tag(tone[0], tone[1])}>{r.status}</span>}
               </div>
               {(r.source || r.month) && <div className="small muted" style={{ marginTop: 2 }}>{[r.source && `Nguồn: ${r.source}`, r.month && `Tháng ${r.month.split('-').reverse().join('/')}`].filter(Boolean).join(' · ')}</div>}
@@ -187,7 +194,7 @@ export function ThuChiView() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10, marginBottom: 16 }}>
         {F.reno.map((g) => (
           <div key={g.name} style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
-            <div className="row between"><b>{g.name}</b><span style={{ color: '#c62828', fontWeight: 600 }}>{money0(g.spent)}</span></div>
+            <div className="row between"><b>{g.name}</b><span style={{ color: 'var(--teal-800)', fontWeight: 700 }}>{money0(g.spent)}</span></div>
             <div className="small muted" style={{ margin: '6px 0 4px' }}>Nguồn kinh phí</div>
             {g.sources.map((s, i) => (
               <div key={i} className="row between small" style={{ padding: '3px 0', borderTop: i ? '1px dashed var(--border)' : 'none' }}>
@@ -216,6 +223,7 @@ export function ThuChiView() {
         </table>
       </div>
       <Src file={T.source} />
+      </div>}
     </div>
   )
 }

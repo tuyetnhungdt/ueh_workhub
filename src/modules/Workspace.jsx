@@ -20,8 +20,9 @@ import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { RelatedPanel, CohortTripBoard } from './TeachingViews.jsx'
-import { PairingOptimizer, TripLinkBox, ExpensesByTrip } from './OptimizerViews.jsx'
+import { PairingOptimizer, TripLinkBox, ExpensesByTrip, TripBudgetStrip } from './OptimizerViews.jsx'
 import { expenseTrips } from './links.js'
+import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow.js'
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
@@ -613,8 +614,9 @@ const FUND_GROUPS = [
   ['Cải tạo Khoa – Giai đoạn 1', 'Cải tạo Khoa Tài chính – Giai đoạn 1', 'Thực chi và phần nhận tài trợ'],
   ['Cải tạo Khoa – Giai đoạn 2', 'Cải tạo Khoa Tài chính – Giai đoạn 2', 'Thực chi và phần nhận tài trợ'],
 ]
-export function expenseTripGroups(rows, items = []) {
-  const trips = items.filter((x) => x.module === 'trips' && rows.some((r) => r.tripId === x.id))
+export function expenseTripGroups(rows, items = [], withEmptyTrips = false) {
+  const pid = rows[0]?.projectId
+  const trips = items.filter((x) => x.module === 'trips' && (rows.some((r) => r.tripId === x.id) || (withEmptyTrips && x.projectId === pid && x.status !== 'Hủy')))
     .sort((a, b) => (a.teachFrom || a.departAt || '').localeCompare(b.teachFrom || b.departAt || ''))
   const nthOf = {}
   const totalOf = trips.reduce((a, t) => { a[t.lecturer] = (a[t.lecturer] || 0) + 1; return a }, {})
@@ -635,7 +637,7 @@ export function expenseTripGroups(rows, items = []) {
       key: 'fund:' + (fund || 'common'), kind: 'common', title, sub,
       rows: rows.filter((r) => (!r.tripId || !trips.some((t) => t.id === r.tripId)) && (fund ? r.fund === fund : !FUND_GROUPS.some(([f]) => f === r.fund))),
     })),
-  ].filter((g) => g.rows.length > 0)
+  ].filter((g) => g.rows.length > 0 || (withEmptyTrips && g.kind === 'trip'))
 }
 const sumByCur = (rows) => Object.entries(rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {}))
   .map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ')
@@ -743,7 +745,10 @@ function ExpenseCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.User size={16} color="var(--teal-700)" />
-        <div className="grow"><b title={r.payee}>{r.payee || '—'}</b><div className="small muted">Người nhận / đơn vị thụ hưởng</div></div>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div><span className="small muted">Chi: </span><b style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
+          <div><span className="small muted">Nhận: </span><b>{r.payee || '—'}</b></div>
+        </div>
       </div>
 
       <div className="wc-kv">
@@ -961,7 +966,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
 
   // Chi phí & quyết toán: gom theo từng đợt công tác, khoản không thuộc đợt nào ở nhóm "Chi phí chung"
   if (m.id === 'expenses') {
-    const groups = expenseTripGroups(rows, state?.items || []).map((g) => ({
+    const groups = expenseTripGroups(rows, state?.items || [], !pendingOnly && rows.length === totalCount).map((g) => ({
       ...g, icon: g.kind === 'trip' ? <L.Plane size={18} color="var(--teal-700)" /> : <L.Briefcase size={18} color="var(--teal-700)" />,
     }))
 
@@ -987,7 +992,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <span className="badge" style={{ background: '#eef3f3', color: '#10282b', fontWeight: 800, fontSize: 13 }}>
-                    Tổng: {Object.entries(byCur).map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ')}
+                    Tổng: {Object.entries(byCur).map(([c, v]) => `${v.toLocaleString('vi-VN')} ${c === 'VND' ? 'đ' : c}`).join(' · ') || '—'}
                   </span>
                   <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11.5 }}>
                     {g.rows.length} khoản chi
@@ -1000,13 +1005,18 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                     <span className="chip" style={{ background: '#f7fafa', color: '#5d7275', fontWeight: 600, fontSize: 11.5, border: '1px solid #e3eaeb' }}>
                       {unknownList.length} chưa ghi trạng thái
                     </span>
-                  ) : (
+                  ) : g.rows.length > 0 && (
                     <span className="chip" style={{ background: '#e2f4e9', color: '#1e8a4c', fontWeight: 600, fontSize: 11.5, border: '1px solid #bfe3cc' }}>
                       ✓ Đã hoàn tất đủ
                     </span>
                   )}
                 </div>
               </div>
+
+              {g.kind === 'trip' && !pendingOnly && (() => {
+                const trip = state.items.find((x) => x.id === g.key)
+                return trip ? <TripBudgetStrip project={trip.projectId} trip={trip} items={state.items.filter((x) => x.projectId === trip.projectId)} /> : null
+              })()}
 
               {/* Phần 1: Cần xử lý hiện lên đầu */}
               {pendingList.length > 0 && (
@@ -1154,7 +1164,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : m.id === 'expenses' ? ['Bảng', 'Theo đoàn công tác', 'Thu – Chi Đề án'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1175,7 +1185,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Theo đoàn công tác', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52', 'Thu – Chi Đề án'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1529,7 +1539,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
             {fltComments ? 'Đang lọc: có góp ý' : 'Chỉ hiện văn bản có góp ý'}
           </button>
         )}
-        {(views || specials) && (views || specials).length > 1 && <div className="seg">{(views || specials).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'Bảng' ? (m.id === 'expenses' ? 'Tất cả khoản chi' : 'Tất cả') : v}</button>)}</div>}
+        {(views || specials) && (views || specials).length > 1 && <div className="seg">{(views || specials).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'Bảng' ? 'Tất cả' : v}</button>)}</div>}
         <div className="search sm"><L.Search size={15} /><input className="input" placeholder={`Tìm ${activeM.item}…`} value={q} onChange={(e) => setQ(e.target.value)} /></div>
         {activeFilterCount > 0 && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>
@@ -1598,15 +1608,21 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         </div>
       )}
 
+      {/* Chi phí: quỹ Đề án và bảng quyết toán theo đoàn nằm chung một trang, ẩn khi đang tìm / lọc */}
+      {m.id === 'expenses' && !q.trim() && !pendingOnly && activeFilterCount === 0 && (
+        <>
+          <ThuChiView />
+          {viewLayout === 'table' && <div style={{ marginBottom: 16 }}><ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} /></div>}
+        </>
+      )}
+
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
         : m.special === 'sessions' && view === 'Kế hoạch 2026–2027' ? <TeachingPlanView />
         : m.special === 'sessions' && view === 'Đối chiếu CTĐT K50–K52' ? <CurriculumCompare />
-        : m.id === 'expenses' && view === 'Thu – Chi Đề án' ? <ThuChiView />
         : view === 'Hộp thư' ? <Inbox project={project} m={m} rows={rows} users={users} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
-        : m.id === 'expenses' && view === 'Theo đoàn công tác' ? <ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
         : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
@@ -1948,6 +1964,57 @@ const guessTopic = (t) => {
   return 'Khác'
 }
 
+/* ---------- Hồ sơ của đoàn: mỗi hàng một loại giấy, cùng kiểu bảng giấy tờ ở mục 05 ---------- */
+function TripDocTable({ trip, lecFiles, preview, row, remover, viewer }) {
+  const own = (trip.files || []).map((x, i) => ({ x, i, key: 'files' + i }))
+  const names = new Set(own.map((o) => o.x.name))
+  const shared = lecFiles.filter((x) => !names.has(x.name)).map((x, i) => ({ x, key: 'lec' + i, shared: true }))
+  const status = docStatus(trip, lecFiles)
+  const used = new Set()
+  const take = (re, list) => list.filter((o) => !used.has(o.key) && re.test(docName(o.x.name))).map((o) => { used.add(o.key); return o })
+  // bảng kê xét trước để không bị xếp nhầm vào loại khác
+  const pay = take(PAY_ROW.re, own)
+  const rows = DOC_COLS.map((c) => ({ ...c, files: take(c.re, [...own, ...shared]), state: status[c.k].state }))
+  rows.push({ ...PAY_ROW, files: pay, state: pay.length ? 'ok' : 'missing' })
+  const rest = own.filter((o) => !used.has(o.key))
+  if (rest.length) rows.push({ k: 'other', label: 'Khác', files: rest, state: 'ok' })
+  const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '')
+  const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', verticalAlign: 'middle' }
+  const head = { ...cell, textAlign: 'left', fontWeight: 500, color: 'var(--muted)', whiteSpace: 'nowrap' }
+  const icon = (r) => r.state === 'na' ? <span className="faint" title="Không cần">—</span>
+    : r.state === 'missing' ? <span title="Chưa có tệp" style={{ color: '#c62828', display: 'inline-flex' }}><L.X size={16} /></span>
+    : r.state === 'stale' ? <span title="Tệp cũ, cần tải bản mới" style={{ color: '#b45309', display: 'inline-flex' }}><L.RefreshCw size={14} /></span>
+    : <span style={{ color: 'var(--success)', display: 'inline-flex' }}><L.Check size={16} /></span>
+  return (
+    <div className="doc-table" style={{ border: '1px solid var(--border)', borderRadius: 10, overflowX: 'auto', background: '#fff' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', minWidth: 520 }}>
+        <thead><tr>
+          <th style={{ ...head, width: 160 }}>Giấy tờ</th>
+          <th style={{ ...head, width: 120, textAlign: 'center' }}>{trip.teachFrom ? `Đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Đợt này'}</th>
+          <th style={head}>Tệp</th>
+        </tr></thead>
+        <tbody>
+          {rows.map((r) => {
+            const open = r.files.find((o) => o.key === preview)
+            return (
+              <Fragment key={r.k}>
+                <tr>
+                  <td style={cell}>{r.label}</td>
+                  <td style={{ ...cell, textAlign: 'center' }}>{icon(r)}</td>
+                  <td style={cell}>
+                    {r.files.length ? r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>) : <span className="faint">—</span>}
+                  </td>
+                </tr>
+                {open && <tr><td colSpan={3} style={cell}>{viewer(open.x)}</td></tr>}
+              </Fragment>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 /* ---------- Form một bản ghi ---------- */
 export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpenDocStudio, onOpenFlightWorkflow, onOpenTicketImport, onClose, onSave, onDelete }) {
   const { state: st, me, saveItem } = useStore()
@@ -1995,6 +2062,8 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
   const errs = {}
   for (const sec of sections) for (const fd of sec.fields) { const e = validate(fd, f[fd.k], f, labelOf); if (e) errs[fd.k] = e }
   const errKeys = Object.keys(errs)
+  const need = m.id === 'trips' ? missingFields(f) : {}
+  if (m.id === 'trips') for (const sec of sections) for (const fd of sec.fields) if (fd.req && !String(f[fd.k] ?? '').trim()) need[fd.k] = need[fd.k] || 'Bắt buộc nhập'
   // lỗi định dạng hiện ngay khi đã nhập; lỗi "bắt buộc" hiện sau khi rời ô hoặc bấm Lưu
   const shownErr = (k) => (errs[k] && (attempted || touched[k] || String(f[k] ?? '').trim() !== '') ? errs[k] : '')
   // gợi ý nhập nhanh từ các bản ghi đã có cùng phân hệ
@@ -2081,41 +2150,57 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       case 'datetime': return <input className="input" type="datetime-local" value={v} onChange={(e) => set(fd.k, e.target.value)} />
       case 'money': return <MoneyInput value={v} cur="VND" onChange={(x) => set(fd.k, x)} />
       case 'number': return fd.cur ? <MoneyInput value={v} cur={fd.cur} onChange={(x) => set(fd.k, x)} /> : <input className="input" type="number" inputMode="numeric" min={0} step="any" placeholder="0" value={v} onChange={(e) => set(fd.k, e.target.value === '' ? '' : +e.target.value)} />
-      case 'file': return (
-        <div className="filebox">
-          {(f[fd.k] || []).map((x, i) => {
-            const can = isPdf(x) || isImage(x)
-            const key = fd.k + i
-            const shown = preview === key
-            return (
-              <div key={i} className={cx('fileitem-wrap', shown && 'open')}>
-                <div className="fileitem">
-                  {isPdf(x) ? <L.FileText size={16} color="#c62828" /> : isImage(x) ? <L.Image size={16} color="var(--teal-700)" /> : <L.File size={16} color="var(--teal-700)" />}
-                  <span className="grow ellipsis" style={{ cursor: can ? 'pointer' : 'default' }} onClick={() => can && setPreview(shown ? null : key)}>{x.name}</span>
-                  <span className="faint small">{x.size ? fmtSize(x.size) : ''}</span>
-                  {can && <button type="button" className={cx('btn sm', shown ? 'primary' : 'ghost')} onClick={() => setPreview(shown ? null : key)}>{shown ? <L.EyeOff size={14} /> : <L.Eye size={14} />}{shown ? 'Ẩn' : 'Xem trước'}</button>}
-                  <button type="button" className="iconbtn" title="Mở trong tab mới" onClick={() => openFile(x).catch((e) => toast(e.message))}><L.ExternalLink size={14} /></button>
-                  <button type="button" className="iconbtn" title="Gỡ file" onClick={() => { if (confirm('Gỡ file này?')) { removeFile(x).catch(() => {}); set(fd.k, f[fd.k].filter((_, j) => j !== i)); if (shown) setPreview(null) } }}><L.X size={14} /></button>
+      case 'file': {
+        const list = f[fd.k] || []
+        const row = (x, key, onRemove, source) => {
+          const can = isPdf(x) || isImage(x)
+          const shown = preview === key
+          return (
+            <div className="fileitem">
+              {isPdf(x) ? <L.FileText size={16} color="#c62828" /> : isImage(x) ? <L.Image size={16} color="var(--teal-700)" /> : <L.File size={16} color="var(--teal-700)" />}
+              <span className="grow ellipsis" title={x.name} style={{ cursor: can ? 'pointer' : 'default' }} onClick={() => can && setPreview(shown ? null : key)}>{x.name}</span>
+              {source && <span className="faint small">{source}</span>}
+              <span className="faint small">{x.size ? fmtSize(x.size) : ''}</span>
+              {can && <button type="button" className={cx('btn sm', shown ? 'primary' : 'ghost')} onClick={() => setPreview(shown ? null : key)}>{shown ? <L.EyeOff size={14} /> : <L.Eye size={14} />}{shown ? 'Ẩn' : 'Xem trước'}</button>}
+              <button type="button" className="iconbtn" title="Mở trong tab mới" onClick={() => openFile(x).catch((e) => toast(e.message))}><L.ExternalLink size={14} /></button>
+              {onRemove && <button type="button" className="iconbtn" title="Gỡ file" onClick={onRemove}><L.X size={14} /></button>}
+            </div>
+          )
+        }
+        const remover = (x, i, key) => () => { if (confirm('Gỡ file này?')) { removeFile(x).catch(() => {}); set(fd.k, list.filter((_, j) => j !== i)); if (preview === key) setPreview(null) } }
+        const viewer = (x) => (
+          <FilePreview
+            file={x}
+            item={f}
+            onUpdate={(updated) => {
+              setF(updated)
+              if (item.id) {
+                setBase(updated)
+                saveItem(project.id, m.id, updated, `góp ý trên file “${x.name}”`)
+              }
+            }}
+          />
+        )
+        const upload = <label className="btn sm" style={{ alignSelf: 'flex-start' }}><L.Upload size={14} />{busy ? 'Đang tải…' : 'Tải file lên'}<input type="file" multiple hidden onChange={(e) => { addFiles(fd.k, [...e.target.files]); e.target.value = '' }} /></label>
+        if (m.id === 'trips') {
+          const lecturer = (allItems || []).find((x) => x.module === 'lecturers' && sameName(x.fullName, f.lecturer))
+          return <div className="filebox"><TripDocTable trip={f} lecFiles={lecturer?.files || []} preview={preview} row={row} remover={remover} viewer={viewer} />{upload}</div>
+        }
+        return (
+          <div className="filebox">
+            {list.map((x, i) => {
+              const key = fd.k + i
+              return (
+                <div key={i} className={cx('fileitem-wrap', preview === key && 'open')}>
+                  {row(x, key, remover(x, i, key))}
+                  {preview === key && viewer(x)}
                 </div>
-                {shown && (
-                  <FilePreview
-                    file={x}
-                    item={f}
-                    onUpdate={(updated) => {
-                      setF(updated)
-                      if (item.id) {
-                        setBase(updated)
-                        saveItem(project.id, m.id, updated, `góp ý trên file “${x.name}”`)
-                      }
-                    }}
-                  />
-                )}
-              </div>
-            )
-          })}
-          <label className="btn sm" style={{ alignSelf: 'flex-start' }}><L.Upload size={14} />{busy ? 'Đang tải…' : 'Tải file lên'}<input type="file" multiple hidden onChange={(e) => { addFiles(fd.k, [...e.target.files]); e.target.value = '' }} /></label>
-        </div>
-      )
+              )
+            })}
+            {upload}
+          </div>
+        )
+      }
       case 'email': return <input className="input" type="email" inputMode="email" placeholder={fd.ph || 'ten@domain.com'} value={v} onChange={(e) => set(fd.k, e.target.value)} />
       case 'phone': return <input className="input" type="tel" inputMode="tel" maxLength={20} placeholder={fd.ph || 'VD: 0909 123 456'} value={v} onChange={(e) => set(fd.k, e.target.value)} />
       default: return (
@@ -2161,7 +2246,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
                   aside={no === 1 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
                   <FieldRows fields={sec.fields} rowWidth={sectionRowWidth(sec.width)}>
                     {(fd, cap) => (
-                      <FieldCell key={fd.k} fd={fd} cap={cap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
+                      <FieldCell key={fd.k} fd={fd} cap={cap} error={shownErr(fd.k)} need={need[fd.k]} hint={hintOf(fd, f[fd.k])}
                         onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
                         {input(fd)}
                       </FieldCell>
@@ -3107,7 +3192,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
     onClose()
   }
 
-  const cls = session.teachingGroup || session.className || (session.cohort?.includes('52') ? 'ISB-K52-01' : 'ISB-K51-01')
+  const cls = session.teachingGroup || session.className || (session.cohort?.includes('52') ? 'K52 · 01' : 'K51 · FBDPF1')
   const isDone = session.status === 'Đã dạy'
   const isCancel = session.status === 'Hủy'
   const isPostponed = session.status === 'Dời lịch'
@@ -3797,7 +3882,7 @@ const REPLIES = {
   tuition: { label: 'Gia hạn học phí – cần đơn', body: 'Chào {ten},\n\nĐể được xem xét gia hạn học phí, em vui lòng gửi đơn đề nghị gia hạn (ghi rõ lý do, thời hạn xin gia hạn) có xác nhận của phụ huynh về email này. Ban Điều hành sẽ phản hồi sau khi nhận đủ hồ sơ.' + SIGN },
 }
 
-/* ---------- Hộp thư sinh viên ---------- */
+/* ---------- Hộp thư ---------- */
 function Inbox({ project, m, rows, users }) {
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
@@ -4015,7 +4100,7 @@ function Report({ project, items }) {
               <Line k="Học phần" v={new Set(ses.map((s) => s.course)).size} />
               <Dist obj={count(ses, 'status')} />
             </Box>
-            <Box title="Hộp thư sinh viên" icon="Mail">
+            <Box title="Hộp thư" icon="Mail">
               <Line k="Tổng email" v={tk.length} />
               <Line k="Chưa giải quyết" v={tk.filter((t) => t.status !== 'Đã giải quyết').length} tone="warn" />
               <Line k="Trễ hạn phản hồi" v={tk.filter((t) => t.status !== 'Đã giải quyết' && t.due && daysUntil(t.due) < 0).length} tone="danger" />
