@@ -60,7 +60,7 @@ export const TEMPLATES = {
     icon: 'Coins',
     desc: 'Lập đề nghị tạm ứng thù lao hoặc phụ cấp cho đợt giảng của giảng viên quốc tế.',
     defaultBlankFields: {
-      docNumber: 'TU-05/2026/ISB',
+      docNumber: 'TU-05/2026/KTC',
       docDate: '',
       creatorName: 'ThS. Hoàng Thị Phương Anh',
       creatorTitle: 'Người đề nghị tạm ứng',

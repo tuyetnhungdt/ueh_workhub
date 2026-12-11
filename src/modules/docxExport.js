@@ -49,7 +49,7 @@ function createAdminHeader(orgTop, orgMain, docNo, cityDate) {
             children: [
               p(orgTop, { align: AlignmentType.CENTER, size: 21 }),
               p(orgMain, { align: AlignmentType.CENTER, bold: true, size: 22 }),
-              p(docNo ? `Số: ${docNo}` : 'Số: ……/PĐN-ISB', { align: AlignmentType.CENTER, size: 21, italic: true }),
+              p(docNo ? `Số: ${docNo}` : 'Số: ……/PĐN-KTC', { align: AlignmentType.CENTER, size: 21, italic: true }),
             ]
           }),
           new TableCell({
@@ -143,7 +143,7 @@ export async function exportDocx(templateId, data) {
   if (templateId === 'flightReq') {
     fileName = `Phieu_De_Nghi_Dat_Ve_May_Bay_${(data.lecturerName || 'GV').replace(/\s+/g, '_')}.docx`
     docChildren = [
-      createAdminHeader('ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH', 'KHOA TÀI CHÍNH – VIỆN ISB', data.docNumber, cityDate),
+      createAdminHeader('ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH', 'KHOA TÀI CHÍNH', data.docNumber, cityDate),
       new Paragraph({ spacing: { before: 240, after: 80 }, alignment: AlignmentType.CENTER, children: [
         new TextRun({ text: 'PHIẾU ĐỀ NGHỊ ĐẶT VÉ MÁY BAY', font: FONT, bold: true, size: 28 }),
       ]}),
@@ -230,7 +230,7 @@ export async function exportDocx(templateId, data) {
       p('(V/v tiếp nhận giảng viên quốc tế giảng dạy chương trình cử nhân song bằng UEH – Université de Rennes)', { align: AlignmentType.CENTER, italic: true, size: 21, after: 180 }),
       p('Căn cứ Biên bản ghi nhớ hợp tác (MOA) ký kết giữa Đại học Kinh tế TP. Hồ Chí Minh và Université de Rennes;', { italic: true, size: 22 }),
       p('Căn cứ Kế hoạch đào tạo và thỏa thuận giảng dạy năm học 2026–2027 chương trình cử nhân song bằng;', { italic: true, size: 22 }),
-      p('Xét đề nghị của Trưởng Khoa Tài chính và Viện trưởng Viện ISB,', { italic: true, size: 22, after: 140 }),
+      p('Xét đề nghị của Trưởng Khoa Tài chính,', { italic: true, size: 22, after: 140 }),
       p('HIỆU TRƯỞNG ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH TIẾP NHẬN & PHÂN CÔNG:', { bold: true, size: 24, align: AlignmentType.CENTER, before: 100, after: 140 }),
       p(`Điều 1. Tiếp nhận và phân công công tác đối với Ông/Bà:`, { bold: true, size: 23 }),
       p(`- Họ và tên: ${data.lecturerName || '………………………………'}`, { size: 22, before: 40 }),
@@ -238,7 +238,7 @@ export async function exportDocx(templateId, data) {
       p(`- Hộ chiếu số: ${data.passport || '……………'} do cơ quan có thẩm quyền của Pháp cấp`, { size: 22, after: 100 }),
       p(`Điều 2. Nhiệm vụ chuyên môn:`, { bold: true, size: 23 }),
       p(`- Giảng dạy học phần: ${data.courseName || '…………………………………………'} (${data.teachHours || 0} giờ)`, { size: 22 }),
-      p(`- Khóa / Lớp phụ trách: ${data.className || 'ISB-K51-01'} (Chương trình song bằng Rennes)`, { size: 22 }),
+      p(`- Khóa / Lớp phụ trách: ${data.className || 'K51 · FBDPF1'} (Chương trình song bằng Rennes)`, { size: 22 }),
       p(`- Thực hiện ra đề kiểm tra, chấm thi và chuyển bảng điểm chính thức theo quy định MOA.`, { size: 22, after: 100 }),
       p(`Điều 3. Thời gian và địa điểm công tác:`, { bold: true, size: 23 }),
       p(`- Thời gian: Từ ngày ${data.teachFrom || '……'} đến ngày ${data.teachTo || '……'}`, { size: 22 }),
