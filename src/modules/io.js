@@ -66,9 +66,25 @@ export function parseEml(raw) {
     subject: words(root.headers.subject || '(Không có tiêu đề)').trim(),
     fromName: (m ? m[1] : from).trim() || (m ? m[2] : ''),
     fromEmail: m ? m[2].trim() : (from.match(/[\w.+-]+@[\w.-]+/) || [''])[0],
+    to: words(root.headers.to || '').replace(/"/g, '').trim(),
     receivedAt,
     body: (acc.text || (acc.html ? htmlToText(acc.html) : '')).trim(),
     attachments: acc.attachments,
+  }
+}
+/* Nội dung chép từ Gmail không có dòng "From/To": người gửi, giờ, "đến …" nằm trên 3 dòng liền nhau */
+export function gmailHeader(body) {
+  const m = String(body || '').match(/^[ \t]*(.+?)[ \t]*\r?\n[ \t]*(\d{1,2}:\d{2})([^\n]*)\r?\n[ \t]*đến[ \t]+(.+)$/m)
+  return m ? { from: m[1].trim(), time: m[2].padStart(5, '0'), today: /(giờ|phút) trước/.test(m[3]), to: m[4].trim() } : null
+}
+/* Ai gửi, ai nhận, giờ nào – ưu tiên ô đã ghi, thiếu thì đọc từ nội dung */
+export function mailParties(r) {
+  const g = r.fromName || r.fromEmail ? null : gmailHeader(r.body)
+  const at = String(r.receivedAt || '')
+  return {
+    from: r.fromName || r.fromEmail || g?.from || '',
+    to: r.to || gmailHeader(r.body)?.to || '',
+    at: g?.today && at ? `${at.slice(0, 10)}T${g.time}` : at,
   }
 }
 /* Dán nội dung email dạng text (Từ:/From:, Tiêu đề:/Subject:) */
@@ -78,7 +94,8 @@ export function parsePasted(txt) {
   const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>/)
   return {
     subject: get(/^(?:Subject|Tiêu đề|Chủ đề)\s*:\s*(.+)$/im) || txt.split('\n').find((l) => l.trim())?.slice(0, 120) || 'Email sinh viên',
-    fromName: m ? m[1].trim() : from.replace(/[\w.+-]+@[\w.-]+/, '').trim(),
+    fromName: (m ? m[1].trim() : from.replace(/[\w.+-]+@[\w.-]+/, '').trim()) || gmailHeader(txt)?.from || '',
+    to: get(/^(?:To|Đến|Người nhận)\s*:\s*(.+)$/im) || gmailHeader(txt)?.to || '',
     fromEmail: m ? m[2] : (from.match(/[\w.+-]+@[\w.-]+/) || txt.match(/[\w.+-]+@[\w.-]+/) || [''])[0],
     receivedAt: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
     body: txt.replace(/^(?:From|Từ|Người gửi|To|Đến|Subject|Tiêu đề|Chủ đề|Date|Ngày|Sent|Đã gửi)\s*:.*$/gim, '').trim(),

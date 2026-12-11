@@ -9,7 +9,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import MyTasks from '../pages/MyTasks.jsx'
 import OpsView from './OpsView.jsx'
-import { isRennesProject, isOpsTask } from './ops.js'
+import { isRennesProject, isOpsTask, worksOfDoc } from './ops.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
@@ -29,8 +29,8 @@ import { expenseTrips } from './links.js'
 import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow.js'
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
-import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
-import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue } from '../lib/utils.js'
+import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
+import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
 import { setWhere } from '../lib/where.js'
 
 /* ---------- định dạng ---------- */
@@ -361,7 +361,7 @@ export function ApproveBar({ task, compact }) {
       <L.BadgeCheck size={20} />
       <div className="grow" style={{ minWidth: 0 }}>
         <b>Chờ bạn duyệt</b>
-        <div className="small">{who ? who + ' đã gửi duyệt' : 'Đã gửi duyệt'} · “{task.title}”. Kiểm tra sản phẩm bên dưới.</div>
+        <div className="small">{who ? who + ' đã gửi duyệt' : 'Đã gửi duyệt'} · “{taskTitle(task)}”. Kiểm tra sản phẩm bên dưới.</div>
       </div>
       <button className="btn success" onClick={approve}><L.Check size={16} />Duyệt hoàn thành</button>
       <button className="btn" onClick={reject}><L.Undo2 size={16} />Yêu cầu chỉnh sửa</button>
@@ -394,7 +394,7 @@ function TaskBar({ task, onClose }) {
       <L.Hammer size={18} />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="small" style={{ opacity: .85 }}>Đang thực hiện{parent ? ' · ' + parent.title : ''}</div>
-        <b className="ellipsis" style={{ display: 'block' }}>{task.title}</b>
+        <b className="ellipsis" style={{ display: 'block' }}>{taskTitle(task)}</b>
       </div>
       <span className="tb-chip">{ST[task.status]}</span>
       {d != null && task.status !== 'done' && <span className={cx('tb-chip', d < 0 && 'late')}><L.CalendarClock size={13} />{d < 0 ? `Quá hạn ${-d} ngày` : d === 0 ? 'Hạn hôm nay' : `Còn ${d} ngày`}</span>}
@@ -434,7 +434,7 @@ function MyModuleTasks({ tasks }) {
         {list.map((t) => (
           <button key={t.id} type="button" className="mytask-row" onClick={() => openTask(t.id)}>
             <StatusCircle status={t.status} size={16} />
-            <span className="grow ellipsis">{t.title}</span>
+            <span className="grow ellipsis">{taskTitle(t)}</span>
             <span className={cx('small', isOverdue(t) ? 'late' : 'faint')}>{t.dueDate ? fmtDate(t.dueDate) : 'Chưa có hạn'}</span>
           </button>
         ))}
@@ -466,8 +466,8 @@ function BoardTasks({ title, list, users, done }) {
           const who = (t.assigneeIds || []).map((i) => users.find((u) => u.id === i)).filter(Boolean)
           const left = done ? null : daysUntil(t.dueDate)
           return (
-            <button key={t.id} type="button" className="mytask-row" title={t.title} onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
-              <span className="grow ellipsis">{t.title}</span>
+            <button key={t.id} type="button" className="mytask-row" title={taskTitle(t)} onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
+              <span className="grow ellipsis">{taskTitle(t)}</span>
               <span className={cx('small', !done && left < 0 ? 'late' : 'faint')}>{done ? fmtDate(toISODate(t.completedAt)).slice(0, 5) : left < 0 ? `Quá ${-left} ngày` : left === 0 ? 'Hôm nay' : fmtDate(t.dueDate).slice(0, 5)}</span>
               {who.length ? <AvatarStack users={who} size={20} max={3} /> : <span className="small faint">Chưa giao</span>}
             </button>
@@ -787,9 +787,9 @@ function ExpenseCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.User size={16} color="var(--teal-700)" />
-        <div className="grow" style={{ minWidth: 0 }}>
-          <div><span className="small muted">Chi: </span><b style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
-          <div><span className="small muted">Nhận: </span><b>{r.payee || '—'}</b></div>
+        <div className="grow row" style={{ minWidth: 0, gap: 10 }}>
+          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Chi: </span><b className="ellipsis" style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
+          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Nhận: </span><b className="ellipsis">{r.payee || '—'}</b></div>
         </div>
       </div>
 
@@ -811,11 +811,15 @@ function DocCard({ r, isDone, onOpen }) {
   const signerCount = r.signers?.length || 0
   const doneSigners = r.signers ? r.signers.filter((s) => s.done).length : 0
   const fileCount = r.files?.length || 0
+  const { state } = useStore()
+  const { openTask } = useUI()
+  const works = worksOfDoc(state.tasks, r)
+  const work = works[0]
 
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / phê duyệt văn bản">
       <div className="wc-head">
-        <CardStatus mid={'docs'} r={r} isDone={isDone} />
+        {work ? <StatusCircle status={work.status} size={20} title={STATUS[work.status].label} /> : <CardStatus mid={'docs'} r={r} isDone={isDone} />}
         <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{r.title || 'Văn bản chưa đặt tên'}</b>
           <div className="wc-sub">{[r.docType, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
@@ -823,19 +827,25 @@ function DocCard({ r, isDone, onOpen }) {
         {r.status ? <Pill v={r.status} /> : null}
       </div>
 
-      <div className="wc-line">
-        <L.Hash size={16} color="var(--teal-700)" />
-        <div className="grow"><b style={{ fontFamily: 'monospace' }}>{r.number || '—'}</b><div className="small muted">Số / ký hiệu văn bản</div></div>
-      </div>
-      <div className="wc-line">
-        <L.Building2 size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.partner}>{r.partner || '—'}</b><div className="small muted">Đối tác / cơ quan liên quan</div></div>
-      </div>
+      {r.number && (
+        <div className="wc-line" title="Số / ký hiệu văn bản">
+          <L.Hash size={16} color="var(--teal-700)" />
+          <div className="grow"><b style={{ fontFamily: 'monospace' }}>{r.number}</b></div>
+        </div>
+      )}
+      {r.partner && (
+        <div className="wc-line" title={'Đối tác / cơ quan liên quan: ' + r.partner}>
+          <L.Building2 size={16} color="var(--orange-600)" />
+          <div className="grow"><b>{r.partner}</b></div>
+        </div>
+      )}
 
-      <div className="wc-kv">
-        <span>Trình ký <b>{signerCount ? `${doneSigners}/${signerCount}` : '—'}</b></span>
-        <span>Góp ý mở <b style={unresolvedComments ? { color: '#b45309' } : undefined}>{unresolvedComments}</b></span>
-      </div>
+      {(signerCount > 0 || unresolvedComments > 0) && (
+        <div className="wc-kv">
+          <span>Trình ký <b>{signerCount ? `${doneSigners}/${signerCount}` : '—'}</b></span>
+          <span>Góp ý mở <b style={unresolvedComments ? { color: '#b45309' } : undefined}>{unresolvedComments}</b></span>
+        </div>
+      )}
 
       {signerCount > 0 && (
         <div className="wc-row">
@@ -845,6 +855,14 @@ function DocCard({ r, isDone, onOpen }) {
           </span>
         </div>
       )}
+
+      {works.map((t) => (
+        <button key={t.id} type="button" className="mytask-row" title="Mở công việc làm ra văn bản này" onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
+          <StatusCircle status={t.status} size={16} />
+          <span className="grow ellipsis">{taskTitle(t)}</span>
+          <span className="small muted">{STATUS[t.status].label}</span>
+        </button>
+      ))}
 
       <div className="wc-foot">
         {unresolvedComments > 0
@@ -896,7 +914,7 @@ function ExamCard({ r, isDone, onOpen }) {
       </div>
       <div className="wc-line">
         <L.UserCheck size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.proctor}>{r.proctor || 'Chưa phân công'}</b><div className="small muted">Cán bộ coi thi</div></div>
+        <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
 
       {!isDone && <OwnerPick r={r} />}
@@ -953,11 +971,11 @@ function StudentCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.Mail size={16} color="var(--teal-700)" />
-        <div className="grow"><b title={r.email}>{r.email || 'Chưa có email'}</b><div className="small muted">{r.phone || 'Chưa có SĐT'}</div></div>
+        <div className="grow"><b title={r.email}>{r.email || 'Chưa có email'}</b>{r.phone && <div className="small muted">{r.phone}</div>}</div>
       </div>
       <div className="wc-line">
         <L.Globe size={16} color="var(--orange-600)" />
-        <div className="grow"><b title={r.rennesEmail}>{r.rennesEmail || 'Chưa có email Rennes'}</b><div className="small muted">{r.rennesId || r.lmsAccount || 'Chưa cấp mã Rennes'}</div></div>
+        <div className="grow"><b title={r.rennesEmail}>{r.rennesEmail || 'Chưa có email Rennes'}</b>{(r.rennesId || r.lmsAccount) && <div className="small muted">{r.rennesId || r.lmsAccount}</div>}</div>
       </div>
 
       <div className="wc-kv">
@@ -1010,7 +1028,26 @@ function TransferCard({ r, isDone, onOpen }) {
   )
 }
 
-function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending }) {
+const mailTime = (s) => (s ? `${fmtDT(s)}` : 'Chưa rõ giờ')
+function MailCard({ r, isDone, onOpen, onDelete }) {
+  const p = mailParties(r)
+  return (
+    <div className="mail-card" onClick={() => onOpen(r)}>
+      <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
+        <b className="mail-subject" title={r.subject}>{r.subject}</b>
+        {onDelete && <button type="button" className="iconbtn mail-del" aria-label="Xóa email" title="Xóa email" onClick={(e) => { e.stopPropagation(); onDelete(r) }}><L.Trash2 size={14} /></button>}
+      </div>
+      <div className="mail-line" title={p.from}><span>Từ</span>{p.from || 'Chưa ghi'}</div>
+      <div className="mail-line" title={p.to}><span>Đến</span>{p.to || 'Chưa ghi'}</div>
+      <div className="row between" style={{ marginTop: 6, gap: 8 }}>
+        <span className="small faint">{mailTime(p.at)}</span>
+        {isDone && !r.status ? null : <Pill v={r.status} />}
+      </div>
+    </div>
+  )
+}
+
+function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending, onDelete }) {
   const { state } = useStore()
   if (!rows || rows.length === 0) {
     return (
@@ -1171,6 +1208,9 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     }
     if (m.id === 'transfers') {
       return <TransferCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
+    }
+    if (m.id === 'tickets') {
+      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr ? onDelete : null} />
     }
     return <GenericItemCard key={r.id} r={r} isDone={isDone} m={m} onOpen={onOpen} users={users} />
   }
@@ -1470,7 +1510,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         const p = parseEml(await file.text())
         let att = []
         try { att = [await uploadFile(project.id, file)] } catch (er) { toast(er.message) }
-        list.push({ box: box || mailBoxOf(p, lecturers), subject: p.subject, fromName: p.fromName, fromEmail: p.fromEmail, receivedAt: p.receivedAt, body: p.body + (p.attachments.length ? `\n\n[Đính kèm trong email: ${p.attachments.join(', ')}]` : ''), status: 'Mới', topic: guessTopic(p.subject + ' ' + p.body), due: addD(2), files: att, log: [] })
+        list.push({ box: box || mailBoxOf(p, lecturers), subject: p.subject, fromName: p.fromName, fromEmail: p.fromEmail, to: p.to, receivedAt: p.receivedAt, body: p.body + (p.attachments.length ? `\n\n[Đính kèm trong email: ${p.attachments.join(', ')}]` : ''), status: 'Mới', topic: guessTopic(p.subject + ' ' + p.body), due: addD(2), files: att, log: [] })
       } catch (er) { toast('Không đọc được ' + file.name) }
     }
     if (list.length) { saveItems(project.id, m.id, list, `tải lên ${list.length} email`); toast(`Đã nhập ${list.length} email`) }
@@ -1484,6 +1524,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     saveItems(project.id, m.id, list.map((x) => ({ ...x, yearLevel: next[x.yearLevel], note: [x.note, `${todayStr().split('-').reverse().join('/')}: chuyển ${x.yearLevel} → ${next[x.yearLevel]}`].filter(Boolean).join('\n') })), `chuyển ${list.length} sinh viên lên năm tiếp theo`)
     toast(`Đã chuyển ${list.length} SV lên năm tiếp theo`); setSel([])
   }
+
+  const removeMail = (r) => { if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
 
   const statusField = m.status && fieldOf(m, m.status)
   const sums = (m.sums || []).map((k) => [fieldOf(m, k), rows.reduce((s, r) => s + (+r[k] || 0), 0)])
@@ -1583,8 +1625,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         return (
           <div className={cx('rec-link', !cur && 'empty')}>
             <L.Link2 size={16} />
-            {cur ? <span className="grow">Việc <b>“{task.title}”</b> {match.sure ? 'gắn với' : 'khớp với'} {m.item} <b>“{cur[m.title]}”</b>{!match.sure && <span className="faint"> (tự nhận diện – lưu để gắn)</span>}</span>
-              : <span className="grow">Việc <b>“{task.title}”</b> chưa gắn {m.item} nào.</span>}
+            {cur ? <span className="grow">Việc <b>“{taskTitle(task)}”</b> {match.sure ? 'gắn với' : 'khớp với'} {m.item} <b>“{cur[m.title]}”</b>{!match.sure && <span className="faint"> (tự nhận diện – lưu để gắn)</span>}</span>
+              : <span className="grow">Việc <b>“{taskTitle(task)}”</b> chưa gắn {m.item} nào.</span>}
             {cur && <button className="btn sm primary" onClick={() => setEdit(cur)}><L.PencilLine size={14} />Mở {m.item}</button>}
             <button className="btn sm" onClick={newForTask}><L.Plus size={14} />Tạo {m.item} mới cho việc này</button>
             <select className="select sm" value="" onChange={(e) => { const it = items.find((x) => x.id === e.target.value); if (it) { linkTask(it.id); setEdit(it) } }}>
@@ -1699,7 +1741,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
-        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} />
+        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr ? removeMail : null} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
@@ -1722,6 +1764,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
             pendingOnly={pendingOnly}
             totalCount={items.length}
             onClearPending={() => setPendingOnly(false)}
+            onDelete={removeMail}
           />
         ) : (
           <div className="card tbl-wrap">
@@ -3570,7 +3613,7 @@ function examGroups(rows) {
   rows.forEach((r) => {
     const cohort = r.className || '', sem = examSemester(r)
     const key = cohort + '|' + (sem ?? '')
-    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? 'Khóa ' + cohort : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
+    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? (cohort.startsWith('Khóa') ? cohort : 'Khóa ' + cohort) : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
     map.get(key).rows.push(r)
   })
   return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort) || (b.sem ?? 0) - (a.sem ?? 0)) // khóa và học kỳ mới nhất lên trên
@@ -3623,33 +3666,46 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
   return (
     <div className="stack" style={{ gap: 14 }}>
       {examCohortGroups(rows).map((cg) => (
-        <div key={cg.cohort} className="card tbl-wrap">
-          <div className="row between" style={{ padding: '12px 14px 0' }}>
-            <b style={{ color: '#03616a' }}>{cg.cohort ? 'Khóa ' + cg.cohort : 'Chưa ghi khóa'}</b>
-            <span className="small muted">{cg.rows.length} kỳ thi</span>
+        <div key={cg.cohort} className="card exam-list">
+          <div className="tl-group">
+            <input type="checkbox" title="Chọn cả khóa" checked={cg.rows.every((r) => sel.includes(r.id))} onChange={(e) => toggleGroup(cg.rows.map((r) => r.id), e.target.checked)} />
+            <L.GraduationCap size={16} />
+            <b>{cg.cohort ? (cg.cohort.startsWith('Khóa') ? cg.cohort : 'Khóa ' + cg.cohort) : 'Chưa ghi khóa'}</b>
+            <span className="tl-count">{cg.rows.length} kỳ thi</span>
           </div>
-          <table className="tbl ws-tbl exam-pipe">
-            <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={cg.rows.every((r) => sel.includes(r.id))} onChange={(e) => toggleGroup(cg.rows.map((r) => r.id), e.target.checked)} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Chấm thi</th><th>Điểm thi</th><th>HĐ Khảo thí</th></tr></thead>
-            <tbody>{examSemesterGroups(cg.rows).map((sg) => <Fragment key={sg.sem ?? 'none'}>
-              <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{sg.sem ? 'Học kỳ ' + sg.sem : 'Chưa xác định học kỳ'} · {sg.rows.length} kỳ thi</td></tr>
-              {examCourseGroups(sg.rows).map((cog) => <Fragment key={cog.course}>
-                <tr className="grp-row sub"><td colSpan={7} style={{ background: '#f7fafa', fontWeight: 600, color: 'var(--teal-800, #0b4a4f)', paddingLeft: 26 }}>{cog.course}</td></tr>
-                {cog.rows.map((r) => {
-                  const st = stage(r)
-                  const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
-                  return (
-                    <tr key={r.id} className="click" onClick={() => onOpen(r)}>
-                      <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
-                      <td className="td-title"><b>{r.examType || 'Kỳ thi'}</b><div className="small muted">{[r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div>{!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}</td>
-                      {st.map((x, i) => (
-                        <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
-                      ))}
-                    </tr>
-                  )
-                })}
-              </Fragment>)}
-            </Fragment>)}</tbody>
-          </table>
+          {examSemesterGroups(cg.rows).map((sg) => (
+            <div key={sg.sem ?? 'none'}>
+              <div className="exam-sem">{sg.sem ? 'Học kỳ ' + sg.sem : 'Chưa xác định học kỳ'} · {sg.rows.length} kỳ thi</div>
+              {examCourseGroups(sg.rows).map((cog) => (
+                <div key={cog.course} className="exam-course">
+                  <div className="exam-course-name">{cog.course}</div>
+                  {cog.rows.map((r) => {
+                    const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
+                    return (
+                      <div key={r.id} className="exam-row" onClick={() => onOpen(r)}>
+                        <span className="exam-tick" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></span>
+                        <div className="tl-info">
+                          <b>{r.examType || 'Kỳ thi'}</b>
+                          <div className="small muted">{r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'}</div>
+                          {r.status && <div className="small faint">{r.status}</div>}
+                          {!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}
+                        </div>
+                        <ol className="exam-steps">
+                          {stage(r).map((x, i) => (
+                            <li key={x.k} className={cx(x.done && 'ok', i === 3 && waitLong && 'late')}>
+                              <span className="exam-mark">{x.done ? <L.CheckCircle2 size={16} /> : <L.Circle size={16} />}</span>
+                              <small>{x.k}</small>
+                              <span>{x.info}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       ))}
       <div className="small faint" style={{ padding: '0 2px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
@@ -4007,7 +4063,7 @@ function mailBoxOf(r, lecturers) {
   const email = (r.fromEmail || '').trim().toLowerCase(), name = normalize(r.fromName || '')
   return lecturers.some((l) => (email && (l.email || '').toLowerCase() === email) || (name && normalize(l.fullName || '') === name)) ? 'Giảng viên' : 'Sinh viên'
 }
-function Inbox({ project, m, rows, users, box }) {
+function Inbox({ project, m, rows, users, box, onDelete }) {
   const isLec = box === 'Giảng viên'
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
@@ -4043,7 +4099,8 @@ function Inbox({ project, m, rows, users, box }) {
           const h = state.users.find((u) => u.id === x.handler)
           return (
             <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && 'unread')} onClick={() => setCur(x.id)}>
-              <div className="row between"><b className="ellipsis">{x.fromName || x.fromEmail}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{x.receivedAt ? fmtDT(x.receivedAt).slice(0, 10) : ''}</span></div>
+              <div className="row between" style={{ gap: 8 }}><b className="ellipsis small">{mailParties(x).from || 'Chưa ghi người gửi'}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{mailTime(mailParties(x).at)}</span></div>
+              <div className="ellipsis small faint">Đến: {mailParties(x).to || 'chưa ghi'}</div>
               <div className="ellipsis small" style={{ fontWeight: 600 }}>{x.subject}</div>
               <div className="row small" style={{ gap: 6, marginTop: 4 }}>
                 <span className="dot-s" style={{ background: statusColor(x.status) }} /><span style={{ color: statusColor(x.status) }}>{x.status}</span>
@@ -4057,10 +4114,13 @@ function Inbox({ project, m, rows, users, box }) {
       </div>
       {r && (
         <div className="ib-view">
-          <h3 style={{ fontSize: 18 }}>{r.subject}</h3>
+          <div className="row between" style={{ gap: 10, alignItems: 'flex-start' }}>
+            <h3 style={{ fontSize: 15.5, margin: 0 }}>{r.subject}</h3>
+            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />Xóa email</button>}
+          </div>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
-            <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(r.fromName || '?').split(' ').slice(-1)[0][0]}</span>
-            <div><b>{r.fromName}</b> <span className="muted">&lt;{r.fromEmail}&gt;</span><div className="faint">{fmtDT(r.receivedAt)}</div></div>
+            <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(mailParties(r).from || '?').split(' ').slice(-1)[0][0]}</span>
+            <div><b>{mailParties(r).from || 'Chưa ghi người gửi'}</b>{r.fromEmail && r.fromEmail !== mailParties(r).from && <span className="muted"> &lt;{r.fromEmail}&gt;</span>}<div className="muted">Đến: {mailParties(r).to || 'chưa ghi'}</div><div className="faint">{mailTime(mailParties(r).at)}</div></div>
           </div>
           <div className="ib-ctrl">
             <label>Hộp thư<select className="select sm" value={box} onChange={(e) => upd({ box: e.target.value }, `chuyển sang hộp thư ${e.target.value.toLowerCase()}`)}>{fieldOf(m, 'box').options.map((o) => <option key={o}>{o}</option>)}</select></label>

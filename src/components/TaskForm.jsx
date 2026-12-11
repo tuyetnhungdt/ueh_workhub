@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore, visibleProjects, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from './ui.jsx'
-import { sameData, PRIORITIES, addDays, todayStr, uid } from '../lib/utils.js'
+import { sameData, PRIORITIES, addDays, todayStr, uid, taskTitle } from '../lib/utils.js'
 import { CADENCES } from '../data/rennes.js'
 
 export default function TaskForm({ task, defaults = {}, onClose }) {
@@ -107,7 +107,7 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
         <div className="field"><label>Thuộc công việc cha (tùy chọn)</label>
           <select className="select" value={f.parentId || ''} onChange={(e) => set('parentId', e.target.value || null)}>
             <option value="">— Không —</option>
-            {parents.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            {parents.map((t) => <option key={t.id} value={t.id}>{taskTitle(t)}</option>)}
           </select>
         </div>
       </div>

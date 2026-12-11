@@ -92,9 +92,9 @@ button.cov-row:hover { background: var(--teal-50); }
 .cov-more-body { padding: 0 16px 14px; }
 
 /* ===== Hồ sơ GV: bố cục 2 cột + card giấy tờ lướt ===== */
-.lec-profile { display: grid; grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.5fr); gap: 14px; align-items: start; }
+.lec-profile { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
 .lec-profile-left { display: flex; flex-direction: column; gap: 14px; }
-.lec-docs { min-height: 100%; outline: none; }
+.lec-docs { outline: none; }
 .doc-row { width: 100%; background: none; border: 0; border-bottom: 1px dashed #eef3f3; cursor: pointer; text-align: left; padding: 8px 2px; font: inherit; font-size: 13px; }
 .doc-row:hover { background: var(--teal-50); }
 .doc-row > svg:last-child { color: var(--faint); }

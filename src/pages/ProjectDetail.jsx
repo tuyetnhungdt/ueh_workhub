@@ -6,7 +6,7 @@ import { useUI } from '../App.jsx'
 import { BoardView, TimelineView } from '../components/TaskViews.jsx'
 import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
-import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, cleanActText, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
+import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, cleanActText, TAG_COLORS, uid, formatProjectCode, taskTitle } from '../lib/utils.js'
 import ProjectForm from '../components/ProjectForm.jsx'
 import Workspace, { ModuleBoard } from '../modules/Workspace.jsx'
 import WorkflowsView from '../components/WorkflowsView.jsx'
@@ -204,7 +204,7 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
                 <table className="tbl"><tbody>
                   {risks.map((t) => (
                     <tr key={t.id} className="click" onClick={() => openTask(t.id)}>
-                      <td><div className="task-title">{t.title}</div><div className="task-sub">{(p?.categories || []).find((c) => c.id === t.categoryId)?.name || 'Chung'}</div></td>
+                      <td><div className="task-title">{taskTitle(t)}</div><div className="task-sub">{(p?.categories || []).find((c) => c.id === t.categoryId)?.name || 'Chung'}</div></td>
                       <td><AvatarStack users={(t.assigneeIds || []).map((i) => members.find((u) => u.id === i)).filter(Boolean)} size={24} /></td>
                       <td style={{ textAlign: 'right' }}><span className={cx('badge', isOverdue(t) ? 'pill-danger' : 'pill-warn')}>{isOverdue(t) ? `Quá hạn ${-daysUntil(t.dueDate)} ngày` : `Còn ${daysUntil(t.dueDate)} ngày`}</span></td>
                     </tr>
