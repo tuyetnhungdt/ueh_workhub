@@ -60,10 +60,12 @@ export function baseSpan(fd) {
   }
 }
 
-/* Pack fields into full 12-column rows in their original order: leftover space in a row
-   goes to text-like fields (dates & numbers keep their compact width). */
+/* Pack fields into rows (each returned as its own array) of up to 12 columns, in original order.
+   Mỗi hàng được render trong một flex-container RIÊNG (xem .sf-row trong Workspace.jsx/DocTemplateStudio.jsx)
+   — không dùng chung 1 flex-wrap cho cả mục, vì từ khi mỗi ô bị giới hạn độ rộng theo nội dung (cap),
+   nhiều "hàng logic" sẽ gộp lại trên cùng 1 dòng nếu để flex-wrap tự quyết, làm lệch viền phải giữa các hàng. */
 export function packRows(fields) {
-  const out = []
+  const rows = []
   let row = []
   let used = 0
   const flush = () => {
@@ -75,20 +77,12 @@ export function packRows(fields) {
       for (const c of grow) { if (left <= 0) break; c.span++; left-- }
       grow = grow.filter((c) => c.span < c.max)
     }
-    // ô cuối hàng luôn lấp hết khoảng trống còn lại (nếu có), để viền phải của mọi hàng thẳng với nhau
-    row[row.length - 1].fill = true
-    out.push(...row)
+    rows.push(row)
     row = []
     used = 0
   }
   for (const fd of fields) {
-    if (fd.__break) {
-      flush()
-      // bộ ngắt hàng là 1 ô thật (rộng 100%, cao 0) để Flexbox buộc phải xuống dòng
-      // dù hàng hiện tại vẫn còn chỗ trống — chỉ ngắt logic bên trong packRows thôi không đủ
-      out.push({ fd, span: 12, cap: null, max: 12, grow: false, isBreak: true })
-      continue
-    }
+    if (fd.__break) { flush(); continue } // ép ngắt sang hàng mới dù hàng hiện tại vẫn còn chỗ
     const s = Math.min(12, baseSpan(fd))
     if (used + s > 12) flush()
     // chỉ ô văn bản tự do (gõ dài) mới nên "nở" ra chiếm khoảng trống còn lại; select/ngày/giờ/ô ngắn giữ đúng độ rộng cần thiết
@@ -98,7 +92,7 @@ export function packRows(fields) {
     if (used >= 12) flush()
   }
   flush()
-  return out
+  return rows
 }
 
 /* Gộp các mục (section) liền kề có tổng bề rộng (width, /12) vừa đúng 1 hàng thành 1 hàng 2 cột;
@@ -287,9 +281,7 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, span, grow, fill, cap, isBreak, error, hint: rawHint, children, onBlur, id }) {
-  // bộ ngắt hàng: 1 ô vô hình rộng 100%, cao 0, buộc Flexbox xuống dòng dù vẫn còn chỗ trống
-  if (isBreak || fd.__break) return <div className="sf-break" aria-hidden="true" />
+export function FieldCell({ fd, span, grow, fill, cap, error, hint: rawHint, children, onBlur, id }) {
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
