@@ -574,7 +574,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
     docs.filter((f) => !used.has(f.name)).forEach((f) => out.push({ title: f.name.replace(/\.[a-z0-9]+$/i, ''), file: f, extra: true }))
     return out
   }, [ck, docs, l.fullName])
-  useEffect(() => { setIdx(0) }, [l.id])
+  useEffect(() => { const firstFile = slides.findIndex((s) => !s.missing); setIdx(firstFile >= 0 ? firstFile + 1 : 0) }, [l.id])
   useEffect(() => {
     let alive = true
     Promise.all(slides.map((s) => docSource(s.file))).then((r) => alive && setSrc(Object.fromEntries(r.map((v, i) => [i, v]))))
