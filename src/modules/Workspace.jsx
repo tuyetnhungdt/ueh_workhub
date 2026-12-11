@@ -855,6 +855,28 @@ function DocCard({ r, isDone, onOpen }) {
   )
 }
 
+// Ai phụ trách một hồ sơ: người được gán trên hồ sơ → người nhận việc gắn với hồ sơ → người phụ trách phân hệ
+function OwnerPick({ r }) {
+  const { state, saveItem } = useStore()
+  const project = state.projects.find((p) => p.id === r.projectId)
+  const mod = MODULE[r.module]
+  if (!project || !mod) return null
+  const people = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
+  const linked = state.tasks.find((t) => t.projectId === project.id && t.status !== 'done' && t.links?.[mod.id] === r.id && t.assigneeIds?.length)
+  const fallbackId = linked?.assigneeIds[0] || project.assistantAssignments?.[mod.cat] || project.categories.find((c) => c.id === mod.cat)?.ownerId
+  const user = people.find((u) => u.id === (r.owner || fallbackId))
+  return (
+    <label className="owner-pick" onClick={(e) => e.stopPropagation()} title={r.owner ? 'Người được giao hồ sơ này' : linked ? 'Người nhận công việc gắn với hồ sơ' : 'Người phụ trách chung của phân hệ'}>
+      {user ? <Avatar user={user} size={18} /> : <L.UserPlus size={14} />}
+      <span>{user ? user.name : 'Chưa giao'}</span>
+      <select aria-label="Người phụ trách" value={r.owner || ''} onChange={(e) => saveItem(project.id, r.module, { id: r.id, owner: e.target.value }, `người phụ trách ${mod.item}`)}>
+        <option value="">Theo phân công chung</option>
+        {people.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function ExamCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / điều phối kỳ thi">
@@ -876,6 +898,7 @@ function ExamCard({ r, isDone, onOpen }) {
         <div className="grow"><b title={r.proctor}>{r.proctor || 'Chưa phân công'}</b><div className="small muted">Cán bộ coi thi</div></div>
       </div>
 
+      {!isDone && <OwnerPick r={r} />}
       <div className="wc-foot">
         <span className="small muted">Đề thi</span>
         {r.paperStatus ? <Pill v={r.paperStatus} /> : <span className="small faint">—</span>}
@@ -898,6 +921,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
         </div>
         {m.status && r[m.status] && <Pill v={r[m.status]} />}
       </div>
+      {!isDone && m.recordWork && <OwnerPick r={r} />}
       {r.note && <div className="small muted ellipsis" title={r.note}>{r.note}</div>}
       {fileCount > 0 && <div className="wc-foot"><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
@@ -1576,7 +1600,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
               title={pendingOnly ? 'Đang lọc các mục cần xử lý. Bấm để hiển thị toàn bộ (xem full)' : 'Bấm để chỉ lọc các mục cần xử lý'}
             >
               <L.ListTodo size={14} />
-              {`Cần xử lý (${pendingCount})`}
+              {`Hồ sơ chưa xong (${pendingCount})`}
             </button>
           )
         })()}
@@ -1784,6 +1808,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                                 }}
                               >
                                 <Cell m={m} f={f} r={r} users={state.users} />
+                                {isTitle && !isDone && activeM.recordWork && !activeM.fields.some((x) => x.k === 'owner') && <div><OwnerPick r={r} /></div>}
                               </td>
                             )
                           })}
@@ -2031,39 +2056,29 @@ function TripDocTable({ trip, lecFiles, preview, row, remover, viewer }) {
   const rest = own.filter((o) => !used.has(o.key))
   if (rest.length) rows.push({ k: 'other', label: 'Khác', files: rest, state: 'ok' })
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '')
-  const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', verticalAlign: 'middle' }
-  const head = { ...cell, textAlign: 'left', fontWeight: 500, color: 'var(--muted)', whiteSpace: 'nowrap' }
   const icon = (r) => r.state === 'na' ? <span className="faint" title="Không cần">—</span>
     : r.state === 'missing' ? <span title="Chưa có tệp" style={{ color: '#c62828', display: 'inline-flex' }}><L.X size={16} /></span>
     : r.state === 'stale' ? <span title="Tệp cũ, cần tải bản mới" style={{ color: '#b45309', display: 'inline-flex' }}><L.RefreshCw size={14} /></span>
     : <span style={{ color: 'var(--success)', display: 'inline-flex' }}><L.Check size={16} /></span>
+  // mỗi loại giấy tờ là một ô, xếp nhiều cột để không bỏ trống chiều ngang
   return (
-    <div className="doc-table" style={{ border: '1px solid var(--border)', borderRadius: 10, overflowX: 'auto', background: '#fff' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', minWidth: 520 }}>
-        <thead><tr>
-          <th style={{ ...head, width: 160 }}>Giấy tờ</th>
-          <th style={{ ...head, width: 120, textAlign: 'center' }}>{trip.teachFrom ? `Đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Đợt này'}</th>
-          <th style={head}>Tệp</th>
-        </tr></thead>
-        <tbody>
-          {rows.map((r) => {
-            const open = r.files.find((o) => o.key === preview)
-            return (
-              <Fragment key={r.k}>
-                <tr>
-                  <td style={cell}>{r.label}</td>
-                  <td style={{ ...cell, textAlign: 'center' }}>{icon(r)}</td>
-                  <td style={cell}>
-                    {r.files.length ? r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>) : <span className="faint">—</span>}
-                  </td>
-                </tr>
-                {open && <tr><td colSpan={3} style={cell}>{viewer(open.x)}</td></tr>}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="small muted">{trip.teachFrom ? `Giấy tờ của đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Giấy tờ của đợt này'}</div>
+      <div className="doc-grid">
+        {rows.map((r) => {
+          const open = r.files.find((o) => o.key === preview)
+          return (
+            <Fragment key={r.k}>
+              <div className={cx('doc-cell', r.state)}>
+                <div className="doc-cell-h">{icon(r)}<b>{r.label}</b>{!r.files.length && <span className="faint small">Chưa có tệp</span>}</div>
+                {r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>)}
+              </div>
+              {open && <div className="doc-view">{viewer(open.x)}</div>}
+            </Fragment>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -3621,7 +3636,7 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
                   return (
                     <tr key={r.id} className="click" onClick={() => onOpen(r)}>
                       <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
-                      <td className="td-title"><b>{r.examType || 'Kỳ thi'}</b><div className="small muted">{[r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div></td>
+                      <td className="td-title"><b>{r.examType || 'Kỳ thi'}</b><div className="small muted">{[r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div>{!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}</td>
                       {st.map((x, i) => (
                         <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
                       ))}

@@ -275,7 +275,7 @@ function ActivityTab({ p }) {
             <button className="iconbtn" disabled={dayIdx <= 0} onClick={() => setDayIdx((i) => Math.max(0, i - 1))} title="Ngày sau" aria-label="Ngày sau"><L.ChevronRight size={18} /></button>
           </div>
 
-          <div className="stack" style={{ gap: 12 }}>
+          <div className="act-grid">
             {byUser.map(({ user, acts }) => (
               <div key={user?.id || 'unknown'} className="card" style={{ background: '#f7fafa', border: '1px solid var(--border)' }}>
                 <div className="row" style={{ gap: 10, padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
@@ -289,14 +289,13 @@ function ActivityTab({ p }) {
                     return (
                       <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)} style={{ paddingLeft: 0 }}>
                         <div style={{ minWidth: 0 }}>
-                          <div className="txt">{cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
+                          <div className="txt"><time className="act-time">{actClock(a.createdAt)}</time>{cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
                           {a.changes?.length > 0 && (
                             <ul className="act-diff">
                               {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{c.from}</s><L.ArrowRight size={11} /><b>{c.to}</b></li>)}
                               {a.changes.length > 8 && <li className="faint">+{a.changes.length - 8} ô khác</li>}
                             </ul>
                           )}
-                          <div className="when">{actClock(a.createdAt)}</div>
                         </div>
                       </li>
                     )
