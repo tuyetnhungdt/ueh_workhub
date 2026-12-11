@@ -17,7 +17,7 @@ export const RENNES_COURSES = [
 ]
 const COURSE_NAMES = RENNES_COURSES.map((c) => c[0])
 /* Các lớp/khóa đang có dữ liệu thật — chọn nhanh thay vì gõ tay, tránh lệch chính tả */
-const CLASS_NAMES = ['K50–K51', 'K50 · 01', 'K51 · FBDPF1', 'Khóa 50 (CTT)', 'Khóa 51 (CTT)', 'Song bằng · K50 · 01']
+const CLASS_NAMES = ['DH52FBDPS1', 'K50–K51', 'K50 · 01', 'K51 · FBDPF1', 'Khóa 50 (CTT)', 'Khóa 51 (CTT)', 'Song bằng · K50 · 01']
 const eur = (n) => Math.round((+n || 0) * 100) / 100
 /* Chi phí 1 đợt giảng của GV Rennes theo MOA */
 export const tripCalc = (r) => {
@@ -124,7 +124,7 @@ export const MODULES = [
     desc: 'Hồ sơ SV các khóa, đăng ký song bằng, tình trạng học tập, học phí và tài khoản Rennes.',
     title: 'fullName', status: 'academicStatus',
     views: {
-      'Hồ sơ': ['studentId', 'fullName', 'dob', 'email', 'phone', 'className', 'cohort', 'yearLevel', 'dualDegree', 'academicStatus'],
+      'Hồ sơ': ['studentId', 'fullName', 'dob', 'birthPlace', 'email', 'phone', 'className', 'cohort', 'yearLevel', 'dualDegree', 'academicStatus'],
       'Học phí': ['studentId', 'fullName', 'className', 'cohort', 'tuitionStatus', 'tuitionAmount', 'tuitionPaid', 'tuitionNote'],
       'Tài khoản Rennes': ['studentId', 'fullName', 'email', 'rennesId', 'rennesEmail', 'lmsAccount', 'accountStatus', 'accountDate'],
       'Xét giai đoạn 2': ['studentId', 'fullName', 'cohort', 'credits', 'englishLevel', 'b2Status', 'rennesForm', 'accountStatus', 'phase2'],
@@ -133,6 +133,7 @@ export const MODULES = [
       { k: 'studentId', label: 'MSSV', type: 'text', req: true, w: 110 },
       { k: 'fullName', label: 'Họ và tên', type: 'text', req: true, w: 190 },
       { k: 'dob', label: 'Ngày sinh', type: 'date' },
+      { k: 'birthPlace', label: 'Nơi sinh', type: 'text' },
       { k: 'gender', label: 'Giới tính', type: 'select', options: S('Nữ', 'Nam', 'Khác') },
       { k: 'email', label: 'Email', type: 'email' },
       { k: 'phone', label: 'Số điện thoại', type: 'phone' },
