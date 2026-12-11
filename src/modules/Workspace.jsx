@@ -3544,6 +3544,17 @@ function examSemester(r) {
   const m = c && String(c.sem).match(/\d+/)
   return m ? +m[0] : null
 }
+function examGroups(rows) {
+  const map = new Map()
+  rows.forEach((r) => {
+    const cohort = r.className || '', sem = examSemester(r)
+    const key = cohort + '|' + (sem ?? '')
+    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? 'Khóa ' + cohort : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
+    map.get(key).rows.push(r)
+  })
+  return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort) || (b.sem ?? 0) - (a.sem ?? 0)) // khóa và học kỳ mới nhất lên trên
+}
+
 const EXAM_TYPE_ORDER = ['Giữa kỳ', 'Cuối kỳ', 'Thi lại', 'Phúc khảo', 'Quy đổi điểm']
 function examCohortGroups(rows) {
   const map = new Map()
