@@ -1,3 +1,4 @@
+import { savedTitle } from '../modules/moduleCatalog.js'
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { PROJECT_TABS_METADATA, DEFAULT_PROJECT_ROLES, getDefaultRolePermissions, getRoleConfig } from '../data/rbac.js'
@@ -400,7 +401,7 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="ellipsis" style={{ fontWeight: isChecked ? 600 : 400, fontSize: 12.5 }}>
-                      {mod.customTitle || baseInfo.defaultTitle || mod.moduleKey}
+                      {savedTitle(mod.customTitle) || (mod.moduleKey === 'tickets' ? 'Hộp thư' : baseInfo.defaultTitle) || mod.moduleKey}
                     </div>
                     <div className="faint ellipsis" style={{ fontSize: 10.5 }}>
                       {mod.customDesc || baseInfo.defaultDesc || ''}
