@@ -11,7 +11,7 @@ export const SEED_USERS = [
   { id: 'u4', name: 'Đào Thị Tuyết Nhung', email: 'tuyetnhungdt@ueh.edu.vn', role: ROLES.ASSISTANT, status: USER_STATUS.ACTIVE, title: 'Trợ lý', color: '#0891b2' },
 ]
 
-export const SEED_V = 50 // 50: đề thi giữa kỳ Phái sinh (Martin) + cuối kỳ Chuỗi thời gian (Tavera) từ thư mục cập nhật 10/12; bỏ file syllabus sai của Martin (thực ra là đề thi); 49: khoản chi từ Thu – Chi Đề án vào đúng đoàn và nhóm chi; 48: đặt tên giấy tờ theo Tên GV_Tên giấy tờ_Đợt; 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
+export const SEED_V = 51 // 51: thêm 8 đầu việc dự kiến 01–02/2027 từ ghi chú tay Rennes, tên công việc sạch (bỏ 'nhắc ai đó'/deadline khỏi tiêu đề); 50: đề thi giữa kỳ Phái sinh (Martin) + cuối kỳ Chuỗi thời gian (Tavera) từ thư mục cập nhật 10/12; bỏ file syllabus sai của Martin (thực ra là đề thi); 49: khoản chi từ Thu – Chi Đề án vào đúng đoàn và nhóm chi; 48: đặt tên giấy tờ theo Tên GV_Tên giấy tờ_Đợt; 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
 
 export function buildSeed() {
   const projects = [
@@ -135,6 +135,15 @@ export function buildSeed() {
   const REAL_RUNS = {
     'Tờ trình học phí K52': '2027-02-05',
     'Nộp danh sách & chuyển lệ phí cho Rennes – gộp K50 + K51 (đầu năm 3)': '2027-09-01',
+    // Dự kiến các đầu việc tháng 01–02/2027 (ghi tay, cập nhật 11/12/2026)
+    'Thư ngỏ cho K52 trong Khoa Tài chính': '2027-01-12',
+    'Thu học phí đợt 2 – K50, K51': '2027-01-16',
+    'Thu học phí đợt 1 – K52': '2027-01-20',
+    'Cập nhật lịch giảng của Rennes cho K52': '2027-01-20',
+    'Chuyển tiền học phí K50, K51 cho Rennes (900€/SV)': '2027-02-06',
+    'Gửi danh sách SV được Rennes công nhận chuyển tiếp năm 3': '2027-02-10',
+    'Công nhận bảng điểm và chuyển đổi điểm học kỳ 1': '2027-02-15',
+    'Xây dựng quy trình vận hành và lưu trữ hồ sơ, dữ liệu chương trình': '2027-02-20',
   }
   const REAL_RUN_NOTES = {
     'Tờ trình học phí K52': [
@@ -156,6 +165,17 @@ export function buildSeed() {
       '• Điều kiện trước: thu xong học phí đợt 2 của K50, K51 rồi mới gửi danh sách và chuyển tiền cho Rennes.',
     ].join('\n'),
   }
+  const NOTE_SRC = 'Theo ghi chú kế hoạch tay "Rennes 01–02/2027" (ảnh chụp, cập nhật 11/12/2026) – ngày cụ thể là ước lượng trong tháng, cần chốt lại khi có lịch chính thức.'
+  Object.assign(REAL_RUN_NOTES, {
+    'Thư ngỏ cho K52 trong Khoa Tài chính': NOTE_SRC,
+    'Thu học phí đợt 2 – K50, K51': NOTE_SRC,
+    'Thu học phí đợt 1 – K52': NOTE_SRC,
+    'Cập nhật lịch giảng của Rennes cho K52': NOTE_SRC,
+    'Chuyển tiền học phí K50, K51 cho Rennes (900€/SV)': `${NOTE_SRC}\n\nMức 900 €/SV theo MOA (175 € lệ phí + 725 € quản lý văn bằng).`,
+    'Gửi danh sách SV được Rennes công nhận chuyển tiếp năm 3': NOTE_SRC,
+    'Công nhận bảng điểm và chuyển đổi điểm học kỳ 1': NOTE_SRC,
+    'Xây dựng quy trình vận hành và lưu trữ hồ sơ, dữ liệu chương trình': NOTE_SRC,
+  })
   // ---- p1: 40 đầu việc thường xuyên (khung quy trình + SOP). Không tạo "đợt" mẫu. ----
   let n = 0
   for (const [cat, list] of Object.entries(RENNES_STREAMS)) {
