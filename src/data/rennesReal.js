@@ -1377,6 +1377,66 @@ export const REAL_EXAMS = [
    }
   ],
   "note": "Tiêu đề đề thi: Time Series Econometrics - MID TERM EXAM – Nov 2026 (1h)"
+ },
+ {
+  "course": "Sản phẩm phái sinh",
+  "examType": "Cuối kỳ",
+  "className": "Khóa 50 (CTT)",
+  "term": "Đợt 1",
+  "date": "2026-12-23",
+  "start": "07:00",
+  "grader": "Franck Martin",
+  "count": 19,
+  "status": "Đã xác nhận",
+  "paperStatus": "Chưa nhận đề",
+  "steps": [],
+  "files": [],
+  "note": "Mã HP 26C1FIN50504901 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+ },
+ {
+  "course": "Sản phẩm phái sinh",
+  "examType": "Cuối kỳ",
+  "className": "Song bằng · K50 · 01",
+  "term": "Đợt 1",
+  "date": "2026-12-23",
+  "start": "07:00",
+  "grader": "Franck Martin",
+  "count": 44,
+  "status": "Đã xác nhận",
+  "paperStatus": "Chưa nhận đề",
+  "steps": [],
+  "files": [],
+  "note": "Mã HP 26C1FIN50520101 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+ },
+ {
+  "course": "Tài chính quốc tế",
+  "examType": "Cuối kỳ",
+  "className": "Khóa 51 (CTT)",
+  "term": "Đợt 1",
+  "date": "2026-12-27",
+  "start": "07:00",
+  "grader": "Fabien Rondeau",
+  "count": 13,
+  "status": "Đã xác nhận",
+  "paperStatus": "Chưa nhận đề",
+  "steps": [],
+  "files": [],
+  "note": "Mã HP 26C1FIN50504401 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+ },
+ {
+  "course": "Tài chính quốc tế",
+  "examType": "Cuối kỳ",
+  "className": "Song bằng · K50 · 01",
+  "term": "Đợt 1",
+  "date": "2026-12-27",
+  "start": "07:00",
+  "grader": "Fabien Rondeau",
+  "count": 44,
+  "status": "Đã xác nhận",
+  "paperStatus": "Chưa nhận đề",
+  "steps": [],
+  "files": [],
+  "note": "Mã HP 26C1FIN50520001 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Nguồn: lịch thi khảo thí"
  }
 ];
 
