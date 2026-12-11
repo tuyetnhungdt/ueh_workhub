@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
 import { getUserProjectRole } from '../data/rbac.js'
@@ -204,42 +204,55 @@ export function WhoWhere({ rows, onOpen, sessions = [] }) {
     return { t, s, from, to, noRoom: new Set(nightsWithoutRoom(t)), teach: new Set(sessions.filter((x) => sameName(x.lecturer, t.lecturer) && x.status !== 'Hủy').map((x) => x.date)) }
   }).filter((x) => x.from && x.to && x.from <= last && x.to >= first).sort((a, b) => a.from.localeCompare(b.from)), [rows, sessions, first, last])
   const here = list.filter((x) => x.from <= today && x.to >= today)
+  const col = (d) => days.indexOf(d) + 1
+  const dayCls = (d) => cx([0, 6].includes(new Date(d + 'T00:00:00').getDay()) && 'we', d === today && 'today')
   return (
-    <div className="card">
-      <div className="row between wrap" style={{ padding: '12px 16px', gap: 10 }}>
-        <div className="row" style={{ gap: 6 }}>
-          <button className="iconbtn" onClick={() => setOff(off - 1)} aria-label="Tháng trước"><L.ChevronLeft size={18} /></button>
-          <button className="btn sm" onClick={() => setOff(0)}>Tháng này</button>
-          <button className="iconbtn" onClick={() => setOff(off + 1)} aria-label="Tháng sau"><L.ChevronRight size={18} /></button>
-          <b style={{ marginLeft: 8, textTransform: 'capitalize' }}>{base.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}</b>
+    <div className="card ww">
+      <div className="ww-head">
+        <b className="ww-title"><L.MapPin size={15} />Ai đang ở đâu</b>
+        <div className="ww-nav">
+          <button type="button" className="iconbtn" onClick={() => setOff(off - 1)} aria-label="Tháng trước"><L.ChevronLeft size={16} /></button>
+          <b>Tháng {mo + 1}/{y}</b>
+          <button type="button" className="iconbtn" onClick={() => setOff(off + 1)} aria-label="Tháng sau"><L.ChevronRight size={16} /></button>
+          {off !== 0 && <button type="button" className="btn sm" onClick={() => setOff(0)}>Tháng này</button>}
         </div>
-        <div className="small" style={{ fontWeight: 600 }}>{here.length ? <>Đang ở Việt Nam hôm nay: <span style={{ color: 'var(--orange-700)' }}>{here.map((x) => x.t.lecturer).join(', ')}</span></> : <span className="muted">Hôm nay không có giảng viên nào ở Việt Nam</span>}</div>
-      </div>
-      <div className="ww-legend small muted">
-        <span><i className="ww-c stay" />Ở Việt Nam</span><span><i className="ww-c teach" />Ngày giảng</span><span><L.PlaneLanding size={12} />Hạ cánh</span><span><L.PlaneTakeoff size={12} />Bay về</span><span><i className="ww-c noroom" />Đêm chưa có phòng</span>
+        <div className="ww-now">{here.length ? <>Hôm nay ở Việt Nam: {here.map((x) => <button key={x.t.id} type="button" onClick={() => onOpen(x.t)}>{x.t.lecturer}</button>)}</> : 'Hôm nay không có giảng viên nào ở Việt Nam'}</div>
       </div>
       {list.length ? (
         <div className="ww-scroll">
-          <table className="ww">
-            <thead><tr><th className="lbl">Giảng viên</th>{days.map((d) => <th key={d} className={cx(d === today && 'today', d < today && 'past', [0, 6].includes(new Date(d + 'T00:00:00').getDay()) && 'we')}>{+d.slice(8)}</th>)}</tr></thead>
-            <tbody>
-              {list.map(({ t, s, from, to, noRoom, teach }) => (
-                <tr key={t.id}>
-                  <td className="lbl"><button type="button" className="linkbtn" style={{ textDecoration: 'none', color: 'var(--text)', fontSize: 13 }} onClick={() => onOpen(t)}>{t.lecturer}</button><small>{ddmm(from)} – {ddmm(to)}</small></td>
-                  {days.map((d) => {
-                    const inVN = d >= from && d <= to
-                    const cls = cx(inVN && 'stay', teach.has(d) && 'teach', noRoom.has(d) && 'noroom', d === today && 'today', d < today && 'past')
-                    const tip = [fmtDate(d), d === s.arr && `Hạ cánh ${(t.arriveAt || '').slice(11, 16)}`, d === to && `Bay về ${(t.returnAt || '').slice(11, 16)}`, teach.has(d) && 'Có buổi giảng', noRoom.has(d) && 'Đêm này chưa có phòng'].filter(Boolean).join(' · ')
-                    return <td key={d} className={cls} title={tip}>{d === s.arr ? <L.PlaneLanding size={12} /> : d === to ? <L.PlaneTakeoff size={12} /> : null}</td>
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="ww-body" style={{ '--n': nDays }}>
+            <div className="ww-row ww-days">
+              <div className="ww-name">Giảng viên</div>
+              <div className="ww-track">{days.map((d, i) => <span key={d} className={cx('ww-num', dayCls(d), d < today && 'past')} style={{ gridColumn: i + 1 }}>{i + 1}</span>)}</div>
+            </div>
+            {list.map(({ t, s, from, to, noRoom, teach }) => {
+              const a = from < first ? first : from, b = to > last ? last : to
+              return (
+                <button type="button" key={t.id} className="ww-row" onClick={() => onOpen(t)}>
+                  <div className="ww-name"><b>{t.lecturer}</b><small>{ddmm(from)} – {ddmm(to)} · {dayDiff(from, to) + 1} ngày</small></div>
+                  <div className="ww-track">
+                    {days.map((d, i) => <span key={d} className={cx('ww-bg', dayCls(d))} style={{ gridColumn: i + 1 }} title={fmtDate(d)} />)}
+                    <span className={cx('ww-bar', from < first && 'cutl', to > last && 'cutr', to < today && 'past')} style={{ gridColumn: `${col(a)} / ${col(b) + 1}` }} />
+                    {days.filter((d) => d >= from && d <= to).map((d) => {
+                      const tip = [fmtDate(d), d === s.arr && `Hạ cánh ${(t.arriveAt || '').slice(11, 16)}`, d === to && `Bay về ${(t.returnAt || '').slice(11, 16)}`, teach.has(d) && 'Có buổi giảng', noRoom.has(d) && 'Đêm này chưa có phòng'].filter(Boolean).join(' · ')
+                      return (
+                        <span key={'m' + d} className={cx('ww-mark', teach.has(d) && 'teach', noRoom.has(d) && 'noroom', d < today && 'past')} style={{ gridColumn: col(d) }} title={tip}>
+                          {d === s.arr ? <L.PlaneLanding size={13} /> : d === to ? <L.PlaneTakeoff size={13} /> : null}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
         </div>
-      ) : <div style={{ padding: 24 }}><Empty icon="MapPinOff" text="Tháng này không có giảng viên Rennes nào ở Việt Nam." /></div>}
-      <div style={{ height: 8 }} />
-      <Fragment />
+      ) : <div className="ww-none">Tháng này không có giảng viên Rennes nào ở Việt Nam.</div>}
+      {list.length > 0 && (
+        <div className="ww-legend">
+          <span><i className="ww-key stay" />Ở Việt Nam</span><span><i className="ww-key teach" />Ngày giảng</span><span><i className="ww-key noroom" />Đêm chưa có phòng</span><span><L.PlaneLanding size={13} />Hạ cánh</span><span><L.PlaneTakeoff size={13} />Bay về</span>
+        </div>
+      )}
     </div>
   )
 }

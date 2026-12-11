@@ -1203,7 +1203,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1224,7 +1224,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1670,9 +1670,11 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : view === 'Hộp thư' ? <Inbox project={project} m={m} rows={rows} users={users} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
-        : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
-        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
+          <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        </div>
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
