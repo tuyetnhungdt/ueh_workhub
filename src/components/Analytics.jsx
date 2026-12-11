@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { Avatar, Sparkline } from './ui.jsx'
-import { STATUSES, isOverdue, toISODate, todayStr, fmtShort, cx } from '../lib/utils.js'
+import { STATUSES, isOverdue, toISODate, todayStr, fmtShort, cx, taskTitle } from '../lib/utils.js'
 import { useUI } from '../App.jsx'
 
 const HEAT = ['#edf2f3', '#d9eef0', '#b3dde1', '#86c5cb', '#5aa9b0']
@@ -101,7 +101,7 @@ export function DeadlineHeatmap({ tasks }) {
       {sel && (
         <div style={{ marginTop: 10, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
           <div className="small muted" style={{ marginBottom: 4 }}>Đến hạn {fmtShort(sel)}: {selTasks.length} việc</div>
-          {selTasks.map((t) => <div key={t.id} className="sr" style={{ padding: '6px 4px' }} onClick={() => openTask(t.id)}><span className="small">{t.title}</span></div>)}
+          {selTasks.map((t) => <div key={t.id} className="sr" style={{ padding: '6px 4px' }} onClick={() => openTask(t.id)}><span className="small">{taskTitle(t)}</span></div>)}
         </div>
       )}
     </div>

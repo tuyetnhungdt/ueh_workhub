@@ -485,17 +485,25 @@ function Profile({ l, onEdit, onSave, projectId }) {
         </div>
         <div className="card card-pad">
           <h4 className="lec-h"><L.FileSignature size={16} />Hợp đồng & thanh toán</h4>
-          <Row k="Số HĐ" v={l.contractNo} />
-          <Row k="Thời hạn" v={l.contractFrom && `${fmtDate(l.contractFrom)} → ${fmtDate(l.contractTo)}`} />
-          <Row k="Trạng thái" v={<Pill v={l.contractStatus} />} />
-          <Row k="Thù lao/giờ" v={l.rateEur ? eur(l.rateEur) : ''} />
-          <Row k="Tài khoản" v={l.bankAccount} />
-          <Row k="Ngân hàng" v={l.bankName} />
-          <Row k="MST TNCN" v={l.taxCode || (l.side === 'Rennes' ? 'Chưa có MST tại Việt Nam' : '')} stacked={l.side === 'Rennes'} />
+          <div className="row" style={{ gap: 20, alignItems: 'flex-start' }}>
+            <div className="grow" style={{ minWidth: 0 }}>
+              <Row k="Số HĐ" v={l.contractNo} />
+              <Row k="Thời hạn" v={l.contractFrom && `${fmtDate(l.contractFrom)} → ${fmtDate(l.contractTo)}`} />
+              <Row k="Trạng thái" v={<Pill v={l.contractStatus} />} />
+            </div>
+            <div className="grow" style={{ minWidth: 0 }}>
+              <Row k="Thù lao/giờ" v={l.rateEur ? eur(l.rateEur) : ''} />
+              <Row k="Tài khoản" v={l.bankAccount} />
+              <Row k="Ngân hàng" v={l.bankName} />
+              <Row k="MST TNCN" v={l.taxCode || (l.side === 'Rennes' ? 'Chưa có MST tại Việt Nam' : '')} stacked={l.side === 'Rennes'} />
+            </div>
+          </div>
         </div>
+      </div>
+      <div className="lec-profile-left">
+        <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
         <PrefsCard l={l} onSave={onSave} />
       </div>
-      <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
     </div>
   )
 }
@@ -572,7 +580,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
     docs.filter((f) => !used.has(f.name)).forEach((f) => out.push({ title: f.name.replace(/\.[a-z0-9]+$/i, ''), file: f, extra: true }))
     return out
   }, [ck, docs, l.fullName])
-  useEffect(() => { setIdx(0) }, [l.id])
+  useEffect(() => { const firstFile = slides.findIndex((s) => !s.missing); setIdx(firstFile >= 0 ? firstFile + 1 : 0) }, [l.id])
   useEffect(() => {
     let alive = true
     Promise.all(slides.map((s) => docSource(s.file))).then((r) => alive && setSrc(Object.fromEntries(r.map((v, i) => [i, v]))))

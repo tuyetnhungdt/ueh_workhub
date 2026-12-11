@@ -4,7 +4,7 @@ import { useStore, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { usePerms, useCycle } from './TaskViews.jsx'
 import { useToast, Avatar, Deadline, Icon, PriorityBadge, StatusCircle, Tags, Modal } from './ui.jsx'
-import { STATUSES, STATUS, PRIORITIES, isOverdue, cx, fmtDate, timeAgo, uid, addDays, todayStr, cleanActText } from '../lib/utils.js'
+import { STATUSES, STATUS, PRIORITIES, isOverdue, cx, fmtDate, timeAgo, uid, addDays, todayStr, cleanActText, taskTitle } from '../lib/utils.js'
 import TaskForm from './TaskForm.jsx'
 import { RunModal } from './TaskViews.jsx'
 import { CADENCE, CADENCES } from '../data/rennes.js'
@@ -92,7 +92,7 @@ export default function TaskDrawer({ id, onClose }) {
           {parent && <button className="btn ghost sm" style={{ marginBottom: 8, paddingLeft: 0 }} onClick={() => openTask(parent.id)}><L.CornerLeftUp size={14} />{parent.title}</button>}
           <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
             <div style={{ marginTop: 3 }}>{stream ? <span className="stream-ic"><L.Repeat size={18} /></span> : <StatusCircle status={t.status} size={26} onClick={(e) => cycle(t, e)} />}</div>
-            <h2 className="grow">{t.title}</h2>
+            <h2 className="grow">{taskTitle(t)}</h2>
           </div>
 
           <div className="row wrap" style={{ gap: 8, margin: '14px 0 0 38px' }}>
@@ -112,11 +112,6 @@ export default function TaskDrawer({ id, onClose }) {
               {t.teachingGroup && (
                 <div style={{ color: 'var(--teal-800)', marginTop: 2 }}>
                   Nhóm lớp: <b>{t.teachingGroup}</b> {t.cohortScope ? `(Phạm vi khóa: ${t.cohortScope})` : ''}
-                </div>
-              )}
-              {t.sourceStatus && (
-                <div style={{ marginTop: 2 }}>
-                  Trạng thái nguồn: <span className="chip" style={{ fontSize: 11, background: '#fff' }}>{t.sourceStatus}</span>
                 </div>
               )}
               {t.verification && (

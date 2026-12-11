@@ -2,7 +2,7 @@ import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, visibleTasks } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
-import { STATUS, cx, isOverdue, toISODate, todayStr } from '../lib/utils.js'
+import { STATUS, cx, isOverdue, toISODate, todayStr, taskTitle } from '../lib/utils.js'
 import { workHref } from '../modules/schema.js'
 
 export default function CalendarPage() {
@@ -58,8 +58,8 @@ export default function CalendarPage() {
                 const who = t.assigneeIds.map((id) => state.users.find((u) => u.id === id)?.name).filter(Boolean).join(', ')
                 return (
                   <div key={t.id} className={cx('ev', mine ? 'ev-mine' : 'ev-other', t.status === 'done' && 'ev-done', late && 'ev-late')}
-                    title={`${t.title}\n${mine ? 'Việc của bạn' : 'Phụ trách: ' + (who || '—')} · ${STATUS[t.status].label}${late ? ' · QUÁ HẠN' : ''}`} onClick={() => { const h = mine && workHref(t, state.tasks); h ? go(h) : openTask(t.id) }}>
-                    {late && <L.AlertCircle size={11} style={{ verticalAlign: -1, marginRight: 3 }} />}{t.title}
+                    title={`${taskTitle(t)}\n${mine ? 'Việc của bạn' : 'Phụ trách: ' + (who || '—')} · ${STATUS[t.status].label}${late ? ' · QUÁ HẠN' : ''}`} onClick={() => { const h = mine && workHref(t, state.tasks); h ? go(h) : openTask(t.id) }}>
+                    {late && <L.AlertCircle size={11} style={{ verticalAlign: -1, marginRight: 3 }} />}{taskTitle(t)}
                   </div>
                 )
               })}

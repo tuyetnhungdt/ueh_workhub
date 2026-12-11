@@ -6,7 +6,7 @@ import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from '../components/ui.jsx'
 import { DEFAULT_PROJECT_ROLES, getRoleConfig, getDefaultRolePermissions } from '../data/rbac.js'
 import { MODULES } from '../modules/schema.js'
-import { sameData, isOverdue } from '../lib/utils.js'
+import { sameData, isOverdue, taskTitle } from '../lib/utils.js'
 
 /**
  * Trang Workflow Dự án
@@ -1213,7 +1213,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
                   >
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
-                        {t.title}
+                        {taskTitle(t)}
                       </div>
                       <div className="small faint">Hạn chót: {t.dueDate || 'Chưa đặt'}</div>
                     </div>

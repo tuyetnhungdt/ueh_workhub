@@ -166,8 +166,14 @@ export function formatProjectCode(rawCode) {
   return `${normalized.slice(0, 4)}-${normalized.slice(4)}`
 }
 
-// Tiêu đề hiển thị: bỏ tiền tố "[K50–K51]" / "[K52]" ở đầu khi công việc đã có nhãn khóa (teachingGroup) riêng
-export const taskTitle = (t) => (t?.teachingGroup ? String(t.title || '').replace(/^\s*\[[^\]]*\]\s*/, '') : t?.title || '')
+// Tên hiển thị DUY NHẤT của công việc ở mọi nơi: bỏ tiền tố "[K52]" và ghi khóa ở cuối (để việc của hai khóa không trùng tên)
+export const taskTitle = (t) => {
+  const g = t?.teachingGroup
+  if (!g || g === 'Chung' || g === 'All') return t?.title || ''
+  const name = String(t.title || '').replace(/^\s*\[[^\]]*\]\s*/, '')
+  const ks = g.match(/K\d+/g)
+  return (ks ? ks.every((k) => name.includes(k)) : name.includes(g)) ? name : `${name} – ${g}`
+}
 
 /* So sánh dữ liệu biểu mẫu với bản đã lưu: bỏ qua thứ tự khoá, và coi ''/null/false/danh sách rỗng như "chưa có"
    (chọn rồi bỏ chọn thì không tính là thay đổi). */
