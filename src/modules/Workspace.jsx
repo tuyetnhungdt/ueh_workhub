@@ -31,6 +31,8 @@ import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, Sess
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
+import { setWhere } from '../lib/where.js'
+import ZaloApply from './ZaloApply.jsx'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -873,6 +875,28 @@ function DocCard({ r, isDone, onOpen }) {
   )
 }
 
+// Ai phụ trách một hồ sơ: người được gán trên hồ sơ → người nhận việc gắn với hồ sơ → người phụ trách phân hệ
+function OwnerPick({ r }) {
+  const { state, saveItem } = useStore()
+  const project = state.projects.find((p) => p.id === r.projectId)
+  const mod = MODULE[r.module]
+  if (!project || !mod) return null
+  const people = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
+  const linked = state.tasks.find((t) => t.projectId === project.id && t.status !== 'done' && t.links?.[mod.id] === r.id && t.assigneeIds?.length)
+  const fallbackId = linked?.assigneeIds[0] || project.assistantAssignments?.[mod.cat] || project.categories.find((c) => c.id === mod.cat)?.ownerId
+  const user = people.find((u) => u.id === (r.owner || fallbackId))
+  return (
+    <label className="owner-pick" onClick={(e) => e.stopPropagation()} title={r.owner ? 'Người được giao hồ sơ này' : linked ? 'Người nhận công việc gắn với hồ sơ' : 'Người phụ trách chung của phân hệ'}>
+      {user ? <Avatar user={user} size={18} /> : <L.UserPlus size={14} />}
+      <span>{user ? user.name : 'Chưa giao'}</span>
+      <select aria-label="Người phụ trách" value={r.owner || ''} onChange={(e) => saveItem(project.id, r.module, { id: r.id, owner: e.target.value }, `người phụ trách ${mod.item}`)}>
+        <option value="">Theo phân công chung</option>
+        {people.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function ExamCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / điều phối kỳ thi">
@@ -894,6 +918,7 @@ function ExamCard({ r, isDone, onOpen }) {
         <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
 
+      {!isDone && <OwnerPick r={r} />}
       <div className="wc-foot">
         <span className="small muted">Đề thi</span>
         {r.paperStatus ? <Pill v={r.paperStatus} /> : <span className="small faint">—</span>}
@@ -916,6 +941,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
         </div>
         {m.status && r[m.status] && <Pill v={r[m.status]} />}
       </div>
+      {!isDone && m.recordWork && <OwnerPick r={r} />}
       {r.note && <div className="small muted ellipsis" title={r.note}>{r.note}</div>}
       {fileCount > 0 && <div className="wc-foot"><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
@@ -1185,7 +1211,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
       return <TransferCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
     }
     if (m.id === 'tickets') {
-      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr ? onDelete : null} />
+      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr || r.box === 'Zalo nhóm' ? onDelete : null} />
     }
     return <GenericItemCard key={r.id} r={r} isDone={isDone} m={m} onOpen={onOpen} users={users} />
   }
@@ -1243,7 +1269,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1264,7 +1290,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1394,6 +1420,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     return null
   })
   const [pendingOnly, setPendingOnly] = useState(false)
+  // cho người cùng online biết mình đang ở tab nào, mở hồ sơ nào
+  useEffect(() => { setWhere({ view, item: edit?.id }) }, [view, edit?.id])
+  useEffect(() => () => setWhere({ view: undefined, item: undefined }), [])
   // mở bản ghi theo liên kết ?item=<id> (từ khung "Liên kết dữ liệu")
   useEffect(() => {
     const onHash = () => {
@@ -1497,7 +1526,14 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     toast(`Đã chuyển ${list.length} SV lên năm tiếp theo`); setSel([])
   }
 
-  const removeMail = (r) => { if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
+  const removeMail = (r) => {
+    if (r.box === 'Zalo nhóm') {
+      const made = state.tasks.filter((t) => t.fromItem === r.id || (t.id === r.taskId && String(t.description || '').startsWith('Từ Zalo (')))
+      if (!confirm(`Xóa tin Zalo “${r.subject}”?${made.length ? `\n\nCông việc đã tạo từ tin này cũng bị xóa hẳn (kèm bình luận, thông báo, nhật ký): ${made.map((t) => '“' + taskTitle(t) + '”').join(', ')}.` : ''}\n\nKhông khôi phục được.`)) return
+      store.deleteZaloMessage(r)
+      return toast(made.length ? 'Đã xóa tin và công việc tạo từ tin' : 'Đã xóa tin')
+    }
+    if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
 
   const statusField = m.status && fieldOf(m, m.status)
   const sums = (m.sums || []).map((k) => [fieldOf(m, k), rows.reduce((s, r) => s + (+r[k] || 0), 0)])
@@ -1618,7 +1654,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
               title={pendingOnly ? 'Đang lọc các mục cần xử lý. Bấm để hiển thị toàn bộ (xem full)' : 'Bấm để chỉ lọc các mục cần xử lý'}
             >
               <L.ListTodo size={14} />
-              {`Cần xử lý (${pendingCount})`}
+              {`Hồ sơ chưa xong (${pendingCount})`}
             </button>
           )
         })()}
@@ -1713,12 +1749,14 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
-        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr ? removeMail : null} />
+        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr || box === 'Zalo nhóm' ? removeMail : null} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
-        : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
-        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
+          <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        </div>
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
@@ -1825,6 +1863,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                                 }}
                               >
                                 <Cell m={m} f={f} r={r} users={state.users} />
+                                {isTitle && !isDone && activeM.recordWork && !activeM.fields.some((x) => x.k === 'owner') && <div><OwnerPick r={r} /></div>}
                               </td>
                             )
                           })}
@@ -2072,39 +2111,29 @@ function TripDocTable({ trip, lecFiles, preview, row, remover, viewer }) {
   const rest = own.filter((o) => !used.has(o.key))
   if (rest.length) rows.push({ k: 'other', label: 'Khác', files: rest, state: 'ok' })
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '')
-  const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', verticalAlign: 'middle' }
-  const head = { ...cell, textAlign: 'left', fontWeight: 500, color: 'var(--muted)', whiteSpace: 'nowrap' }
   const icon = (r) => r.state === 'na' ? <span className="faint" title="Không cần">—</span>
     : r.state === 'missing' ? <span title="Chưa có tệp" style={{ color: '#c62828', display: 'inline-flex' }}><L.X size={16} /></span>
     : r.state === 'stale' ? <span title="Tệp cũ, cần tải bản mới" style={{ color: '#b45309', display: 'inline-flex' }}><L.RefreshCw size={14} /></span>
     : <span style={{ color: 'var(--success)', display: 'inline-flex' }}><L.Check size={16} /></span>
+  // mỗi loại giấy tờ là một ô, xếp nhiều cột để không bỏ trống chiều ngang
   return (
-    <div className="doc-table" style={{ border: '1px solid var(--border)', borderRadius: 10, overflowX: 'auto', background: '#fff' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', minWidth: 520 }}>
-        <thead><tr>
-          <th style={{ ...head, width: 160 }}>Giấy tờ</th>
-          <th style={{ ...head, width: 120, textAlign: 'center' }}>{trip.teachFrom ? `Đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Đợt này'}</th>
-          <th style={head}>Tệp</th>
-        </tr></thead>
-        <tbody>
-          {rows.map((r) => {
-            const open = r.files.find((o) => o.key === preview)
-            return (
-              <Fragment key={r.k}>
-                <tr>
-                  <td style={cell}>{r.label}</td>
-                  <td style={{ ...cell, textAlign: 'center' }}>{icon(r)}</td>
-                  <td style={cell}>
-                    {r.files.length ? r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>) : <span className="faint">—</span>}
-                  </td>
-                </tr>
-                {open && <tr><td colSpan={3} style={cell}>{viewer(open.x)}</td></tr>}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="small muted">{trip.teachFrom ? `Giấy tờ của đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Giấy tờ của đợt này'}</div>
+      <div className="doc-grid">
+        {rows.map((r) => {
+          const open = r.files.find((o) => o.key === preview)
+          return (
+            <Fragment key={r.k}>
+              <div className={cx('doc-cell', r.state)}>
+                <div className="doc-cell-h">{icon(r)}<b>{r.label}</b>{!r.files.length && <span className="faint small">Chưa có tệp</span>}</div>
+                {r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>)}
+              </div>
+              {open && <div className="doc-view">{viewer(open.x)}</div>}
+            </Fragment>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -3667,6 +3696,7 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
                           <b>{r.examType || 'Kỳ thi'}</b>
                           <div className="small muted">{r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'}</div>
                           {r.status && <div className="small faint">{r.status}</div>}
+                          {!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}
                         </div>
                         <ol className="exam-steps">
                           {stage(r).map((x, i) => (
@@ -4034,17 +4064,21 @@ const REPLIES = {
 }
 
 /* ---------- Hộp thư ---------- */
-const MAIL_BOXES = { 'Hộp thư giảng viên': 'Giảng viên', 'Hộp thư sinh viên': 'Sinh viên' }
+const MAIL_BOXES = { 'Hộp thư giảng viên': 'Giảng viên', 'Hộp thư sinh viên': 'Sinh viên', 'Tin từ Zalo': 'Zalo nhóm' }
 // thư chưa chọn hộp: khớp email / họ tên trong danh sách giảng viên → hộp giảng viên, còn lại → sinh viên
 function mailBoxOf(r, lecturers) {
   if (r.box) return r.box
   const email = (r.fromEmail || '').trim().toLowerCase(), name = normalize(r.fromName || '')
   return lecturers.some((l) => (email && (l.email || '').toLowerCase() === email) || (name && normalize(l.fullName || '') === name)) ? 'Giảng viên' : 'Sinh viên'
 }
-function Inbox({ project, m, rows, users, box, onDelete }) {
+function Inbox({ project, m, rows: allRows, users, box, onDelete }) {
   const isLec = box === 'Giảng viên'
+  const isZalo = box === 'Zalo nhóm' // tin do Zalo Bot đưa về (api/zalo-webhook.js): không có email để trả lời
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
+  // tin Zalo đã đưa vào công việc: xám và xếp dưới các tin chưa xử lý
+  const handled = (x) => isZalo && !!(x.taskId && state.tasks.some((t) => t.id === x.taskId))
+  const rows = isZalo ? [...allRows.filter((x) => !handled(x)), ...allRows.filter(handled)] : allRows
   const [cur, setCur] = useState(rows[0]?.id)
   const [note, setNote] = useState('')
   const r = rows.find((x) => x.id === cur) || rows[0]
@@ -4068,7 +4102,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
     saveItem(project.id, m.id, { ...r, ...patch, log: [...(r.log || []), ...entry] }, `email “${r.subject}”${log ? ': ' + log : ''}`)
   }
   const statusColor = (s) => TONE[STATUS_TONE[s] || 'muted'][0]
-  if (!rows.length) return <div className="card"><Empty icon="Mail" text="Hộp này chưa có email. Bấm “Tải email (.eml)” – trong Outlook: kéo email ra màn hình/thư mục để có file .eml; Gmail: ⋮ → Tải thư xuống." /></div>
+  if (!rows.length) return <div className="card"><Empty icon="Mail" text={isZalo ? 'Chưa có tin nào từ Zalo. Trong nhóm, gõ @ và chọn tên bot ngay trong tin cần đưa lên web.' : 'Hộp này chưa có email. Bấm “Tải email (.eml)” – trong Outlook: kéo email ra màn hình/thư mục để có file .eml; Gmail: ⋮ → Tải thư xuống.'} /></div>
   return (
     <div className="inbox card">
       <div className="ib-list">
@@ -4076,10 +4110,11 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
           const late = x.status !== 'Đã giải quyết' && x.due && daysUntil(x.due) < 0
           const h = state.users.find((u) => u.id === x.handler)
           return (
-            <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && 'unread')} onClick={() => setCur(x.id)}>
+            <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && !handled(x) && 'unread', handled(x) && 'handled')} onClick={() => setCur(x.id)}>
               <div className="row between" style={{ gap: 8 }}><b className="ellipsis small">{mailParties(x).from || 'Chưa ghi người gửi'}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{mailTime(mailParties(x).at)}</span></div>
               <div className="ellipsis small faint">Đến: {mailParties(x).to || 'chưa ghi'}</div>
               <div className="ellipsis small" style={{ fontWeight: 600 }}>{x.subject}</div>
+              {isZalo && (() => { const t = x.taskId && state.tasks.find((y) => y.id === x.taskId); return <div className={cx('ellipsis small', !t && 'faint')}>{t ? `→ ${taskTitle(t)} · ${STATUS[t.status]?.label}` : 'Chưa đưa vào công việc'}</div> })()}
               <div className="row small" style={{ gap: 6, marginTop: 4 }}>
                 <span className="dot-s" style={{ background: statusColor(x.status) }} /><span style={{ color: statusColor(x.status) }}>{x.status}</span>
                 {x.topic && <span className="chip" style={{ fontSize: 11, padding: '1px 6px' }}>{x.topic}</span>}
@@ -4094,7 +4129,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
         <div className="ib-view">
           <div className="row between" style={{ gap: 10, alignItems: 'flex-start' }}>
             <h3 style={{ fontSize: 15.5, margin: 0 }}>{r.subject}</h3>
-            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />Xóa email</button>}
+            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />{isZalo ? 'Xóa tin' : 'Xóa email'}</button>}
           </div>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
             <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(mailParties(r).from || '?').split(' ').slice(-1)[0][0]}</span>
@@ -4107,7 +4142,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
             <label>Nhóm<select className="select sm" value={r.topic || ''} onChange={(e) => upd({ topic: e.target.value })}>{fieldOf(m, 'topic').options.map((o) => <option key={o}>{o}</option>)}</select></label>
             <label>Hạn phản hồi<input className="input sm" type="date" value={r.due || ''} onChange={(e) => upd({ due: e.target.value })} /></label>
           </div>
-          {isLec ? null : stu ? (
+          {isLec || isZalo ? null : stu ? (
             <div className="stu-card">
               <L.GraduationCap size={18} color="var(--teal-700)" />
               <div className="grow"><b>{stu.fullName}</b> · MSSV {stu.studentId} · {stu.className} · {stu.cohort} · {stu.yearLevel}<div className="small muted">Song bằng: <b>{stu.dualDegree || '—'}</b> · Học phí: {stu.tuitionStatus || '—'} · TK Rennes: {stu.accountStatus || '—'} · {stu.phone || ''}</div></div>
@@ -4120,6 +4155,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
               {r.files.map((x, i) => <button key={i} className="btn sm" onClick={() => openFile(x).catch((e) => toast(e.message))}><L.Paperclip size={13} />{x.name}</button>)}
             </div>
           )}
+          {isZalo && <ZaloApply key={r.id} project={project} item={r} onDone={(taskId, log) => upd({ taskId, status: 'Đã giải quyết' }, log)} />}
           <div className="section-title" style={{ marginTop: 18 }}>Tiến độ xử lý</div>
           <ul className="feed">
             {(r.log || []).map((l, i) => { const u = state.users.find((x) => x.id === l.userId); return <li key={i}><Avatar user={u} size={24} /><div><div className="txt"><b>{u?.name}</b> {l.text}</div><div className="when">{timeAgo(l.at)}</div></div></li> })}
@@ -4130,8 +4166,8 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
             <button className="btn primary" disabled={!note.trim()} onClick={() => { upd({}, note.trim()); setNote('') }}>Ghi</button>
           </div>
           <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
-            <a className="btn sm" href={`mailto:${r.fromEmail}?subject=${encodeURIComponent('Re: ' + r.subject)}`}><L.Reply size={14} />Trả lời bằng email</a>
-            {!isLec && <select className="select sm" value="" onChange={(e) => e.target.value && reply(e.target.value)} title="Mở email trả lời với nội dung soạn sẵn (đã sao chép vào clipboard)">
+            {!isZalo && <a className="btn sm" href={`mailto:${r.fromEmail}?subject=${encodeURIComponent('Re: ' + r.subject)}`}><L.Reply size={14} />Trả lời bằng email</a>}
+            {!isLec && !isZalo && <select className="select sm" value="" onChange={(e) => e.target.value && reply(e.target.value)} title="Mở email trả lời với nội dung soạn sẵn (đã sao chép vào clipboard)">
               <option value="">Trả lời theo mẫu…</option>{Object.entries(REPLIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>}
             {r.status !== 'Đã giải quyết' && <button className="btn sm success" style={{ marginLeft: 'auto' }} onClick={() => upd({ status: 'Đã giải quyết' }, 'đánh dấu đã giải quyết')}><L.Check size={14} />Đã giải quyết</button>}

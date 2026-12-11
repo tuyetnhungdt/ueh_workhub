@@ -196,7 +196,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
       {/* Danh sách bình luận dạng luồng (Threaded Comments) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: 360, overflowY: 'auto', paddingRight: 4 }}>
         {!filteredComments.length ? (
-          <div className="small faint" style={{ textAlign: 'center', padding: '18px 0', fontStyle: 'italic' }}>
+          <div className="small faint" style={{ textAlign: 'center', padding: '2px 0', fontStyle: 'italic' }}>
             {filter === 'open' ? 'Không có góp ý nào đang mở.' : filter === 'resolved' ? 'Chưa có góp ý nào được giải quyết.' : 'Chưa có bình luận nào trên văn bản này. Hãy để lại góp ý bên dưới!'}
           </div>
         ) : (

@@ -180,7 +180,23 @@
 .ckcell .bar i { display: block; height: 100%; background: var(--orange-500); }
 .ckcell.full .bar i { background: var(--success); }
 .ckcell b { font-size: 12px; }
-.cklist { border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; }
+.cklist { border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 14px; align-content: start; }
+.cklist > .row { grid-column: 1 / -1; margin-top: 4px !important; }
+.cklist > .row > .input { width: 100%; }
+/* giấy tờ chuyến đi: mỗi loại một ô, nhiều cột */
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; align-items: stretch; }
+.doc-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.doc-cell.missing { background: var(--orange-50); border-color: var(--orange-100); }
+.doc-cell-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.doc-cell-h b { font-weight: 600; }
+.doc-cell-h > .small { margin-left: auto; }
+.doc-view { grid-column: 1 / -1; }
+/* tệp đính kèm: xếp ngang nhiều cột; tệp đang xem trước chiếm cả hàng */
+.sf-cell > .filebox { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+.sf-cell > .filebox > .fileitem-wrap { flex: 1 1 340px; min-width: 0; }
+.sf-cell > .filebox > .fileitem-wrap.open { flex-basis: 100%; }
+.sf-cell > .filebox > .btn { align-self: center !important; }
+.sf-cell > .filebox > .doc-grid, .sf-cell > .filebox > .small { flex-basis: 100%; }
 .doc-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--orange-50); border: 1px solid #f7d6bb; border-radius: 12px; padding: 10px 12px; }
 .calc-box { background: var(--teal-50); border: 1px solid var(--teal-100); border-radius: 12px; padding: 12px 14px; }
 .calc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; }
@@ -524,6 +540,11 @@
 .mytask-row:hover { background: var(--teal-50); }
 .mytask-row .grow { min-width: 0; }
 .mytask-row .late { color: var(--danger); font-weight: 600; }
+/* người phụ trách hồ sơ: bấm để đổi */
+.owner-pick { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 4px; padding: 2px 8px 2px 3px; border: 1px solid var(--border); border-radius: 99px; background: #fff; font-size: 11.5px; font-weight: 600; color: var(--teal-800); cursor: pointer; align-self: flex-start; }
+.owner-pick:hover { border-color: var(--teal-300); background: var(--teal-50); }
+.owner-pick > span:not(.avatar) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owner-pick > select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 
 /* thẻ email: chữ gọn, ghi rõ người gửi / người nhận / giờ */
 .mail-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; min-width: 0; }
@@ -566,3 +587,6 @@
   .exam-steps { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); row-gap: 10px; }
 }
 @container (max-width: 600px) { .exam-steps li::before { display: none; } }
+/* tin Zalo đã đưa vào công việc */
+.ib-item.handled { opacity: .6; filter: grayscale(1); }
+.ib-item.handled.on { opacity: .85; }

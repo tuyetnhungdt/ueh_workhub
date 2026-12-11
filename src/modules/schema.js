@@ -414,7 +414,7 @@ export const MODULES = [
     title: 'subject', status: 'status', date: 'receivedAt', special: 'inbox',
     fields: [
       { k: 'subject', label: 'Tiêu đề', type: 'text', req: true, w: 260 },
-      { k: 'box', label: 'Hộp thư', type: 'select', options: S('Giảng viên', 'Sinh viên') },
+      { k: 'box', label: 'Hộp thư', type: 'select', options: S('Giảng viên', 'Sinh viên', 'Zalo nhóm') },
       { k: 'fromName', label: 'Người gửi', type: 'text' },
       { k: 'fromEmail', label: 'Email người gửi', type: 'email' },
       { k: 'to', label: 'Người nhận', type: 'text' },

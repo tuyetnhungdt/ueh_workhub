@@ -17,6 +17,8 @@ import UserApprovalModal from './components/UserApprovalModal.jsx'
 import PendingApprovalView from './components/PendingApprovalView.jsx'
 import EmailReviewModal from './components/EmailReviewModal.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import Presence from './components/Presence.jsx'
+import { setWhere } from './lib/where.js'
 
 const UICtx = createContext(null)
 export const useUI = () => useContext(UICtx)
@@ -39,6 +41,7 @@ export default function App() {
   const [newTask, setNewTask] = useState(null)
   const [navOpen, setNavOpen] = useState(false)
   const [mini, setMini] = useState(() => { try { return localStorage.getItem('ueh_nav_mini') === '1' } catch { return false } })
+  useEffect(() => setWhere({ task: taskId || undefined }), [taskId])
   const toggleMini = () => setMini((v) => { try { localStorage.setItem('ueh_nav_mini', v ? '0' : '1') } catch {} ; return !v })
 
   const ui = useMemo(() => ({
@@ -176,6 +179,7 @@ function Topbar({ onMenu, mini, onToggle }) {
         <div className="crumbs"><span style={{ textTransform: 'capitalize' }}>{today}</span></div>
         <h1 className="ellipsis">{proj ? formatProjectCode(proj.code) : TITLES[seg[0] || '']}</h1>
       </div>
+      <Presence />
       <Search />
       <Notifications onSelectReminder={(r) => setSelectedReminder(r)} />
       <UserMenu />
