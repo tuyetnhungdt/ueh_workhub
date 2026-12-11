@@ -1386,7 +1386,6 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     if (list.length) { saveItems(project.id, m.id, list, `tải lên ${list.length} email sinh viên`); toast(`Đã nhập ${list.length} email`) }
   }
 
-  const bulkSet = (k, v) => { saveItems(project.id, activeM.id, activeItems.filter((x) => sel.includes(x.id)).map((x) => ({ ...x, [k]: v })), `cập nhật “${fieldOf(activeM, k).label}” = ${v} cho ${sel.length} ${activeM.item}`); toast(`Đã cập nhật ${sel.length} ${activeM.item}`); setSel([]) }
   const promote = () => {
     const next = { 'Năm 1': 'Năm 2', 'Năm 2': 'Năm 3', 'Năm 3': 'Năm 4' }
     const list = items.filter((x) => sel.includes(x.id) && next[x.yearLevel])
@@ -1594,11 +1593,6 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         <div className="bulkbar">
           <b>Đã chọn {sel.length}</b>
           {m.id === 'students' && <button className="btn sm accent" onClick={promote}><L.ArrowUpCircle size={14} />Chuyển lên năm tiếp theo</button>}
-          {m.fields.filter((f) => f.type === 'select').slice(0, 6).map((f) => (
-            <select key={f.k} className="select sm" value="" onChange={(e) => e.target.value && bulkSet(f.k, e.target.value)}>
-              <option value="">Đặt {f.label.toLowerCase()}…</option>{f.options.map((o) => <option key={o}>{o}</option>)}
-            </select>
-          ))}
           {isMgr && <button className="btn sm danger" onClick={() => { if (confirm(`Xóa ${sel.length} ${m.item}?`)) { deleteItems(project.id, sel, `xóa ${sel.length} ${m.item}`); setSel([]) } }}><L.Trash2 size={14} />Xóa</button>}
           <button className="btn sm ghost" onClick={() => setSel([])}>Bỏ chọn</button>
         </div>
