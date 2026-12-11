@@ -25,10 +25,12 @@ export default function ZaloApply({ project, item, onDone }) {
     .map((t) => ({ t, n: score(msg, taskTitle(t)) }))
     .sort((a, b) => b.n - a.n || (a.t.status === 'done') - (b.t.status === 'done') || taskTitle(a.t).localeCompare(taskTitle(b.t), 'vi'))
   const suggested = tasks.filter((x) => x.n >= 2).slice(0, 5)
-  const [taskId, setTaskId] = useState('')
-  const [status, setStatus] = useState('')
+  const ai = item.ai && !item.taskId ? item.ai : null // gợi ý của bot khi nhận tin
+  const aiTask = ai?.action === 'update' && state.tasks.find((t) => t.id === ai.taskId)
+  const [taskId, setTaskId] = useState(aiTask ? aiTask.id : '')
+  const [status, setStatus] = useState(aiTask && ai.status && ai.status !== aiTask.status ? ai.status : '')
   const [title, setTitle] = useState(item.subject)
-  const [categoryId, setCategoryId] = useState('')
+  const [categoryId, setCategoryId] = useState(ai?.area || '')
   // 11 mục lớn của dự án, đúng tên và số thứ tự như thanh bên
   const mods = getProjectConfiguredModules(project).filter((m) => canAccessModule(me, m.id, project))
   const seen = new Set()
@@ -37,7 +39,7 @@ export default function ZaloApply({ project, item, onDone }) {
     ...(canAccessModule(me, 'report', project) ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
     ...(isRennesProject(project) ? [{ key: 'ops', no: '11', name: 'Quản trị vận hành', cat: 'c01', ops: true }] : []),
   ]
-  const [assignee, setAssignee] = useState('')
+  const [assignee, setAssignee] = useState(ai?.assigneeId || '')
   const [due, setDue] = useState(() => addDays(3)) // có hạn thì việc mới hiện trong bảng của hạng mục
 
   const area = areas.find((a) => a.key === categoryId)
@@ -75,6 +77,12 @@ export default function ZaloApply({ project, item, onDone }) {
       </>}
       {!linked && <>
 
+      {ai && (
+        <div className="callout info" style={{ marginBottom: 10 }}>
+          <L.Sparkles size={16} style={{ flexShrink: 0 }} />
+          <div className="small"><b>Bot gợi ý: {aiTask ? `cập nhật việc “${taskTitle(aiTask)}”` : 'tạo việc mới'}.</b> {ai.reason}{ai.reason && !/[.!?]$/.test(ai.reason) ? "." : ""} <span className="faint">Đã điền sẵn bên dưới, bạn xem lại rồi bấm {aiTask ? '“Cập nhật”' : '“Tạo việc”'}.</span></div>
+        </div>
+      )}
       <div className="small muted" style={{ marginBottom: 4 }}>Cập nhật việc đã có (tin được ghi vào bình luận)</div>
       <div className="row wrap" style={{ gap: 8 }}>
         <select className="select sm" style={{ flex: '1 1 260px', minWidth: 0 }} value={taskId} onChange={(e) => { setTaskId(e.target.value); setStatus('') }} aria-label="Chọn công việc">
