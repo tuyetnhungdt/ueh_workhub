@@ -1211,7 +1211,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
       return <TransferCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
     }
     if (m.id === 'tickets') {
-      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr ? onDelete : null} />
+      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr || r.box === 'Zalo nhóm' ? onDelete : null} />
     }
     return <GenericItemCard key={r.id} r={r} isDone={isDone} m={m} onOpen={onOpen} users={users} />
   }
@@ -1526,7 +1526,14 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     toast(`Đã chuyển ${list.length} SV lên năm tiếp theo`); setSel([])
   }
 
-  const removeMail = (r) => { if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
+  const removeMail = (r) => {
+    if (r.box === 'Zalo nhóm') {
+      const made = state.tasks.filter((t) => t.fromItem === r.id || (t.id === r.taskId && String(t.description || '').startsWith('Từ Zalo (')))
+      if (!confirm(`Xóa tin Zalo “${r.subject}”?${made.length ? `\n\nCông việc đã tạo từ tin này cũng bị xóa hẳn (kèm bình luận, thông báo, nhật ký): ${made.map((t) => '“' + taskTitle(t) + '”').join(', ')}.` : ''}\n\nKhông khôi phục được.`)) return
+      store.deleteZaloMessage(r)
+      return toast(made.length ? 'Đã xóa tin và công việc tạo từ tin' : 'Đã xóa tin')
+    }
+    if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
 
   const statusField = m.status && fieldOf(m, m.status)
   const sums = (m.sums || []).map((k) => [fieldOf(m, k), rows.reduce((s, r) => s + (+r[k] || 0), 0)])
@@ -1742,7 +1749,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
-        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr ? removeMail : null} />
+        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr || box === 'Zalo nhóm' ? removeMail : null} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />

@@ -799,6 +799,22 @@ export function StoreProvider({ children }) {
         })
         dispatch([...ops, act(projectId, null, summary, { module })])
       },
+      // Xóa tin Zalo và xóa sạch mọi dấu vết: việc được tạo từ tin đó (cùng việc con, bình luận), thông báo, nhật ký
+      deleteZaloMessage(item) {
+        const st = S()
+        const made = st.tasks.filter((t) => t.projectId === item.projectId && (t.fromItem === item.id || (t.id === item.taskId && String(t.description || '').startsWith('Từ Zalo ('))))
+        const ids = made.map((t) => t.id)
+        for (let i = 0; i < ids.length; i++) st.tasks.filter((x) => x.parentId === ids[i] && !ids.includes(x.id)).forEach((x) => ids.push(x.id))
+        const gone = (a) => ids.includes(a.taskId) || a.itemId === item.id
+        dispatch([
+          { op: 'del', kind: 'items', id: item.id },
+          ...ids.map((id) => ({ op: 'del', kind: 'tasks', id })),
+          ...st.comments.filter((c) => ids.includes(c.taskId)).map((c) => ({ op: 'del', kind: 'comments', id: c.id })),
+          ...(st.notifications || []).filter((n) => ids.includes(n.taskId)).map((n) => ({ op: 'del', kind: 'notifications', id: n.id })),
+          ...st.activities.filter(gone).map((a) => ({ op: 'del', kind: 'activities', id: a.id })),
+        ])
+        return ids.length
+      },
       deleteItems(projectId, ids, summary) {
         dispatch([...ids.map((id) => ({ op: 'del', kind: 'items', id })), act(projectId, null, summary)])
       },

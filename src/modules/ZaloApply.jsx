@@ -60,7 +60,7 @@ export default function ZaloApply({ project, item, onDone }) {
   const create = () => {
     if (busy || linked) return
     setBusy(true)
-    const id = createTask({ projectId: project.id, categoryId: area.cat, title: title.trim(), description: note, dueDate: due || null, ...(area?.ops ? { ops: true } : {}), assigneeIds: assignee ? [assignee] : [] })
+    const id = createTask({ projectId: project.id, categoryId: area.cat, title: title.trim(), description: note, fromItem: item.id, dueDate: due || null, ...(area?.ops ? { ops: true } : {}), assigneeIds: assignee ? [assignee] : [] })
     onDone(id, `tạo công việc “${title.trim()}”`)
     toast('Đã tạo công việc')
   }
