@@ -4,7 +4,7 @@ import { useStore } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { usePerms, useCycle } from './TaskViews.jsx'
 import { useToast, Avatar, Deadline, Icon, PriorityBadge, StatusCircle, Tags, Modal } from './ui.jsx'
-import { STATUSES, STATUS, PRIORITIES, isOverdue, cx, fmtDate, timeAgo, uid, addDays, todayStr } from '../lib/utils.js'
+import { STATUSES, STATUS, PRIORITIES, isOverdue, cx, fmtDate, timeAgo, uid, addDays, todayStr, cleanActText } from '../lib/utils.js'
 import TaskForm from './TaskForm.jsx'
 import { RunModal } from './TaskViews.jsx'
 import { CADENCE, CADENCES } from '../data/rennes.js'
@@ -341,7 +341,7 @@ export default function TaskDrawer({ id, onClose }) {
             </>
           ) : (
             <ul className="feed">
-              {acts.map((a) => { const u = state.users.find((x) => x.id === a.userId); return <li key={a.id}><Avatar user={u} size={26} /><div><div className="txt"><b>{u?.name}</b> {a.text}</div><div className="when">{timeAgo(a.createdAt)}</div></div></li> })}
+              {acts.map((a) => { const u = state.users.find((x) => x.id === a.userId); return <li key={a.id}><Avatar user={u} size={26} /><div><div className="txt"><b>{u?.name}</b> {cleanActText(a.text)}</div><div className="when">{timeAgo(a.createdAt)}</div></div></li> })}
               <li><Avatar user={creator} size={26} /><div><div className="txt">Tạo bởi <b>{creator?.name}</b></div><div className="when">{fmtDate(t.createdAt?.slice(0, 10))}</div></div></li>
             </ul>
           )}

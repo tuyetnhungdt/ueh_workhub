@@ -525,3 +525,9 @@
   filter: grayscale(0.5);
 }
 
+
+/* dòng việc gọn: danh sách việc của tôi & bảng phân hệ */
+.mytask-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 2px; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; font-size: 12px; color: var(--text); border-radius: 6px; }
+.mytask-row:hover { background: var(--teal-50); }
+.mytask-row .grow { min-width: 0; }
+.mytask-row .late { color: var(--danger); font-weight: 600; }

@@ -6,9 +6,9 @@ import { useUI } from '../App.jsx'
 import { BoardView, TimelineView } from '../components/TaskViews.jsx'
 import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
-import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, timeAgo, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
+import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, timeAgo, cleanActText, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
 import ProjectForm from '../components/ProjectForm.jsx'
-import Workspace from '../modules/Workspace.jsx'
+import Workspace, { ModuleBoard } from '../modules/Workspace.jsx'
 import WorkflowsView from '../components/WorkflowsView.jsx'
 import CurriculumView from '../components/CurriculumView.jsx'
 import ChecklistReconciliation from '../components/ChecklistReconciliation.jsx'
@@ -95,9 +95,7 @@ export default function ProjectDetail({ id, tab, sub }) {
   const tasks = allTasks.filter((t) => !t.isStream)
   const streams = allTasks.filter((t) => t.isStream)
   const members = p.members.map((m) => state.users.find((u) => u.id === m.userId)).filter(Boolean)
-  const pct = progressOf(tasks)
   const filtered = applyFilter(tasks, f)
-  const left = daysUntil(p.endDate)
   const pendingCount = (state.users || []).filter((u) => u.status === USER_STATUS.PENDING).length
   const isGiaLai = p.id === 'p3' || p.code?.includes('QDTMH')
   const activeTab = useMemo(() => {
@@ -110,32 +108,7 @@ export default function ProjectDetail({ id, tab, sub }) {
 
   return (
     <>
-      <div className="card proj-header">
-        <span className="bar" style={{ background: p.color }} />
-        <div className="grow" style={{ minWidth: 260 }}>
-          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-            <h2 style={{ margin: 0 }}>{p.name}</h2>
-            <span className="chip" style={{ fontWeight: 700, fontSize: 11.5, letterSpacing: '0.04em' }}>{formatProjectCode(p.code)}</span>
-          </div>
-        </div>
-        <div style={{ minWidth: 220 }}>
-          <div className="row between small"><span className="muted">Tiến độ</span><b>{pct}%</b></div>
-          <div style={{ margin: '6px 0' }}><Progress value={pct} /></div>
-          <div className="small faint">{p.endDate ? <>{fmtDate(p.startDate)} → {fmtDate(p.endDate)} · {left >= 0 ? `còn ${left} ngày` : 'đã kết thúc'}</> : 'Chưa đặt thời hạn'}</div>
-        </div>
-        <div className="row" style={{ gap: 10 }}>
-          <AvatarStack users={members} size={30} max={5} />
-          {(isMgr || me.role === 'admin' || me.role === 'super_admin') && (
-            <button className="btn" onClick={() => { setEditTab('info'); setEditing(true); }} title="Cài đặt dự án">
-              <L.Settings2 size={16} />
-              <span className="hide-sm">Cài đặt</span>
-            </button>
-          )}
-          {isMgr && <button className="btn primary" onClick={() => newTask({ projectId: p.id })}><L.Plus size={16} />Giao việc</button>}
-        </div>
-      </div>
-
-      <div className="tabs" style={{ marginTop: 16 }}>
+      <div className="tabs">
         {visibleTabs.map((t) => (
           <button key={t.id} className={cx('tab', activeTab === t.id && 'active')} onClick={() => go(`/projects/${p.id}/${t.id}`)}>
             <Icon name={t.icon} size={16} />{t.label}
@@ -171,7 +144,7 @@ export default function ProjectDetail({ id, tab, sub }) {
               members={members}
               isMgr={isMgr}
               initialSubView={sub || (tab === 'workflow' ? 'workflow' : null)}
-              onOpenProjectMembers={() => { setEditTab('members'); setEditing(true); }}
+              onOpenSettings={isMgr || me.role === 'admin' || me.role === 'super_admin' ? () => { setEditTab('info'); setEditing(true); } : null}
             />
           )}
           {activeTab === 'activity' && <ActivityTab p={p} />}
@@ -186,7 +159,7 @@ export default function ProjectDetail({ id, tab, sub }) {
   )
 }
 
-function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpenProjectMembers }) {
+function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpenSettings }) {
   const { openTask } = useUI()
   const risks = tasks.filter((t) => isOverdue(t) || (isDueSoon(t, 3) && t.status === 'todo')).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
 
@@ -214,6 +187,8 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
 
   return (
     <div className="stack">
+
+      <ModuleBoard project={p} />
 
       {/* 2. Phần Chỉ số & Báo cáo tiến độ */}
       <>
@@ -244,7 +219,7 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
           </div>
 
-          <ProjectWorkflow projectId={p.id} project={p} isEmbedded onOpenMembers={isMgr ? onOpenProjectMembers : null} />
+          <ProjectWorkflow projectId={p.id} project={p} isEmbedded onOpenSettings={onOpenSettings} />
         </>
       </div>
   )
@@ -291,7 +266,7 @@ function ActivityTab({ p }) {
                 <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)}>
                   <Avatar user={u} size={30} />
                   <div style={{ minWidth: 0 }}>
-                    <div className="txt"><b>{u?.name}</b> {a.text}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
+                    <div className="txt"><b>{u?.name}</b> {cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
                     {a.changes?.length > 0 && (
                       <ul className="act-diff">
                         {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{c.from}</s><L.ArrowRight size={11} /><b>{c.to}</b></li>)}

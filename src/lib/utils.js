@@ -45,6 +45,9 @@ export const genCode = () => {
 
 export const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4)
 
+// bản ghi cũ (trước 11/12/2026) bị lặp "cập nhật cập nhật"; nhật ký chỉ ghi thêm nên sửa lúc hiển thị
+export const cleanActText = (s) => String(s || '').replace(/cập nhật cập nhật/g, 'cập nhật')
+
 export const todayStr = () => toISODate(new Date())
 export const toISODate = (d) => {
   const x = new Date(d)

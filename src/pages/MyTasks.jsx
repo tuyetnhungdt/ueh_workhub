@@ -11,12 +11,13 @@ import { cx, isOverdue, isDueSoon, fmtDate, timeAgo } from '../lib/utils.js'
 import EmailReviewModal from '../components/EmailReviewModal.jsx'
 import UserApprovalModal from '../components/UserApprovalModal.jsx'
 
-export default function MyTasks({ initialView }) {
+export default function MyTasks({ initialView, project }) {
   const { state, me } = useStore()
   const { newTask, go, openTask } = useUI()
   const openWork = (t) => { const h = workHref(t, state.tasks); h ? go(h) : openTask(t.id) }
   const q = new URLSearchParams(window.location.hash.split('?')[1] || '')
-  const managed = visibleProjects(state, me).filter((p) => projectRole(p, me) === 'manager')
+  const projects = visibleProjects(state, me).filter((p) => !project || p.id === project.id)
+  const managed = projects.filter((p) => projectRole(p, me) === 'manager')
   const [scope, setScope] = useState(q.get('f') === 'review' && managed.length ? 'review' : 'mine')
   const [view, setView] = useState(initialView || q.get('view') || 'list')
   const [f, setF] = useState({ ...emptyFilter, show: q.get('f') === 'overdue' ? 'overdue' : 'active' })
@@ -27,10 +28,10 @@ export default function MyTasks({ initialView }) {
 
   const isSuper = me.role === 'super_admin'
   const canApprove = isSuper || managed.length > 0
-  const pendingReminders = (state.emailReminders || []).filter((r) => !r.sentAt)
-  const pendingUsers = canApprove ? (state.users || []).filter((u) => u.status === 'pending') : []
+  const pendingReminders = (state.emailReminders || []).filter((r) => !r.sentAt && (!project || !r.projectId || r.projectId === project.id))
+  const pendingUsers = canApprove ? (state.users || []).filter((u) => u.status === 'pending' && (!project || !u.requestedProjectIds?.length || u.requestedProjectIds.includes(project.id))) : []
 
-  const all = visibleTasks(state, me)
+  const all = visibleTasks(state, me).filter((t) => !project || t.projectId === project.id)
   const sets = {
     mine: all.filter((t) => t.assigneeIds.includes(me.id)),
     assigned: all.filter((t) => t.createdBy === me.id && !t.assigneeIds.includes(me.id)),
@@ -53,7 +54,7 @@ export default function MyTasks({ initialView }) {
       : f
   const list = applyFilter(base, effectiveFilter)
   const people = [...new Set(base.flatMap((t) => t.assigneeIds))].map((id) => state.users.find((u) => u.id === id)).filter(Boolean)
-  const byProject = visibleProjects(state, me).filter((p) => list.some((t) => t.projectId === p.id))
+  const byProject = projects.filter((p) => list.some((t) => t.projectId === p.id))
   const displayedProjects = selectedProjectId === 'all'
     ? byProject
     : byProject.filter((p) => p.id === selectedProjectId)
@@ -78,7 +79,7 @@ export default function MyTasks({ initialView }) {
             <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}><L.Columns3 size={14} />Kanban</button>
             <button className={view === 'timeline' ? 'on' : ''} onClick={() => setView('timeline')}><L.CalendarRange size={14} />Timeline</button>
           </div>
-          {managed.length > 0 && <button className="btn primary" onClick={() => newTask({})}><L.Plus size={16} />Giao việc</button>}
+          {managed.length > 0 && <button className="btn primary" onClick={() => newTask(project ? { projectId: project.id } : {})}><L.Plus size={16} />Giao việc</button>}
         </div>
       </div>
       <div style={{ borderBottom: '1px solid var(--border)', marginBottom: 14 }} />
@@ -347,18 +348,20 @@ export default function MyTasks({ initialView }) {
                       </span>
                     </div>
 
-                    <div className="row" style={{ gap: 6 }}>
+                    {!project && (
+                      <div className="row" style={{ gap: 6 }}>
 
-                      <button
-                        type="button"
-                        className="btn sm ghost"
-                        style={{ fontSize: 11.5 }}
-                        onClick={() => go(`/projects/${p.id}`)}
-                        title="Đi tới trang chi tiết dự án"
-                      >
-                        <L.ExternalLink size={13} /> Mở dự án
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          className="btn sm ghost"
+                          style={{ fontSize: 11.5 }}
+                          onClick={() => go(`/projects/${p.id}`)}
+                          title="Đi tới trang chi tiết dự án"
+                        >
+                          <L.ExternalLink size={13} /> Mở dự án
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Hiển thị Kanban hoặc Danh sách cho riêng dự án này */}

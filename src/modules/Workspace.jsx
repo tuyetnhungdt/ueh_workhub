@@ -4,9 +4,10 @@ import { useStore, projectRole } from '../data/store.jsx'
 import { canAccessModule, getRoleConfig, getUserProjectRole } from '../data/rbac.js'
 import { getProjectConfiguredModules } from './moduleCatalog.js'
 import { useUI } from '../App.jsx'
-import { useToast, Avatar, Icon, Modal, Empty, StatusCircle } from '../components/ui.jsx'
+import { useToast, Avatar, AvatarStack, Icon, Modal, Empty, StatusCircle } from '../components/ui.jsx'
 import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, tripCalc, MOA, matchItem, prefsText, sameName, getLegalRank } from './schema.js'
 import { DOC_TEMPLATES, openDoc } from './docs.js'
+import MyTasks from '../pages/MyTasks.jsx'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
@@ -26,7 +27,7 @@ import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
-import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
+import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue } from '../lib/utils.js'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -213,15 +214,6 @@ export default function Workspace({ project, moduleId }) {
   const [flightWorkflowOpen, setFlightWorkflowOpen] = useState(false)
   const items = state.items.filter((x) => x.projectId === project.id)
   const count = (id) => items.filter((x) => x.module === id).length
-  // số việc CỦA TÔI còn phải làm, theo phân hệ nơi thực hiện
-  const todo = {}
-  state.tasks.filter((t) => t.projectId === project.id && !t.isStream && t.status !== 'done' && t.assigneeIds.includes(me.id)).forEach((t) => {
-    const w = workTarget(t, state.tasks)
-    if (!w) return
-    const o = (todo[w.module] ||= { n: 0, late: 0 })
-    o.n++
-    if (t.dueDate && daysUntil(t.dueDate) < 0) o.late++
-  })
   const Badge = ({ id }) => {
     const o = todo[id]
     return o ? <span className={cx('n', 'todo', o.late && 'late')} title={`${o.n} việc của bạn cần làm${o.late ? ` (${o.late} quá hạn)` : ''}`}>{o.n}</span> : null
@@ -241,6 +233,12 @@ export default function Workspace({ project, moduleId }) {
   const task = taskId && state.tasks.find((t) => t.id === taskId)
   const configuredModules = getProjectConfiguredModules(project)
   const allowedModules = configuredModules.filter((m) => canAccessModule(me, m.id, project))
+  // số việc CỦA TÔI còn mở: tính theo hạng mục của việc; mở mục nào thấy đúng danh sách đó
+  const myOpen = state.tasks.filter((t) => t.projectId === project.id && !t.isStream && t.status !== 'done' && t.assigneeIds.includes(me.id))
+  const byMod = {}
+  myOpen.forEach((t) => { const k = moduleOfTask(t, allowedModules); if (k) (byMod[k] ||= []).push(t) })
+  const todo = {}
+  Object.entries(byMod).forEach(([k, l]) => { todo[k] = { n: l.length, late: l.filter(isOverdue).length } })
   const isAllowedCurrent = current === 'home' || current === 'grades' || (current === 'report' ? canAccessModule(me, 'report', project) : allowedModules.some((m) => m.id === current))
 
   return (
@@ -249,7 +247,7 @@ export default function Workspace({ project, moduleId }) {
     {task && <TaskBar task={task} onClose={() => nav(current)} />}
     <div className="ws">
       <aside className="ws-nav card">
-        <button className={cx('ws-link', current === 'home' && 'on')} onClick={() => nav('home')}><L.LayoutGrid size={16} /><span className="grow">Tổng quan bàn làm việc</span></button>
+        <button className={cx('ws-link', current === 'home' && 'on')} onClick={() => nav('home')}><L.UserCheck size={16} /><span className="grow">Việc của tôi</span>{myOpen.length > 0 && <span className={cx('n', 'todo', myOpen.some(isOverdue) && 'late')} title={`${myOpen.length} việc của bạn đang mở`}>{myOpen.length}</span>}</button>
         {allowedModules.map((m) => {
           const c = cats.find((x) => x.id === m.cat)
           const openDocComments = m.id === 'docs'
@@ -293,7 +291,8 @@ export default function Workspace({ project, moduleId }) {
           </div>
         ) : (
           <ErrorBoundary>
-            {current === 'home' && <Home project={project} items={items} nav={nav} allowedModules={allowedModules} onOpenDocStudio={setDocStudio} onOpenFlightWorkflow={() => setFlightWorkflowOpen(true)} />}
+            {current === 'home' && <MyTasks key={project.id} project={project} />}
+            {current !== 'home' && byMod[current]?.length > 0 && <MyModuleTasks tasks={byMod[current]} />}
             {current === 'report' && <Report project={project} items={items} />}
             {current === 'lecturers' ? (
               <CurriculumView
@@ -309,7 +308,7 @@ export default function Workspace({ project, moduleId }) {
               <div className="card empty" style={{ padding: 40, textAlign: 'center' }}>
                 <Empty icon="FolderX" text={`Phân hệ "${current}" chưa được khởi tạo hoặc không khả dụng.`} />
                 <button className="btn sm primary" style={{ marginTop: 12 }} onClick={() => nav('home')}>
-                  Về Tổng quan bàn làm việc
+                  Về Việc của tôi
                 </button>
               </div>
             )}
@@ -405,31 +404,80 @@ function TaskBar({ task, onClose }) {
   )
 }
 
-/* ---------- Danh mục hồ sơ tiêu biểu & chuẩn hóa giao diện cho mọi dự án ---------- */
-// Điểm nổi bật trên thẻ phân hệ: lấy từ dữ liệu thật của phân hệ (không còn danh sách mẫu viết cứng)
-function getModuleHighlights(m, list) {
-  if (!list || !list.length) return []
-  const mapped = list.map((r) => {
-    const label = r[m.title] || r.name || r.title || r.subject || r.fullName || r.code || r.item || 'Bản ghi'
-    const sub = r.date ? fmtDate(r.date) : r.number || r.cohort || r.agency || r.source || ''
-    const status = r[m.status] || r.status || ''
-    const isPending = typeof m.pending === 'function' ? !!m.pending(r) : false
-    return { label, sub, status, isPending, date: r.date || r.updatedAt || '', key: `${label}|${sub}|${status}` }
-  })
-  // Bỏ các dòng trùng tên + trạng thái; ưu tiên việc cần chú ý (trạng thái "xấu" nhất, rồi mới nhất) lên trước
-  const seen = new Set()
-  const uniq = mapped.filter((h) => (seen.has(h.key) ? false : (seen.add(h.key), true)))
-  const TONE_RANK = { danger: 0, warn: 1, info: 2, muted: 3, ok: 4 }
-  const toneRank = (h) => TONE_RANK[STATUS_TONE[h.status] || 'muted'] ?? 3
-  const byUrgency = (a, b) => toneRank(a) - toneRank(b) || b.date.localeCompare(a.date)
-  const attention = uniq.filter((h) => h.isPending).sort(byUrgency)
-  const rest = uniq.filter((h) => !h.isPending).sort(byUrgency)
-  return [...attention, ...rest].slice(0, 3)
+/* Việc thuộc phân hệ nào: theo hạng mục (c10 → Báo cáo tổng hợp) */
+function moduleOfTask(t, mods) {
+  if (t.categoryId === 'c10') return 'report'
+  return mods.find((m) => m.cat === t.categoryId)?.id || null
 }
 
-/* ---------- Trang chủ bàn làm việc chuẩn hóa cho mọi dự án ---------- */
-function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, onOpenFlightWorkflow }) {
-  const { state } = useStore()
+/* Danh sách việc của tôi ngay trong phân hệ – giải thích con số trên menu */
+function MyModuleTasks({ tasks }) {
+  const { openTask } = useUI()
+  const list = [...tasks].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
+  return (
+    <div className="card" style={{ padding: '10px 14px', marginBottom: 12 }}>
+      <b style={{ fontSize: 13 }}>Việc của bạn trong mục này ({list.length})</b>
+      <div style={{ maxHeight: 190, overflowY: 'auto', marginTop: 4 }}>
+        {list.map((t) => (
+          <button key={t.id} type="button" className="mytask-row" onClick={() => openTask(t.id)}>
+            <StatusCircle status={t.status} size={16} />
+            <span className="grow ellipsis">{t.title}</span>
+            <span className={cx('small', isOverdue(t) ? 'late' : 'faint')}>{t.dueDate ? fmtDate(t.dueDate) : 'Chưa có hạn'}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const WINDOW_DAYS = 5
+function recentAndDue(tasks) {
+  const from = addDays(-WINDOW_DAYS)
+  const to = addDays(WINDOW_DAYS)
+  return {
+    done: tasks.filter((t) => t.status === 'done' && t.completedAt && toISODate(t.completedAt) >= from)
+      .sort((a, b) => b.completedAt.localeCompare(a.completedAt)),
+    due: tasks.filter((t) => t.status !== 'done' && t.dueDate && t.dueDate <= to) // gồm cả việc đã quá hạn
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+  }
+}
+
+function BoardTasks({ title, list, users, done }) {
+  const { openTask } = useUI()
+  return (
+    <div>
+      <div className="small faint" style={{ fontSize: 11, fontWeight: 700, marginBottom: 2 }}>{title} ({list.length})</div>
+      {list.length === 0 && <div className="small faint">Không có</div>}
+      <div style={{ maxHeight: 112, overflowY: 'auto' }}>
+        {list.map((t) => {
+          const who = (t.assigneeIds || []).map((i) => users.find((u) => u.id === i)).filter(Boolean)
+          const left = done ? null : daysUntil(t.dueDate)
+          return (
+            <button key={t.id} type="button" className="mytask-row" title={t.title} onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
+              <span className="grow ellipsis">{t.title}</span>
+              <span className={cx('small', !done && left < 0 ? 'late' : 'faint')}>{done ? fmtDate(toISODate(t.completedAt)).slice(0, 5) : left < 0 ? `Quá ${-left} ngày` : left === 0 ? 'Hôm nay' : fmtDate(t.dueDate).slice(0, 5)}</span>
+              {who.length ? <AvatarStack users={who} size={20} max={3} /> : <span className="small faint">Chưa giao</span>}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Bảng phân hệ Bàn làm việc (đầu tab Tiến độ) ---------- */
+export function ModuleBoard({ project }) {
+  const { state, me } = useStore()
+  const { go } = useUI()
+  const [docStudio, setDocStudio] = useState(null)
+  const [flightWorkflowOpen, setFlightWorkflowOpen] = useState(false)
+  const [, setTick] = useState(0)
+  useEffect(() => { const id = setInterval(() => setTick((n) => n + 1), 60000); return () => clearInterval(id) }, []) // qua ngày mới tự tính lại
+  const items = state.items.filter((x) => x.projectId === project.id)
+  const allowedModules = getProjectConfiguredModules(project).filter((m) => canAccessModule(me, m.id, project))
+  const nav = (id) => go(`/projects/${project.id}/work/${id}`)
+  const tasks = state.tasks.filter((t) => t.projectId === project.id && !t.isStream)
+  const others = recentAndDue(tasks.filter((t) => !allowedModules.some((m) => m.id === moduleOfTask(t, allowedModules))))
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -463,16 +511,15 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
           }
           const st = Object.entries(counts).slice(0, 4)
 
-          // Hồ sơ tiêu biểu
-          const highlights = getModuleHighlights(m, list)
+          const { done, due } = recentAndDue(tasks.filter((t) => moduleOfTask(t, allowedModules) === m.id))
 
           // Nút công cụ nhanh
           const customAction = m.id === 'docs' || m.id === 'gl_docs'
-            ? { label: 'Mẫu biểu Word/PDF', icon: 'FileSignature', onClick: () => onOpenDocStudio && onOpenDocStudio({ template: 'missionOrder' }) }
+            ? { label: 'Mẫu biểu Word/PDF', icon: 'FileSignature', onClick: () => setDocStudio({ template: 'missionOrder' }) }
             : m.id === 'trips'
-            ? { label: 'Điều phối vé máy bay', icon: 'PlaneTakeoff', onClick: () => onOpenFlightWorkflow && onOpenFlightWorkflow() }
+            ? { label: 'Điều phối vé máy bay', icon: 'PlaneTakeoff', onClick: () => setFlightWorkflowOpen(true) }
             : m.id === 'gl_trips'
-            ? { label: 'Vé máy bay Pleiku', icon: 'PlaneTakeoff', onClick: () => onOpenFlightWorkflow && onOpenFlightWorkflow() }
+            ? { label: 'Vé máy bay Pleiku', icon: 'PlaneTakeoff', onClick: () => setFlightWorkflowOpen(true) }
             : null
 
           return (
@@ -523,40 +570,10 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
                   </div>
                 )}
 
-                {/* Box Hồ sơ tiêu biểu / Quy trình thực tế */}
-                {highlights.length > 0 ? (
-                  <div className="ws-highlights-box">
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {highlights.map((h, idx) => {
-                        const [toneCol, toneBg] = TONE[STATUS_TONE[h.status] || 'muted'] || ['#5d7275', '#eef3f3']
-                        return (
-                          <div key={idx} className="row between" style={{ fontSize: 12, alignItems: 'center', gap: 8 }}>
-                            <span className="grow ellipsis" style={{ color: 'var(--text)', fontWeight: 400 }} title={`${h.label}${h.sub ? ': ' + h.sub : ''}`}>
-                              {h.label}{h.sub ? <>: <span className="muted">{h.sub}</span></> : ''}
-                            </span>
-                            {h.status && (
-                              <span
-                                className="badge"
-                                style={{
-                                  fontSize: 10,
-                                  padding: '1px 6px',
-                                  flexShrink: 0,
-                                  color: toneCol,
-                                  background: toneBg,
-                                  fontWeight: 600,
-                                }}
-                              >
-                                {h.status}
-                              </span>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="small faint" style={{ padding: '6px 0' }}>Chưa có {m.item || 'bản ghi'} nào.</div>
-                )}
+                <div className="ws-highlights-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <BoardTasks title="Đã xong · 5 ngày qua" list={done} users={state.users} done />
+                  <BoardTasks title="Cần xong · 5 ngày tới" list={due} users={state.users} />
+                </div>
               </div>
 
               {/* Chân Thẻ: Công cụ nhanh (nếu có) + Nút Mở phân hệ */}
@@ -602,7 +619,20 @@ function Home({ project, items, nav, allowedModules = MODULES, onOpenDocStudio, 
             </div>
           )
         })}
+        {(others.done.length > 0 || others.due.length > 0) && (
+          <div className="card ws-card" style={{ cursor: 'default' }}>
+            <div className="ws-card-main">
+              <h3 style={{ fontSize: 15, margin: '0 0 10px' }}>Công việc khác</h3>
+              <div className="ws-highlights-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <BoardTasks title="Đã xong · 5 ngày qua" list={others.done} users={state.users} done />
+                <BoardTasks title="Cần xong · 5 ngày tới" list={others.due} users={state.users} />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+      {docStudio && <ErrorBoundary><DocTemplateStudio initialTemplate={docStudio.template} initialItem={docStudio.item} project={project} onClose={() => setDocStudio(null)} /></ErrorBoundary>}
+      {flightWorkflowOpen && <ErrorBoundary><FlightLogisticsWorkflow project={project} onClose={() => setFlightWorkflowOpen(false)} onOpenDocStudio={setDocStudio} /></ErrorBoundary>}
     </div>
   )
 }

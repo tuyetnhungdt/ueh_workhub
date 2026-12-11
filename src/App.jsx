@@ -4,7 +4,7 @@ import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from 
 import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
 import { Avatar, Icon, Modal } from './components/ui.jsx'
 import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
-import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode } from './lib/utils.js'
+import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText } from './lib/utils.js'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import MyTasks from './pages/MyTasks.jsx'
@@ -278,7 +278,7 @@ function Notifications({ onSelectReminder }) {
   const rows = useMemo(() => {
     const a1 = acts.map((a) => ({
       kind: 'act', id: a.id, createdAt: a.createdAt, read: readActIds.has(a.id),
-      user: state.users.find((u) => u.id === a.userId), text: a.text, code: projCode(a.projectId),
+      user: state.users.find((u) => u.id === a.userId), text: cleanActText(a.text), code: projCode(a.projectId),
       onClick: () => { markActRead(a.id); gotoAct(a); setOpen(false) },
       onMarkRead: () => markActRead(a.id),
     }))
