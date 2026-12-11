@@ -1,14 +1,17 @@
 // Bố cục biểu mẫu nhập liệu theo từng phân hệ: nhóm trường thành các mục đánh số
 // và bổ sung quy tắc kiểm tra (số nguyên, giới hạn, không vượt quá trường khác…).
+import { ROW_BREAK } from '../components/SmartForm.jsx'
+
 const WIDE = ['checklist', 'file', 'long']
 
 export const FORM_SECTIONS = {
   exams: [
     ['Thông tin kỳ thi', ['course', 'examType', 'className', 'date', 'start', 'room', 'proctor', 'count', 'status']],
-    ['Đề thi & phòng thi', ['paperStatus', 'paperCopies', 'roomStatus'], 5],
+    // ngắt hàng trước "Phòng thi" để mục này có 2 hàng, cao bằng mục "Chấm thi (Rennes)" bên cạnh
+    ['Đề thi & phòng thi', ['paperStatus', 'paperCopies', ROW_BREAK, 'roomStatus'], 5],
     ['Chấm thi (Rennes)', ['grader', 'sendMethod', 'scriptsSentAt', 'scriptsCount', 'gradesReceivedAt'], 7],
-    ['Duyệt & công bố điểm', ['councilStatus', 'councilDate', 'publishedAt'], 4],
-    ['Tiến độ, file & ghi chú', ['steps', 'files', 'note'], 8],
+    ['Duyệt & công bố điểm', ['councilStatus', 'councilDate', 'publishedAt'], 5],
+    ['Tiến độ, file & ghi chú', ['steps', 'files', 'note']],
   ],
   lecturers: [
     ['Thông tin giảng viên', ['fullName', 'side', 'academicTitle', 'dob', 'email', 'phone', 'specialization']],
@@ -80,13 +83,24 @@ export function buildSections(m) {
     const out = def.map(([title, keys, width]) => ({
       title,
       width: width || 12, // bề rộng mục / 12 cột: 2 mục cộng lại = 12 thì nằm chung 1 hàng (5+7, 4+8, 6+6…)
-      fields: keys.filter((k) => byKey[k] && !seen.has(k) && seen.add(k)).map((k) => withRules(byKey[k])),
+      fields: keys.flatMap((k) => {
+        if (k === ROW_BREAK) return [{ __break: true }]
+        if (!byKey[k] || seen.has(k)) return []
+        seen.add(k)
+        return [withRules(byKey[k])]
+      }),
     })).filter((s) => s.fields.length)
     const rest = m.fields.filter((fd) => !seen.has(fd.k)).map(withRules)
     if (rest.length) {
       const last = out[out.length - 1]
       const plain = rest.filter((fd) => !WIDE.includes(fd.type))
-      if (plain.length) out.splice(Math.max(0, out.length - 1), 0, { title: 'Thông tin khác', fields: plain })
+      if (plain.length) {
+        // tự ghép đôi "Thông tin khác" với mục đứng ngay trước nó nếu mục đó đã có bề rộng <12
+        // (vd: mục "Duyệt & công bố điểm" rộng 5 → "Thông tin khác" rộng 7, 2 mục nằm chung 1 hàng)
+        const prevW = out[out.length - 2]?.width
+        const w = prevW && prevW < 12 ? 12 - prevW : 12
+        out.splice(Math.max(0, out.length - 1), 0, { title: 'Thông tin khác', width: w, fields: plain })
+      }
       const wide = rest.filter((fd) => WIDE.includes(fd.type))
       if (wide.length) last.fields.push(...wide)
     }
