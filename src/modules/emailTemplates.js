@@ -1,6 +1,6 @@
 /**
  * Thư viện Mẫu Email Thông báo & Nhắc việc Hành chính
- * Chuẩn hóa nhận diện UEH-ISB, hỗ trợ song ngữ (Anh - Việt)
+ * Chuẩn hóa nhận diện Khoa Tài chính UEH, hỗ trợ song ngữ (Anh - Việt)
  */
 
 export const EMAIL_TEMPLATES = {
@@ -8,19 +8,19 @@ export const EMAIL_TEMPLATES = {
     id: 'grade_reminder',
     name: 'Nhắc hạn nộp bảng điểm học phần',
     category: 'academic',
-    subjectPattern: '[UEH-ISB] Nhắc hạn nộp bảng điểm học phần [HỌC PHẦN] - Lớp [LỚP]',
+    subjectPattern: '[Khoa Tài chính UEH] Nhắc hạn nộp bảng điểm học phần [HỌC PHẦN] - Lớp [LỚP]',
     build({
       lecturerName = 'Prof. Franck Martin',
       courseName = 'Kinh tế lượng tài chính và Mô hình hóa tài chính',
-      className = 'ISB-K51-01',
+      className = 'K51 · FBDPF1',
       deadline = '18/11/2026',
       portalUrl = 'https://ueh-workhub.vercel.app/#/projects/p1/work?module=grades',
       coordinatorName = 'ThS. Nguyễn Văn Thiện Tâm',
-      coordinatorTitle = 'Nhân sự chính Điều phối Học vụ UEH-ISB',
+      coordinatorTitle = 'Nhân sự chính Điều phối Học vụ Khoa Tài chính',
       coordinatorEmail = 'tamnvt@ueh.edu.vn',
       coordinatorPhone = '(+84) 28 3920 9999',
     }) {
-      const subject = `[UEH-ISB] Nhắc hạn nộp bảng điểm học phần ${courseName} - Lớp ${className}`
+      const subject = `[Khoa Tài chính UEH] Nhắc hạn nộp bảng điểm học phần ${courseName} - Lớp ${className}`
       const html = `
 <!DOCTYPE html>
 <html>
@@ -45,12 +45,12 @@ export const EMAIL_TEMPLATES = {
 <body>
   <div class="container">
     <div class="header">
-      <h2>UEH – VIỆN ISB · BAN ĐÀO TẠO QUỐC TẾ</h2>
+      <h2>UEH – KHOA TÀI CHÍNH · BAN ĐÀO TẠO QUỐC TẾ</h2>
       <p>Chương trình Cử nhân Song bằng UEH – Université de Rennes</p>
     </div>
     <div class="content">
       <p>Kính gửi <b>${lecturerName}</b> / <i>Dear Professor ${lecturerName}</i>,</p>
-      <p>Ban Đào tạo Quốc tế UEH-ISB xin gửi lời chào trân trọng và cảm ơn Thầy/Cô đã hoàn thành đợt giảng dạy học phần vừa qua.</p>
+      <p>Ban Đào tạo Quốc tế Khoa Tài chính UEH xin gửi lời chào trân trọng và cảm ơn Thầy/Cô đã hoàn thành đợt giảng dạy học phần vừa qua.</p>
       
       <div class="alert-box">
         ⏰ <b>THỜI HẠN NỘP BẢNG ĐIỂM / GRADE SUBMISSION DEADLINE:</b><br>
@@ -77,7 +77,7 @@ export const EMAIL_TEMPLATES = {
       <span style="font-size: 12.5px; color: #64748b;">${coordinatorTitle}<br>Email: ${coordinatorEmail} · Hotline: ${coordinatorPhone}</span></p>
     </div>
     <div class="footer">
-      Văn phòng Viện ISB – Đại học Kinh tế TP. Hồ Chí Minh (UEH)<br>
+      Văn phòng Khoa Tài chính – Đại học Kinh tế TP. Hồ Chí Minh (UEH)<br>
       17 Phạm Ngọc Thạch, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh · Website: isb.edu.vn
     </div>
   </div>
@@ -98,11 +98,11 @@ export const EMAIL_TEMPLATES = {
       courses = 'Kinh tế lượng chuỗi thời gian',
       deadline = '25/11/2026',
       coordinatorName = 'Võ Thanh Tùng',
-      coordinatorTitle = 'Chuyên viên Hậu cần & Nhân sự UEH-ISB',
+      coordinatorTitle = 'Chuyên viên Hậu cần & Nhân sự Khoa Tài chính',
       coordinatorEmail = 'thanhtung@ueh.demo',
       coordinatorPhone = '(+84) 903 123 456',
     }) {
-      const subject = `[UEH-ISB] Nhắc hoàn thiện hồ sơ & Ký Hợp đồng thỉnh giảng - ${lecturerName}`
+      const subject = `[Khoa Tài chính UEH] Nhắc hoàn thiện hồ sơ & Ký Hợp đồng thỉnh giảng - ${lecturerName}`
       const html = `
 <!DOCTYPE html>
 <html>
@@ -166,7 +166,7 @@ export const EMAIL_TEMPLATES = {
       coordinatorName = 'Võ Thanh Tùng',
       coordinatorPhone = '(+84) 903 123 456',
     }) {
-      const subject = `[UEH-ISB] Thông tin Đón tiễn Sân bay & Khách sạn - GV ${lecturerName}`
+      const subject = `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay & Khách sạn - GV ${lecturerName}`
       const html = `
 <!DOCTYPE html>
 <html>
@@ -188,7 +188,7 @@ export const EMAIL_TEMPLATES = {
     </div>
     <div class="content">
       <p>Kính gửi <b>${lecturerName}</b> / <i>Dear Professor ${lecturerName}</i>,</p>
-      <p>Ban Hậu cần UEH-ISB xin gửi thông tin chi tiết về chuyến bay, xe đón tiễn và khách sạn cho đợt công tác sắp tới:</p>
+      <p>Ban Hậu cần Khoa Tài chính UEH xin gửi thông tin chi tiết về chuyến bay, xe đón tiễn và khách sạn cho đợt công tác sắp tới:</p>
 
       <div class="card">
         <h4 style="margin: 0 0 8px; color: #0369a1;">✈️ Chuyến bay đến & Đón sân bay Tân Sơn Nhất:</h4>
@@ -213,7 +213,7 @@ export const EMAIL_TEMPLATES = {
 
       <p style="margin-top: 24px;">Trân trọng,<br>
       <b>${coordinatorName}</b><br>
-      Ban Hậu cần & Đón tiếp Đoàn quốc tế · UEH-ISB</p>
+      Ban Hậu cần & Đón tiếp Đoàn quốc tế · Khoa Tài chính UEH</p>
     </div>
   </div>
 </body>

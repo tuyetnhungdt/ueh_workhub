@@ -203,7 +203,7 @@ export function extractAutoFillData(item = {}, allItems = [], users = []) {
   // Học phần & lớp
   const courseName = trip?.course || item.course || 'Tiền tệ, Ngân hàng và Thị trường tài chính'
   const courseCode = item.courseCode || (courseName.includes('Kinh tế vĩ mô') ? 'RN-S3-02' : 'RN-S3-01')
-  const className = trip?.className || item.className || 'ISB-K51-01'
+  const className = trip?.className || item.className || 'K51 · FBDPF1'
   const cohort = item.cohort || 'K51'
   const teachHours = trip?.teachHours || item.teachHours || 30
 
@@ -286,7 +286,7 @@ export function renderTemplateHtml(templateId, data = {}) {
       <div style="width:48%">
         <div style="font-size:11.5pt">${esc(orgTop)}</div>
         <div style="font-weight:bold;font-size:12pt">${esc(orgMain)}</div>
-        <div style="font-style:italic;font-size:11.5pt;margin-top:2px">Số: <b>${esc(docNo || '……/PĐN-ISB')}</b></div>
+        <div style="font-style:italic;font-size:11.5pt;margin-top:2px">Số: <b>${esc(docNo || '……/PĐN-KTC')}</b></div>
       </div>
       <div style="width:52%">
         <div style="font-weight:bold;font-size:12pt">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
@@ -302,7 +302,7 @@ export function renderTemplateHtml(templateId, data = {}) {
 
   if (templateId === 'flightReq') {
     return `
-      ${headerHtml('ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH', 'KHOA TÀI CHÍNH – VIỆN ISB', data.docNumber)}
+      ${headerHtml('ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH', 'KHOA TÀI CHÍNH', data.docNumber)}
       <h1 style="font-size:15pt;text-align:center;text-transform:uppercase;margin:20px 0 4px">PHIẾU ĐỀ NGHỊ ĐẶT VÉ MÁY BAY</h1>
       <div style="text-align:center;font-style:italic;font-size:11.5pt;margin-bottom:16px">(Phục vụ giảng viên quốc tế giảng dạy chương trình cử nhân song bằng UEH – Université de Rennes)</div>
       
@@ -418,7 +418,7 @@ export function renderTemplateHtml(templateId, data = {}) {
       <p style="font-size:12pt;font-style:italic;line-height:1.45;margin:8px 0">
         - Căn cứ Biên bản ghi nhớ hợp tác (MOA) ký kết giữa Đại học Kinh tế TP. Hồ Chí Minh và Université de Rennes;<br>
         - Căn cứ Kế hoạch đào tạo và thỏa thuận phân công giảng dạy năm học 2026–2027;<br>
-        - Xét đề nghị của Trưởng Khoa Tài chính và Viện trưởng Viện ISB,
+        - Xét đề nghị của Trưởng Khoa Tài chính,
       </p>
 
       <p style="font-weight:bold;text-align:center;font-size:13pt;margin:16px 0">HIỆU TRƯỞNG ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH QUYẾT ĐỊNH:</p>
