@@ -485,7 +485,7 @@ function Profile({ l, onEdit, onSave, projectId }) {
         </div>
         <div className="card card-pad">
           <h4 className="lec-h"><L.FileSignature size={16} />Hợp đồng & thanh toán</h4>
-          <div className="row" style={{ gap: 20, alignItems: 'flex-start' }}>
+          <div className="row contract-pay-row" style={{ gap: 20, alignItems: 'flex-start' }}>
             <div className="grow" style={{ minWidth: 0 }}>
               <Row k="Số HĐ" v={l.contractNo} />
               <Row k="Thời hạn" v={l.contractFrom && `${fmtDate(l.contractFrom)} → ${fmtDate(l.contractTo)}`} />

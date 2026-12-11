@@ -53,6 +53,17 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .board { grid-template-columns: minmax(0, 1fr); overflow-x: visible; }
   .col { min-height: 0; }
 
+  /* Kanban theo đầu mục (swimlane): 4 cột trạng thái xếp dọc thay vì lướt ngang; tên đầu mục xuống dòng thay vì cắt chữ */
+  .board-wrap { overflow-x: visible; padding-bottom: 0; }
+  .board-inner { min-width: 0; }
+  .board-top-headers { display: none; }
+  .board-swimlane-header { flex-wrap: wrap; padding: 10px 12px; gap: 6px 10px; }
+  .board-swimlane-header .nm.ellipsis { white-space: normal; overflow: visible; text-overflow: clip; flex: 1 1 100%; order: 1; }
+  .board-swimlane-body { padding: 10px; }
+  .board-swimlane-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .board-cell { min-height: 0; }
+  .board-cell[data-label]::before { content: attr(data-label); font-weight: 700; font-size: 11.5px; color: var(--muted); }
+
   /* tab, bộ lọc, nút: tự xuống dòng */
   .tabs { flex-wrap: wrap; overflow-x: visible; gap: 0; }
   .row.wrap > .tabs, .row > .tabs.grow { flex: 1 1 100%; }
@@ -69,9 +80,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
   /* bàn làm việc: menu phân hệ dạng lưới chip */
   .ws-nav { flex-direction: row; flex-wrap: wrap; overflow: visible; gap: 4px; padding: 6px; }
-  .ws-link { flex: 1 1 46%; padding: 7px 8px; font-size: 12px; }
+  .ws-link { flex: 1 1 46%; padding: 7px 8px; font-size: 12px; align-items: flex-start; }
+  .ws-link .ellipsis { white-space: normal; overflow: visible; text-overflow: clip; }
   .ws-nav > .small { display: none; }
   .rec-link, .doc-bar, .bulkbar { font-size: 12.5px; }
+
+  /* hồ sơ giảng viên: hợp đồng & thanh toán gộp về 1 cột, 2 cột quá hẹp trên điện thoại */
+  .contract-pay-row { flex-wrap: wrap; }
+  .contract-pay-row > .grow { flex: 1 1 100%; }
+
+  /* dự án đang tham gia (Tổng quan): tên dự án xuống dòng thay vì cắt chữ, avatar dồn xuống dưới */
+  .dash-proj-row { flex-wrap: wrap; }
+  .dash-proj-row > .grow { flex: 1 1 calc(100% - 46px); }
+  .dash-proj-row .row.between { flex-wrap: wrap; row-gap: 2px; }
+  .dash-proj-row .row.between b.ellipsis { white-space: normal; overflow: visible; max-width: none; flex: 1 1 auto; }
+  .dash-proj-row .avatars { order: 1; margin-left: 46px; }
 
   /* dự án */
   .proj-header { padding: 14px; gap: 12px; }
@@ -321,6 +344,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .modal-body > .approve-bar { margin: -14px -14px 0; border-radius: 0; border-width: 0 0 2px; }
   .tbl-grouped tr.grp-row { padding: 0; }
   .tbl-grouped tr.grp-row td { flex: 1 1 100%; white-space: normal; display: flex !important; align-items: center; gap: 4px; }
+  /* tiêu đề nhóm (Bàn làm việc): icon + tên + badge xuống dòng thay vì tràn ngang, không bị cắt chữ */
+  .grp-row.ws-grp-row td { display: flex !important; width: 100% !important; box-sizing: border-box; padding: 10px 12px !important; }
+  .grp-row.ws-grp-row td > div, .grp-row.ws-grp-row td > div > div { flex-wrap: wrap !important; row-gap: 4px !important; min-width: 0; width: 100%; }
+  .grp-row.ws-grp-row b { white-space: normal !important; }
   .cal .cell.wk-empty { min-height: 34px; }
   .cal .cell { min-height: 34px; }
 }

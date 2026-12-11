@@ -636,6 +636,7 @@ export function BoardView({ project, tasks, onOpen }) {
                         return (
                           <div
                             key={s.id}
+                            data-label={s.label}
                             className={cx('board-cell', isOver && 'over')}
                             onDragOver={(e) => { e.preventDefault(); setOver(cellKey) }}
                             onDragLeave={() => setOver(null)}
@@ -689,6 +690,7 @@ export function BoardView({ project, tasks, onOpen }) {
                       return (
                         <div
                           key={s.id}
+                          data-label={s.label}
                           className={cx('board-cell', isOver && 'over')}
                           onDragOver={(e) => { e.preventDefault(); setOver(cellKey) }}
                           onDragLeave={() => setOver(null)}
