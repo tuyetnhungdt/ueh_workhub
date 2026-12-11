@@ -1,0 +1,7 @@
+/* người đang online: vòng tròn đại diện bên trái ô tìm kiếm */
+.presence { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.presence-av { position: relative; padding: 2px; border: 2px solid var(--teal-600); border-radius: 50%; background: #fff; line-height: 0; cursor: pointer; }
+.presence-av:hover { border-color: var(--orange-500); }
+.presence-av i { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--success); border: 2px solid #fff; }
+.presence-more { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 4px; }
+@media (max-width: 640px) { .presence-av:nth-child(n+4) { display: none; } }

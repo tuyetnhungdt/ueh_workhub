@@ -31,6 +31,7 @@ import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, Sess
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
+import { setWhere } from '../lib/where.js'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -873,6 +874,28 @@ function DocCard({ r, isDone, onOpen }) {
   )
 }
 
+// Ai phụ trách một hồ sơ: người được gán trên hồ sơ → người nhận việc gắn với hồ sơ → người phụ trách phân hệ
+function OwnerPick({ r }) {
+  const { state, saveItem } = useStore()
+  const project = state.projects.find((p) => p.id === r.projectId)
+  const mod = MODULE[r.module]
+  if (!project || !mod) return null
+  const people = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
+  const linked = state.tasks.find((t) => t.projectId === project.id && t.status !== 'done' && t.links?.[mod.id] === r.id && t.assigneeIds?.length)
+  const fallbackId = linked?.assigneeIds[0] || project.assistantAssignments?.[mod.cat] || project.categories.find((c) => c.id === mod.cat)?.ownerId
+  const user = people.find((u) => u.id === (r.owner || fallbackId))
+  return (
+    <label className="owner-pick" onClick={(e) => e.stopPropagation()} title={r.owner ? 'Người được giao hồ sơ này' : linked ? 'Người nhận công việc gắn với hồ sơ' : 'Người phụ trách chung của phân hệ'}>
+      {user ? <Avatar user={user} size={18} /> : <L.UserPlus size={14} />}
+      <span>{user ? user.name : 'Chưa giao'}</span>
+      <select aria-label="Người phụ trách" value={r.owner || ''} onChange={(e) => saveItem(project.id, r.module, { id: r.id, owner: e.target.value }, `người phụ trách ${mod.item}`)}>
+        <option value="">Theo phân công chung</option>
+        {people.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function ExamCard({ r, isDone, onOpen }) {
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / điều phối kỳ thi">
@@ -894,6 +917,7 @@ function ExamCard({ r, isDone, onOpen }) {
         <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
 
+      {!isDone && <OwnerPick r={r} />}
       <div className="wc-foot">
         <span className="small muted">Đề thi</span>
         {r.paperStatus ? <Pill v={r.paperStatus} /> : <span className="small faint">—</span>}
@@ -916,6 +940,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
         </div>
         {m.status && r[m.status] && <Pill v={r[m.status]} />}
       </div>
+      {!isDone && m.recordWork && <OwnerPick r={r} />}
       {r.note && <div className="small muted ellipsis" title={r.note}>{r.note}</div>}
       {fileCount > 0 && <div className="wc-foot"><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
@@ -923,7 +948,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
 }
 
 function StudentCard({ r, isDone, onOpen }) {
-  const phase2 = r.phase2 || (r.credits >= 60 ? 'Đủ điều kiện' : 'Chờ xét')
+  const phase2 = r.phase2 || (r.credits >= 60 ? 'Đủ điều kiện' : '—')
   // Nhãn có tiêu đề ngắn, màu theo trạng thái
   const Tag = ({ label, v }) => {
     const [c, bg] = TONE[STATUS_TONE[v] || 'muted']
@@ -941,7 +966,7 @@ function StudentCard({ r, isDone, onOpen }) {
             <div className="wc-sub" title={[r.studentId, r.className, r.cohort, r.yearLevel].filter(Boolean).join(' · ')}>{[r.studentId, r.className].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
-        <Pill v={r.academicStatus || 'Đang học'} />
+        {r.academicStatus && <Pill v={r.academicStatus} />}
       </div>
 
       <div className="wc-line">
@@ -954,15 +979,15 @@ function StudentCard({ r, isDone, onOpen }) {
       </div>
 
       <div className="wc-kv">
-        <span>Học phí <b>{money(r.tuitionPaid || r.tuitionAmount || 35000000)} ₫</b></span>
-        <span>Tín chỉ <b>{r.credits || 60} TC</b></span>
-        <span>Tiếng Anh <b title={r.englishLevel}>{r.englishLevel || 'B2'}</b></span>
-        <span>Chuẩn B2 <b>{r.b2Status || 'Đạt chuẩn'}</b></span>
+        <span>Học phí <b>{r.tuitionPaid || r.tuitionAmount ? `${money(r.tuitionPaid || r.tuitionAmount)} ₫` : '—'}</b></span>
+        <span>Tín chỉ <b>{r.credits ? `${r.credits} TC` : '—'}</b></span>
+        <span>Tiếng Anh <b title={r.englishLevel}>{r.englishLevel || '—'}</b></span>
+        <span>Chuẩn B2 <b>{r.b2Status || '—'}</b></span>
       </div>
 
       <div className="wc-tags">
-        <Tag label="Học phí" v={r.tuitionStatus || 'Đã đóng'} />
-        <Tag label="TK Rennes" v={r.accountStatus || 'Chưa cấp'} />
+        <Tag label="Học phí" v={r.tuitionStatus || '—'} />
+        <Tag label="TK Rennes" v={r.accountStatus || '—'} />
         <Tag label="GĐ 2" v={phase2} />
       </div>
     </div>
@@ -1243,7 +1268,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1264,7 +1289,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1394,6 +1419,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     return null
   })
   const [pendingOnly, setPendingOnly] = useState(false)
+  // cho người cùng online biết mình đang ở tab nào, mở hồ sơ nào
+  useEffect(() => { setWhere({ view, item: edit?.id }) }, [view, edit?.id])
+  useEffect(() => () => setWhere({ view: undefined, item: undefined }), [])
   // mở bản ghi theo liên kết ?item=<id> (từ khung "Liên kết dữ liệu")
   useEffect(() => {
     const onHash = () => {
@@ -1618,7 +1646,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
               title={pendingOnly ? 'Đang lọc các mục cần xử lý. Bấm để hiển thị toàn bộ (xem full)' : 'Bấm để chỉ lọc các mục cần xử lý'}
             >
               <L.ListTodo size={14} />
-              {`Cần xử lý (${pendingCount})`}
+              {`Hồ sơ chưa xong (${pendingCount})`}
             </button>
           )
         })()}
@@ -1716,9 +1744,11 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr ? removeMail : null} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
-        : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
         : m.special === 'trips' && view === 'Hồ sơ giấy tờ' ? <DocMatrix rows={rows} onOpen={setEdit} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
-        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        : (view === 'Thẻ chuyến' || m.special === 'trips') ? <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
+          <TripCards rows={rows} onOpen={setEdit} project={project} lecturers={store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers')} />
+        </div>
         : view === 'Xét bằng Rennes' ? <Eligibility rows={isGradesTab ? rows : gradeItems} students={store.state.items.filter((x) => x.projectId === project.id && x.module === 'students')} pendingOnly={pendingOnly} totalItems={gradeItems.length} onClearPending={() => setPendingOnly(false)} />
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
@@ -1825,6 +1855,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                                 }}
                               >
                                 <Cell m={m} f={f} r={r} users={state.users} />
+                                {isTitle && !isDone && activeM.recordWork && !activeM.fields.some((x) => x.k === 'owner') && <div><OwnerPick r={r} /></div>}
                               </td>
                             )
                           })}
@@ -2072,39 +2103,29 @@ function TripDocTable({ trip, lecFiles, preview, row, remover, viewer }) {
   const rest = own.filter((o) => !used.has(o.key))
   if (rest.length) rows.push({ k: 'other', label: 'Khác', files: rest, state: 'ok' })
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '')
-  const cell = { padding: '6px 8px', borderBottom: '1px solid var(--border)', verticalAlign: 'middle' }
-  const head = { ...cell, textAlign: 'left', fontWeight: 500, color: 'var(--muted)', whiteSpace: 'nowrap' }
   const icon = (r) => r.state === 'na' ? <span className="faint" title="Không cần">—</span>
     : r.state === 'missing' ? <span title="Chưa có tệp" style={{ color: '#c62828', display: 'inline-flex' }}><L.X size={16} /></span>
     : r.state === 'stale' ? <span title="Tệp cũ, cần tải bản mới" style={{ color: '#b45309', display: 'inline-flex' }}><L.RefreshCw size={14} /></span>
     : <span style={{ color: 'var(--success)', display: 'inline-flex' }}><L.Check size={16} /></span>
+  // mỗi loại giấy tờ là một ô, xếp nhiều cột để không bỏ trống chiều ngang
   return (
-    <div className="doc-table" style={{ border: '1px solid var(--border)', borderRadius: 10, overflowX: 'auto', background: '#fff' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, tableLayout: 'fixed', minWidth: 520 }}>
-        <thead><tr>
-          <th style={{ ...head, width: 160 }}>Giấy tờ</th>
-          <th style={{ ...head, width: 120, textAlign: 'center' }}>{trip.teachFrom ? `Đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Đợt này'}</th>
-          <th style={head}>Tệp</th>
-        </tr></thead>
-        <tbody>
-          {rows.map((r) => {
-            const open = r.files.find((o) => o.key === preview)
-            return (
-              <Fragment key={r.k}>
-                <tr>
-                  <td style={cell}>{r.label}</td>
-                  <td style={{ ...cell, textAlign: 'center' }}>{icon(r)}</td>
-                  <td style={cell}>
-                    {r.files.length ? r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>) : <span className="faint">—</span>}
-                  </td>
-                </tr>
-                {open && <tr><td colSpan={3} style={cell}>{viewer(open.x)}</td></tr>}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="small muted">{trip.teachFrom ? `Giấy tờ của đợt ${dm(trip.teachFrom)}${trip.teachTo ? '–' + dm(trip.teachTo) : ''}` : 'Giấy tờ của đợt này'}</div>
+      <div className="doc-grid">
+        {rows.map((r) => {
+          const open = r.files.find((o) => o.key === preview)
+          return (
+            <Fragment key={r.k}>
+              <div className={cx('doc-cell', r.state)}>
+                <div className="doc-cell-h">{icon(r)}<b>{r.label}</b>{!r.files.length && <span className="faint small">Chưa có tệp</span>}</div>
+                {r.files.map((o) => <div key={o.key}>{row(o.x, o.key, o.shared ? null : remover(o.x, o.i, o.key), o.shared ? 'Hồ sơ giảng viên' : '')}</div>)}
+              </div>
+              {open && <div className="doc-view">{viewer(open.x)}</div>}
+            </Fragment>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -3667,6 +3688,7 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
                           <b>{r.examType || 'Kỳ thi'}</b>
                           <div className="small muted">{r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'}</div>
                           {r.status && <div className="small faint">{r.status}</div>}
+                          {!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}
                         </div>
                         <ol className="exam-steps">
                           {stage(r).map((x, i) => (
