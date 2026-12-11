@@ -81,6 +81,9 @@ i.lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 .g-day.we b { color: #9aaaac; }
 .g-day.today { background: var(--orange-600); color: #fff; border-radius: 8px; }
 .g-day.today b { color: #fff; }
+/* Thang (thang): cot rat hep (~1%/ngay) nen chi danh dau dau thang, nhan chu thang tran ra ngoai o, khong doi layout */
+.g-day.month { overflow: visible; border-right: 1px solid var(--border); }
+.g-month-label { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; text-transform: capitalize; z-index: 1; }
 .g-dot { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--teal-500); }
 .g-day.today .g-dot { background: #fff; }
 .g-body { position: relative; }
