@@ -6,7 +6,7 @@ import { useUI } from '../App.jsx'
 import { BoardView, TimelineView } from '../components/TaskViews.jsx'
 import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
-import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, timeAgo, cleanActText, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
+import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, cleanActText, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
 import ProjectForm from '../components/ProjectForm.jsx'
 import Workspace, { ModuleBoard } from '../modules/Workspace.jsx'
 import WorkflowsView from '../components/WorkflowsView.jsx'
@@ -225,11 +225,14 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
   )
 }
 
+// Giờ tuyệt đối "HH:mm" (ngày đã có ở tiêu đề nhóm nên chỉ cần giờ:phút)
+const actClock = (iso) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+
 function ActivityTab({ p }) {
   const { state } = useStore()
   const { openTask, go } = useUI()
-  const [n, setN] = useState(40)
   const [kind, setKind] = useState('all')
+  const [dayIdx, setDayIdx] = useState(0) // 0 = ngày có hoạt động gần nhất
   const all = state.activities.filter((a) => a.projectId === p.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   // lọc theo loại đối tượng: công việc hoặc từng phân hệ
   const kinds = useMemo(() => {
@@ -239,8 +242,16 @@ function ActivityTab({ p }) {
   }, [all])
   const kindName = (k) => (k === 'task' ? 'Công việc' : k === 'other' ? 'Khác' : MODULE[k]?.name || k)
   const list = kind === 'all' ? all : all.filter((a) => (a.module || (a.taskId ? 'task' : 'other')) === kind)
-  const groups = {}
-  list.slice(0, n).forEach((a) => { const d = (a.createdAt || '').slice(0, 10); if (d) (groups[d] ||= []).push(a) })
+  // Danh sách các ngày có hoạt động (mới nhất trước), chỉ xem từng ngày một + nút lùi/tiến
+  const days = useMemo(() => [...new Set(list.map((a) => (a.createdAt || '').slice(0, 10)).filter(Boolean))], [list])
+  const curDay = days[Math.min(dayIdx, days.length - 1)]
+  const dayItems = list.filter((a) => (a.createdAt || '').slice(0, 10) === curDay)
+  // Trong 1 ngày: mỗi người 1 card riêng, hoạt động mới nhất của người đó lên trước
+  const byUser = useMemo(() => {
+    const map = new Map()
+    dayItems.forEach((a) => { if (!map.has(a.userId)) map.set(a.userId, []); map.get(a.userId).push(a) })
+    return [...map.entries()].map(([uid, acts]) => ({ user: state.users.find((x) => x.id === uid), acts }))
+  }, [dayItems, state.users])
   const fieldName = (mod, k) => MODULE[mod]?.fields?.find((f) => f.k === k)?.label || k
   const openAct = (a) => {
     if (a.taskId && state.tasks.some((t) => t.id === a.taskId)) return openTask(a.taskId)
@@ -250,39 +261,52 @@ function ActivityTab({ p }) {
     <div className="card card-pad">
       <div className="row between wrap" style={{ gap: 10, marginBottom: 14 }}>
         <div className="small muted"><L.Lock size={13} style={{ verticalAlign: -2 }} /> Nhật ký chỉ ghi thêm, không ai sửa hoặc xóa được. Mỗi lần lưu ghi rõ từng ô: giá trị cũ → mới.</div>
-        <select className="select sm" style={{ maxWidth: 260 }} value={kind} onChange={(e) => { setKind(e.target.value); setN(40) }}>
+        <select className="select sm" style={{ maxWidth: 260 }} value={kind} onChange={(e) => { setKind(e.target.value); setDayIdx(0) }}>
           <option value="all">Tất cả loại ({all.length})</option>
           {kinds.map(([k, c]) => <option key={k} value={k}>{kindName(k)} ({c})</option>)}
         </select>
       </div>
-      {Object.entries(groups).map(([d, items]) => (
-        <div key={d}>
-          <div className="section-title" style={{ marginTop: 10 }}>{fmtDate(d)}</div>
-          <ul className="feed">
-            {items.map((a) => {
-              const u = state.users.find((x) => x.id === a.userId)
-              const ok = (a.taskId && state.tasks.some((t) => t.id === a.taskId)) || (a.itemId && state.items.some((x) => x.id === a.itemId))
-              return (
-                <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)}>
-                  <Avatar user={u} size={30} />
-                  <div style={{ minWidth: 0 }}>
-                    <div className="txt"><b>{u?.name}</b> {cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
-                    {a.changes?.length > 0 && (
-                      <ul className="act-diff">
-                        {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{c.from}</s><L.ArrowRight size={11} /><b>{c.to}</b></li>)}
-                        {a.changes.length > 8 && <li className="faint">+{a.changes.length - 8} ô khác</li>}
-                      </ul>
-                    )}
-                    <div className="when">{timeAgo(a.createdAt)}</div>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
-      {!list.length && <Empty text="Chưa có hoạt động" />}
-      {list.length > n && <button className="btn" onClick={() => setN(n + 40)}>Xem thêm</button>}
+
+      {!days.length ? <Empty text="Chưa có hoạt động" /> : (
+        <>
+          <div className="row between" style={{ marginBottom: 14, gap: 8 }}>
+            <button className="iconbtn" disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx((i) => Math.min(days.length - 1, i + 1))} title="Ngày trước" aria-label="Ngày trước"><L.ChevronLeft size={18} /></button>
+            <b>{fmtDate(curDay)}{dayIdx === 0 && <span className="small muted" style={{ fontWeight: 400, marginLeft: 6 }}>· gần nhất</span>}</b>
+            <button className="iconbtn" disabled={dayIdx <= 0} onClick={() => setDayIdx((i) => Math.max(0, i - 1))} title="Ngày sau" aria-label="Ngày sau"><L.ChevronRight size={18} /></button>
+          </div>
+
+          <div className="stack" style={{ gap: 12 }}>
+            {byUser.map(({ user, acts }) => (
+              <div key={user?.id || 'unknown'} className="card" style={{ background: '#f7fafa', border: '1px solid var(--border)' }}>
+                <div className="row" style={{ gap: 10, padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
+                  <Avatar user={user} size={30} />
+                  <b>{user?.name || 'Không rõ'}</b>
+                  <span className="small faint" style={{ marginLeft: 'auto' }}>{acts.length} hoạt động</span>
+                </div>
+                <ul className="feed" style={{ padding: '4px 14px 8px' }}>
+                  {acts.map((a) => {
+                    const ok = (a.taskId && state.tasks.some((t) => t.id === a.taskId)) || (a.itemId && state.items.some((x) => x.id === a.itemId))
+                    return (
+                      <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)} style={{ paddingLeft: 0 }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="txt">{cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
+                          {a.changes?.length > 0 && (
+                            <ul className="act-diff">
+                              {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{c.from}</s><L.ArrowRight size={11} /><b>{c.to}</b></li>)}
+                              {a.changes.length > 8 && <li className="faint">+{a.changes.length - 8} ô khác</li>}
+                            </ul>
+                          )}
+                          <div className="when">{actClock(a.createdAt)}</div>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }
