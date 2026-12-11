@@ -194,7 +194,7 @@ export const MODULES = [
       { k: 'proctor', label: 'Cán bộ coi thi', type: 'text' },
       { k: 'count', label: 'Số SV', type: 'number' },
       { k: 'status', label: 'Trạng thái', type: 'select', options: S('Dự kiến', 'Đã xác nhận', 'Đã thi', 'Đã có kết quả', 'Hủy') },
-      { k: 'paperStatus', label: 'Đề thi', type: 'select', options: S('Chưa nhận đề', 'Đã nhận đề từ GV', 'Đã duyệt đề', 'Đã in & niêm phong') },
+      { k: 'paperStatus', label: 'Đề thi', type: 'select', options: S('Chưa nhận đề', 'Đã nhận đề từ GV', 'Đã duyệt đề', 'Đã in & niêm phong', 'Đã bàn giao') },
       { k: 'paperCopies', label: 'Số đề in', type: 'number' },
       { k: 'roomStatus', label: 'Phòng thi', type: 'select', options: S('Chưa đăng ký', 'Đã đăng ký', 'Đã xác nhận') },
       { k: 'grader', label: 'GV chấm (Rennes)', type: 'text' },
