@@ -789,7 +789,9 @@ export function StoreProvider({ children }) {
         const changes = diffItem(old, rec)
         const text = opts.activityText || `${old ? 'cập nhật' : 'thêm'} ${label || 'bản ghi'}`
         const log = opts.silent || (old && !changes.length) ? [] : [act(projectId, null, text, { module, itemId: rec.id, changes })]
-        dispatch([{ op: 'put', kind: 'items', data: rec }, ...log])
+        // người phụ trách bản ghi (nếu không phải người vừa sửa) nhận thông báo riêng
+        const ownerNote = !opts.silent && old && changes.length && typeof rec.owner === 'string' ? notify([rec.owner], projectId, null, `${userName(myId)} ${text}`) : []
+        dispatch([{ op: 'put', kind: 'items', data: rec }, ...log, ...ownerNote])
         return rec.id
       },
       saveItems(projectId, module, list, summary) {

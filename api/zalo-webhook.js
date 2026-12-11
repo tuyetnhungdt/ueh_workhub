@@ -237,7 +237,8 @@ export default async function handler(req, res) {
   const r = await fetch(`${url}/rest/v1/records?on_conflict=kind,id`, {
     method: 'POST',
     headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
-    body: JSON.stringify([{ kind: 'items', id, data }]),
+    // kèm 1 dòng hoạt động để tin mới hiện trong chuông thông báo của mọi người trong dự án
+    body: JSON.stringify([{ kind: 'items', id, data }, { kind: 'activities', id: `a_${id}`, data: { id: `a_${id}`, projectId, taskId: null, userId: null, module: 'tickets', itemId: id, text: `nhận tin Zalo mới${data.fromName ? ' từ ' + data.fromName : ''}: “${data.subject}”`, createdAt: iso } }]),
   })
   if (!r.ok) {
     console.error(`[zalo] lưu thất bại ${r.status}: ${await r.text()}`)
