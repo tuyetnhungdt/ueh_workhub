@@ -153,14 +153,26 @@ export async function getSupabase() {
   return sbClient
 }
 
+let lastSeen = '' // updated_at mới nhất đã nhận (để hỏi máy chủ chỉ phần mới hơn)
+const bumpSeen = (rows) => { for (const r of rows) if (r.updated_at && r.updated_at > lastSeen) lastSeen = r.updated_at }
 const supabaseAdapter = {
   async load() {
     const sb = await getSupabase()
-    const { data, error } = await sb.from('records').select('kind,id,data')
+    const { data, error } = await sb.from('records').select('kind,id,data,updated_at')
     if (error) throw error
     const st = empty()
     for (const r of data) if (st[r.kind]) st[r.kind].push(r.data)
+    bumpSeen(data)
     return st
+  },
+  // chỉ lấy bản ghi mới/đổi từ lần trước (nhẹ, gọi mỗi vài giây). Không phát hiện được bản ghi bị xóa → có tải lại toàn bộ định kỳ.
+  async loadSince() {
+    if (!lastSeen) return []
+    const sb = await getSupabase()
+    const { data, error } = await sb.from('records').select('kind,id,data,updated_at').gt('updated_at', lastSeen).order('updated_at').limit(500)
+    if (error) throw error
+    bumpSeen(data)
+    return data.filter((r) => KINDS.includes(r.kind)).map((r) => ({ op: 'put', kind: r.kind, data: r.data }))
   },
   async persistOps(ops) {
     const sb = await getSupabase()
@@ -285,10 +297,16 @@ export function StoreProvider({ children }) {
         if (ops.some((o) => o.kind === 'projects' && o.op === 'put' && !known.some((p) => p.id === o.data.id))) adapter.load().then(setState)
         else setState((s) => (s ? applyOps(s, ops) : s))
       })
-      // dự phòng khi realtime chưa bật/bị ngắt: đồng bộ lại khi quay lại tab và mỗi 20 giây
+      // dự phòng khi realtime chưa bật/bị ngắt: mỗi 5 giây lấy phần mới đổi, khi quay lại tab thì tải lại toàn bộ
       const onVis = () => { if (document.visibilityState === 'visible') reload() }
       document.addEventListener('visibilitychange', onVis)
-      const timer = setInterval(() => { if (document.visibilityState === 'visible') reload() }, 20000)
+      let tick = 0
+      const timer = setInterval(() => {
+        if (document.visibilityState !== 'visible' || pending.current) return
+        tick++
+        if (tick % 12 === 0) reload() // mỗi ~60 giây tải lại toàn bộ để nhận cả các bản ghi bị xóa
+        else adapter.loadSince?.().then((ops) => { if (ops.length && !pending.current) setState((s) => (s ? applyOps(s, ops) : s)) }).catch(() => {})
+      }, 5000)
       return () => { off?.(); document.removeEventListener('visibilitychange', onVis); clearInterval(timer) }
     }
   }, [meId])
