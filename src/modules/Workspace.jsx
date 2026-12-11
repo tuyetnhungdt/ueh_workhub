@@ -3866,7 +3866,7 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
                       return (
                         <span
                           key={r.id}
-                          className={cx('ct-dot', r.status === 'Đã dạy' && 'done', r.status === 'Hủy' && 'cancel')}
+                          className={cx('ct-dot', r.status === 'Đã dạy' && 'done', (r.status === 'Hủy' || r.status === 'Dời lịch') && 'cancel')}
                           style={{
                             left: dotPos + '%',
                             cursor: 'pointer',

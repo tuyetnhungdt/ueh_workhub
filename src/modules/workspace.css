@@ -91,7 +91,7 @@
 .ct-track { position: relative; height: 26px; background: repeating-linear-gradient(90deg, #f1f5f5 0 1px, transparent 1px 8%); border-radius: 8px; background-color: #f7fafa; }
 .ct-dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; border: 2.5px solid var(--teal-600); cursor: pointer; }
 .ct-dot.done { background: var(--teal-700); border-color: var(--teal-700); }
-.ct-dot.cancel { border-color: var(--danger); background: var(--danger-bg); }
+.ct-dot.cancel { border-color: #9aa5a8; background: #d8dedf; }
 .ct-dot:hover { transform: scale(1.3); }
 .ct-today { position: absolute; top: -4px; bottom: -4px; border-left: 2.5px solid var(--orange-600); z-index: 2; pointer-events: none; }
 .ct-prog { text-align: center; display: flex; flex-direction: column; }
