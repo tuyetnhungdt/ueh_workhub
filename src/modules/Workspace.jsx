@@ -12,6 +12,7 @@ import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
+import { withStatusDot } from '../components/StatusDot.jsx'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
 import CurriculumView, { CurriculumCoursesTab, CurriculumGradingTab } from '../components/CurriculumView.jsx'
@@ -2162,7 +2163,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
           )
         }
         return <textarea className="textarea" rows={fd.k === 'body' ? 9 : fd.k === 'reportedContent' ? 5 : 3} value={v} onChange={(e) => set(fd.k, e.target.value)} />
-      case 'select': return <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !fd.options.includes(v) && <option value={v}>{v}</option>}{fd.options.map((o) => <option key={o}>{o}</option>)}</select>
+      case 'select': return withStatusDot(fd, v, <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !fd.options.includes(v) && <option value={v}>{v}</option>}{fd.options.map((o) => <option key={o}>{o}</option>)}</select>)
       case 'ref': {
         const opts = (allItems || []).filter((x) => x.module === fd.ref).sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
         const lbl = (t) => `${t.lecturer || t.title || t.id} · ${(t.teachFrom || '').slice(8, 10)}/${(t.teachFrom || '').slice(5, 7)}–${(t.teachTo || '').slice(8, 10)}/${(t.teachTo || '').slice(5, 7)}/${(t.teachTo || '').slice(0, 4)} · ${t.course || ''}`

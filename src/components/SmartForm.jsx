@@ -3,6 +3,7 @@
 // Shared by the record forms (ItemForm) and the document template studio.
 import { useLayoutEffect, useRef, useState } from 'react'
 import * as L from 'lucide-react'
+import { withStatusDot, isStatusKey } from './StatusDot.jsx'
 import { cx } from '../lib/utils.js'
 
 const NARROW_TYPES = ['date', 'time', 'number', 'phone', 'money', 'datetime']
@@ -21,6 +22,7 @@ function capPx(fd) {
   if (FULL_KEY.test(fd.k)) return 'wide'
   if (/^(course|lecturer|title|payee|partner)$/.test(fd.k)) return XL // tên người/học phần/văn bản: đủ chỗ đọc hết
   if (fd.k === 'courseCode') return M // mã học phần dài ~15 ký tự, phải hiện đủ
+  if (isStatusKey(fd.k)) return M // ô trạng thái có thêm vòng tròn ở đầu, các ô dài bằng nhau
   if (fd.type === 'select') {
     const n = Math.max(0, ...(fd.options || []).map((o) => String(o.label ?? o).length))
     return n <= 18 ? S : n <= 30 ? M : XL
@@ -316,7 +318,7 @@ export function SmartInput({ fd, value, onChange, id, listId, onFocus }) {
     case 'long':
       return <textarea id={id} className="textarea" rows={fd.rows || 3} placeholder={fd.ph || ''} value={v} onFocus={onFocus} onChange={(e) => onChange(e.target.value)} />
     case 'select':
-      return (
+      return withStatusDot(fd, v,
         <select id={id} className="select" value={v} onFocus={onFocus} onChange={(e) => onChange(e.target.value)}>
           {!fd.noEmpty && <option value="">— Chọn —</option>}
           {(fd.options || []).map((o) => <option key={o.value ?? o} value={o.value ?? o}>{o.label ?? o}</option>)}
