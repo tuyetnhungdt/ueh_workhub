@@ -2145,16 +2145,27 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       {m.id === 'trips' && <TripFinancePanel f={f} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onAddExpense={item.id ? () => { onClose(); window.location.hash = `#/projects/${project.id}/work/expenses?newTrip=${item.id}` } : null} />}
       {m.id === 'transfers' && <TransferPanel f={f} setF={setF} students={(allItems || []).filter((x) => x.module === 'students')} />}
       {item.id && m.id === 'trips' && <TripLinkBox trip={{ ...item, ...f, id: item.id, projectId: item.projectId || project.id }} items={allItems || []} project={project} onClose={onClose} />}
-      {sections.map((sec, si) => (
-        <FormSection key={sec.title} no={si + 1} title={sec.title} aside={si === 0 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
-          {packRows(sec.fields).map(({ fd, span }) => (
-            <FieldCell key={fd.k} fd={fd} span={span} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
-              onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
-              {input(fd)}
-            </FieldCell>
-          ))}
-        </FormSection>
-      ))}
+      {(() => {
+        let no = 0
+        return packSectionRows(sections).map((row, ri) => (
+          <div key={ri} className={row.length > 1 ? 'sf-sec-row' : undefined}>
+            {row.map((sec) => {
+              no++
+              return (
+                <FormSection key={sec.title} no={no} title={sec.title} style={row.length > 1 ? { flex: `${sec.width || 12} 1 0%` } : undefined}
+                  aside={no === 1 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
+                  {packRows(sec.fields).map(({ fd, span }) => (
+                    <FieldCell key={fd.k} fd={fd} span={span} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
+                      onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
+                      {input(fd)}
+                    </FieldCell>
+                  ))}
+                </FormSection>
+              )
+            })}
+          </div>
+        ))
+      })()}
       {m.computed && !['trips', 'transfers'].includes(m.id) && (
         <FormSection no={sections.length + 1} title="Giá trị tự tính">
           {Object.entries(m.computed).map(([k, c]) => (

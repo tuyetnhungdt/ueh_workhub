@@ -1,6 +1,9 @@
 /* ---------- Smart form (biểu mẫu nhập liệu) ---------- */
 .modal.wide-form .modal-body { background: #f6f9f9; gap: 16px; padding: 20px 26px; }
-.sf-sec { border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(1, 47, 52, .03); }
+.sf-sec { border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(1, 47, 52, .03); min-width: 0; }
+.sf-sec-row { display: flex; gap: 16px; align-items: flex-start; }
+.sf-sec-row > .sf-sec { min-width: 0; }
+@media (max-width: 900px) { .sf-sec-row { flex-direction: column; } .sf-sec-row > .sf-sec { flex: 1 1 auto !important; width: 100%; } }
 .sf-sec-head {
   display: flex; align-items: center; gap: 10px; padding: 10px 16px;
   background: linear-gradient(180deg, #f8fbfb, #f1f7f7); border-bottom: 1px solid var(--border);
