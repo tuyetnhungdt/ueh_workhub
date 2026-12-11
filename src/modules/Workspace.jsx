@@ -19,7 +19,7 @@ import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
 import CurriculumView, { CurriculumCoursesTab, CurriculumGradingTab } from '../components/CurriculumView.jsx'
 import { CURRICULUM_COURSES } from '../data/rennesData.js'
-import { TeachingPlanView, CurriculumCompare, ThuChiView } from './PlanViews.jsx'
+import { ThuChiView } from './PlanViews.jsx'
 import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
@@ -772,7 +772,6 @@ function CardStatus({ mid, r, isDone }) {
 function ExpenseCard({ r, isDone, onOpen }) {
   const checkCount = r.checks?.length || 0
   const doneChecks = r.checks ? r.checks.filter((c) => c.done).length : 0
-  const fileCount = r.files?.length || 0
 
   return (
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / duyệt chi">
@@ -802,8 +801,6 @@ function ExpenseCard({ r, isDone, onOpen }) {
         <span className="small muted">Số tiền ({r.currency || 'VND'})</span>
         <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(r.amount) || 0}</b>
       </div>
-      {r.detail && <div className="small muted" style={{ textAlign: 'right', marginTop: -4 }}>{r.detail}</div>}
-      {fileCount > 0 && <div className="wc-foot" style={{ marginTop: 0, paddingTop: 0 }}><span /><span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span></div>}
     </div>
   )
 }
@@ -1206,7 +1203,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? ['Hộp thư', 'Bảng'] : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1227,7 +1224,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ', 'Kế hoạch 2026–2027', 'Đối chiếu CTĐT K50–K52'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', 'Hộp thư', 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Ai đang ở đâu', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1670,8 +1667,6 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
-        : m.special === 'sessions' && view === 'Kế hoạch 2026–2027' ? <TeachingPlanView />
-        : m.special === 'sessions' && view === 'Đối chiếu CTĐT K50–K52' ? <CurriculumCompare />
         : view === 'Hộp thư' ? <Inbox project={project} m={m} rows={rows} users={users} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />

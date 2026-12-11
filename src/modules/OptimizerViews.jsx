@@ -6,7 +6,17 @@ import { useToast } from '../components/ui.jsx'
 import { tripCalc, sameName } from './schema.js'
 import { tripWindow, surname, itemLabel } from './links.js'
 import { buildOptimizer, applySuggestion, tripFinance, sessionsFromTrip, SUBJECT, SUBJECTS, UNITS, UNIT, competence, yearOf, fmtD, fmtDY } from './optimizer.js'
+import { TEACHING_PLAN_2627 } from '../data/rennesPlan.js'
+import { CurriculumCompare } from './PlanViews.jsx'
 import './teaching.css'
+
+/* Ghi chú trình tự/giai đoạn giảng dạy – gộp từ tab "Kế hoạch 2026–2027" cũ (chỉ phần hướng dẫn, phần lịch GV/ngày đã có sẵn ở bảng ghép lớp bên dưới nên không lặp lại) */
+const PLAN_NOTES = TEACHING_PLAN_2627.programs.map((prog) => ({
+  name: prog.name,
+  note: prog.note,
+  benefit: prog.benefit,
+  phaseNotes: prog.phases.filter((ph) => ph.note).map((ph) => ({ name: ph.name, note: ph.note })),
+})).filter((p) => p.note || p.benefit || p.phaseNotes.length)
 
 const vnd = (v) => (Math.round(+v || 0)).toLocaleString('vi-VN') + ' ₫'
 const m1 = (v) => ((+v || 0) / 1e6).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -69,6 +79,8 @@ export function PairingOptimizer({ project, items, onOpenTrip, onCreateTrip }) {
   const [year, setYear] = useState(yearOf(today))
   const [lec, setLec] = useState('')
   const [onlyOk, setOnlyOk] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const [showNotes, setShowNotes] = useState(false)
   const apply = useApply()
   const data = useMemo(() => buildOptimizer(items, year, today), [items, year, today])
   const years = data.years.length ? data.years : [year]
@@ -96,6 +108,10 @@ export function PairingOptimizer({ project, items, onOpenTrip, onCreateTrip }) {
             <label className="row small" style={{ gap: 5, cursor: 'pointer' }}><input type="checkbox" checked={onlyOk} onChange={(e) => setOnlyOk(e.target.checked)} />Không trùng lịch</label>
           </div>
         </div>
+        <div className="row wrap" style={{ gap: 8, marginTop: 10 }}>
+          <button type="button" className={'btn sm' + (showAll ? ' primary' : ' ghost')} onClick={() => setShowAll((v) => !v)}><L.Table2 size={13} />{showAll ? 'Đang xem: tất cả học phần (đối chiếu K50–K52)' : 'Xem đối chiếu CTĐT K50–K52 (tất cả học phần)'}</button>
+          <button type="button" className={'btn sm' + (showNotes ? ' primary' : ' ghost')} onClick={() => setShowNotes((v) => !v)}><L.NotebookText size={13} />{showNotes ? 'Đang xem: lưu ý trình tự & giai đoạn' : 'Xem lưu ý trình tự & giai đoạn giảng dạy'}</button>
+        </div>
         <div className="opt-kpis">
           <div><span>Đợt giảng trong năm học</span><b>{data.slots.length}</b></div>
           <div><span>Học phần cần học</span><b>{data.needs.length}</b><small>{data.needs.filter((n) => !n.dated).length} chưa xếp lịch</small></div>
@@ -103,6 +119,26 @@ export function PairingOptimizer({ project, items, onOpenTrip, onCreateTrip }) {
           <div className="hl" title={`Vé khứ hồi TB ${vnd(data.cost.ticket)} + TGV €150 / chuyến`}><span>Tiết kiệm tối đa ước tính</span><b>{tr(data.totalSaving)}</b><small>bỏ được {data.tripsAvoided} chuyến</small></div>
         </div>
       </div>
+
+      {showNotes && PLAN_NOTES.length > 0 && (
+        <div className="card card-pad">
+          <h4 style={{ margin: '0 0 8px', display: 'flex', gap: 8, alignItems: 'center' }}><L.NotebookText size={16} color="var(--teal-700)" />Lưu ý trình tự & giai đoạn giảng dạy 2026–2027</h4>
+          <div className="stack" style={{ gap: 10 }}>
+            {PLAN_NOTES.map((p) => (
+              <div key={p.name}>
+                <b>{p.name}</b>
+                {p.note && <div className="small muted" style={{ marginTop: 2 }}>{p.note}</div>}
+                {p.benefit && <div className="small muted" style={{ marginTop: 2, fontStyle: 'italic' }}>{p.benefit}</div>}
+                {p.phaseNotes.map((ph) => <div key={ph.name} className="small" style={{ marginTop: 4, color: 'var(--teal-700)' }}>· <b>{ph.name}:</b> {ph.note}</div>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {showAll && (
+        <CurriculumCompare />
+      )}
 
       <div className="card card-pad">
         <h4 style={{ margin: '0 0 8px', display: 'flex', gap: 8, alignItems: 'center' }}><L.Grid3x3 size={16} color="var(--teal-700)" />Học phần Rennes các khóa cần học – năm học {year}</h4>
