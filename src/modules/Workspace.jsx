@@ -407,15 +407,21 @@ function TaskBar({ task, onClose }) {
 /* ---------- Danh mục hồ sơ tiêu biểu & chuẩn hóa giao diện cho mọi dự án ---------- */
 // Điểm nổi bật trên thẻ phân hệ: lấy từ dữ liệu thật của phân hệ (không còn danh sách mẫu viết cứng)
 function getModuleHighlights(m, list) {
-  if (list && list.length > 0) {
-    return list.slice(0, 3).map((r) => {
-      const label = r[m.title] || r.name || r.title || r.subject || r.fullName || r.code || r.item || 'Bản ghi'
-      const sub = r.date ? fmtDate(r.date) : r.number || r.cohort || r.agency || r.source || ''
-      const status = r[m.status] || r.status || ''
-      return { label, sub, status }
-    })
-  }
-  return []
+  if (!list || !list.length) return []
+  const mapped = list.map((r) => {
+    const label = r[m.title] || r.name || r.title || r.subject || r.fullName || r.code || r.item || 'Bản ghi'
+    const sub = r.date ? fmtDate(r.date) : r.number || r.cohort || r.agency || r.source || ''
+    const status = r[m.status] || r.status || ''
+    const isPending = typeof m.pending === 'function' ? !!m.pending(r) : false
+    return { label, sub, status, isPending, date: r.date || r.updatedAt || '', key: `${label}|${sub}|${status}` }
+  })
+  // Bỏ các dòng trùng tên + trạng thái; ưu tiên việc cần chú ý (đang chờ xử lý) lên trước, mới nhất trước
+  const seen = new Set()
+  const uniq = mapped.filter((h) => (seen.has(h.key) ? false : (seen.add(h.key), true)))
+  const byRecent = (a, b) => b.date.localeCompare(a.date)
+  const attention = uniq.filter((h) => h.isPending).sort(byRecent)
+  const rest = uniq.filter((h) => !h.isPending).sort(byRecent)
+  return [...attention, ...rest].slice(0, 3)
 }
 
 /* ---------- Trang chủ bàn làm việc chuẩn hóa cho mọi dự án ---------- */
