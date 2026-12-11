@@ -81,6 +81,16 @@ export const timeAgo = (iso) => {
   return fmtDate(toISODate(d))
 }
 
+// Giờ tuyệt đối: "07:10" nếu hôm nay, "07:10 10/12" nếu khác ngày
+export const timeClock = (iso) => {
+  const d = new Date(iso)
+  const now = new Date()
+  const hm = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  const sameDay = d.toDateString() === now.toDateString()
+  if (sameDay) return hm
+  return `${hm} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
 export const isOverdue = (t) => t.status !== 'done' && t.dueDate && daysUntil(t.dueDate) < 0
 export const isDueSoon = (t, n = 3) => {
   if (t.status === 'done' || !t.dueDate) return false
