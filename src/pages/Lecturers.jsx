@@ -493,6 +493,7 @@ function Profile({ l, onEdit, onSave, projectId }) {
           <Row k="Ngân hàng" v={l.bankName} />
           <Row k="MST TNCN" v={l.taxCode || (l.side === 'Rennes' ? 'Chưa có MST tại Việt Nam' : '')} stacked={l.side === 'Rennes'} />
         </div>
+        <PrefsCard l={l} onSave={onSave} />
       </div>
       <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
     </div>
@@ -594,7 +595,7 @@ function DocsCarousel({ l, docs, onEdit, uploading, onUpload, onRemove }) {
       </div>
       {idx === 0 ? (
         <>
-          <DocGrid l={l} onPick={(f) => { const k = slides.findIndex((x) => x.file?.name === f.name); if (k >= 0) setIdx(k + 1) }} />
+          <div className="small muted" style={{ marginBottom: 8 }}>Bảng đối chiếu giấy tờ theo từng đợt công tác xem ở tab “Chuyến công tác”.</div>
           {lecFilesShown(slides).length > 0 && (
             <div className="small muted" style={{ marginBottom: 4 }}>
               Hồ sơ chung: {lecFilesShown(slides).map(({ s: x, i: k }) => <button key={k} type="button" className="linkbtn" style={{ marginRight: 8 }} onClick={() => setIdx(k + 1)}>{x.title}</button>)}
@@ -1287,31 +1288,6 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
   )
 }
 
-/* ---------- Giấy tờ dùng chung cho mọi đợt (thư mời/hộ chiếu/visa) – hiển thị 1 lần ở đầu tab ---------- */
-function SharedDocsBox({ l, onPick }) {
-  const ds = docStatus({ files: [] }, l.files || [])
-  const rows = DOC_COLS.filter((c) => ['invite', 'passport', 'visa'].includes(c.k))
-  return (
-    <div className="card card-pad">
-      <h4 className="lec-h"><L.FileCheck2 size={16} />Giấy tờ dùng chung (mọi đợt công tác)</h4>
-      {rows.map((c) => {
-        const d = ds[c.k]
-        return (
-          <div key={c.k} className="row between" style={{ padding: '7px 0', borderBottom: '1px dashed #eef3f3' }}>
-            <span className="row" style={{ gap: 8 }}>
-              {d.state === 'ok' ? <L.FileCheck2 size={16} color="var(--success)" /> : d.state === 'na' ? <L.Minus size={16} className="faint" /> : <L.X size={16} color="#c62828" />}
-              {c.label}
-            </span>
-            {d.state === 'ok'
-              ? <button type="button" className="linkbtn" onClick={() => onPick(d.files[0])} style={{ color: 'var(--success)', fontWeight: 600 }}>{d.files.length > 1 ? `${d.files.length} file` : 'Xem'}</button>
-              : d.state === 'na' ? <span className="faint small">Không cần</span> : <span className="small" style={{ color: '#c62828' }}>Chưa có</span>}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 /* ---------- Giấy tờ riêng của 1 đợt công tác: box check-list nhỏ (pdf nếu có, dấu X nếu chưa) ---------- */
 function TripDocsBox({ t, lecFiles, busy, onAddFiles, onPick }) {
   const ds = docStatus(t, lecFiles)
@@ -1383,7 +1359,11 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
   }
   return (
     <div className="stack" style={{ gap: 12 }}>
-      <SharedDocsBox l={l} onPick={pickFile} />
+      <div className="card card-pad">
+        <h4 className="lec-h"><L.ListChecks size={16} />Giấy tờ cần có (đối chiếu theo từng đợt)</h4>
+        <div className="small muted" style={{ margin: '-6px 0 8px' }}>Thư mời / hộ chiếu / visa dùng chung cho mọi đợt; vé, đặt phòng, hợp đồng, bảng kê thì riêng từng đợt (xem khung giấy tờ ở mỗi đợt bên dưới).</div>
+        <DocGrid l={l} onPick={pickFile} />
+      </div>
       {onOpenFlightWorkflow && (
         <div className="row end" style={{ marginBottom: 4 }}>
           <button className="btn sm accent" onClick={onOpenFlightWorkflow}>
@@ -1418,14 +1398,16 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
   )
 }
 
-/* ---------- Yêu cầu đặc biệt (ghi nhớ cho mọi lần sau) ---------- */
-function Prefs({ l, onSave }) {
+/* ---------- Yêu cầu đặc biệt – gộp vào thẻ "Hồ sơ" (nhập 1 lần, dùng lại cho mọi chuyến/email hậu cần) ---------- */
+function PrefsCard({ l, onSave }) {
   const keys = ['diet', 'allergies', 'fruits', 'drinks', 'hotelPref', 'seatPref', 'otherPrefs']
   const [f, setF] = useState(Object.fromEntries(keys.map((k) => [k, l[k] || ''])))
+  useEffect(() => { setF(Object.fromEntries(keys.map((k) => [k, l[k] || '']))) }, [l.id])
   const dirty = keys.some((k) => (f[k] || '') !== (l[k] || ''))
   return (
     <div className="card card-pad">
-      <div className="callout info" style={{ marginBottom: 14 }}><L.Sparkles size={18} color="var(--teal-700)" style={{ flexShrink: 0 }} /><div>Nhập <b>một lần</b> – hệ thống ghi nhớ và tự hiện trong mọi chuyến công tác, thẻ chuyến bay và email thông tin gửi hậu cần cho giảng viên này.</div></div>
+      <h4 className="lec-h"><L.Utensils size={16} />Yêu cầu đặc biệt</h4>
+      <div className="small muted" style={{ margin: '-4px 0 10px' }}>Dùng lại tự động cho mọi chuyến công tác, thẻ chuyến bay và email hậu cần.</div>
       <div className="form-grid">
         {keys.map((k) => {
           const fd = M.fields.find((x) => x.k === k)
@@ -1433,14 +1415,14 @@ function Prefs({ l, onSave }) {
             <div key={k} className={cx('field', fd.type === 'long' && 'wide')}>
               <label>{fd.label}</label>
               {fd.type === 'select' ? <select className="select" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}><option value="">—</option>{fd.options.map((o) => <option key={o}>{o}</option>)}</select>
-                : fd.type === 'long' ? <textarea className="textarea" rows={3} placeholder={fd.ph} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+                : fd.type === 'long' ? <textarea className="textarea" rows={2} placeholder={fd.ph} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
                 : <input className="input" placeholder={fd.ph} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />}
             </div>
           )
         })}
       </div>
-      <div className="row" style={{ marginTop: 14, gap: 8 }}>
-        <button className="btn primary" disabled={!dirty} onClick={() => onSave({ ...l, ...f })}><L.Save size={15} />Lưu yêu cầu</button>
+      <div className="row" style={{ marginTop: 12, gap: 8 }}>
+        <button className="btn primary sm" disabled={!dirty} onClick={() => onSave({ ...l, ...f })}><L.Save size={14} />Lưu yêu cầu</button>
         {dirty && <span className="small muted">Có thay đổi chưa lưu</span>}
       </div>
     </div>
