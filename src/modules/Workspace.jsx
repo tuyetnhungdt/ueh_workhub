@@ -415,12 +415,14 @@ function getModuleHighlights(m, list) {
     const isPending = typeof m.pending === 'function' ? !!m.pending(r) : false
     return { label, sub, status, isPending, date: r.date || r.updatedAt || '', key: `${label}|${sub}|${status}` }
   })
-  // Bỏ các dòng trùng tên + trạng thái; ưu tiên việc cần chú ý (đang chờ xử lý) lên trước, mới nhất trước
+  // Bỏ các dòng trùng tên + trạng thái; ưu tiên việc cần chú ý (trạng thái "xấu" nhất, rồi mới nhất) lên trước
   const seen = new Set()
   const uniq = mapped.filter((h) => (seen.has(h.key) ? false : (seen.add(h.key), true)))
-  const byRecent = (a, b) => b.date.localeCompare(a.date)
-  const attention = uniq.filter((h) => h.isPending).sort(byRecent)
-  const rest = uniq.filter((h) => !h.isPending).sort(byRecent)
+  const TONE_RANK = { danger: 0, warn: 1, info: 2, muted: 3, ok: 4 }
+  const toneRank = (h) => TONE_RANK[STATUS_TONE[h.status] || 'muted'] ?? 3
+  const byUrgency = (a, b) => toneRank(a) - toneRank(b) || b.date.localeCompare(a.date)
+  const attention = uniq.filter((h) => h.isPending).sort(byUrgency)
+  const rest = uniq.filter((h) => !h.isPending).sort(byUrgency)
   return [...attention, ...rest].slice(0, 3)
 }
 
