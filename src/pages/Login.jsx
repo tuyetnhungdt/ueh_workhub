@@ -66,11 +66,11 @@ export default function Login() {
           <div style={{ background: '#fff', display: 'inline-block', padding: '10px 14px', borderRadius: 14 }}><img src="/ueh-logo.png" alt="UEH University" style={{ height: 44, display: 'block' }} /></div>
         </div>
         <h1 style={{ position: 'relative', zIndex: 1 }}>Điều phối công việc<br /><em>phân quyền rõ vai trò.</em></h1>
-        <p style={{ position: 'relative', zIndex: 1 }}>UEH WorkHub tích hợp hệ thống phân quyền 4 vai trò: Quản lý dự án, Quản trị đào tạo, Điều phối viên và Giảng viên — kiểm soát truy cập và phê duyệt thành viên trước khi gán vào dự án.</p>
+        <p style={{ position: 'relative', zIndex: 1 }}>UEH WorkHub là nơi quản lý công việc và hồ sơ của các dự án, như chương trình song bằng UEH – Rennes: văn bản, sinh viên, lịch giảng, khảo thí, giảng viên, học phí, chi phí và hộp thư.</p>
         <div className="login-feats">
-          <div><L.ShieldCheck size={18} color="#f2c9a8" />Phân quyền hệ thống 4 vai trò</div>
-          <div><L.UserCheck size={18} color="#f2c9a8" />Quy trình duyệt thành viên chờ phê duyệt</div>
-          <div><L.FolderKanban size={18} color="#f2c9a8" />Phân lập dữ liệu theo dự án</div>
+          <div><L.ShieldCheck size={18} color="#f2c9a8" />3 vai trò: Quản lý dự án, Nhân sự chính, Trợ lý</div>
+          <div><L.UserCheck size={18} color="#f2c9a8" />Việc của tôi và bàn làm việc theo từng dự án</div>
+          <div><L.FolderKanban size={18} color="#f2c9a8" />Theo dõi tiến độ và hạn công việc</div>
           <div><L.BadgeCheck size={18} color="#f2c9a8" />Quy trình gửi & phê duyệt công việc</div>
         </div>
       </div>

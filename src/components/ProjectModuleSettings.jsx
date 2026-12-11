@@ -1,3 +1,4 @@
+import { savedTitle } from '../modules/moduleCatalog.js'
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { MODULE_CATALOG, PROJECT_TEMPLATES } from '../modules/moduleCatalog.js'
@@ -28,7 +29,7 @@ export default function ProjectModuleSettings({ project, value = [], onChange })
         return {
           moduleKey: baseMod.key,
           isEnabled: matched.isEnabled,
-          customTitle: matched.customTitle || baseMod.defaultTitle,
+          customTitle: savedTitle(matched.customTitle) || (matched.moduleKey === 'tickets' ? 'Hộp thư' : baseMod.defaultTitle),
           customDesc: matched.customDesc || baseMod.defaultDesc,
           customIcon: matched.customIcon || baseMod.defaultIcon,
           sortOrder: matched.sortOrder || 99,
