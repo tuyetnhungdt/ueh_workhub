@@ -786,9 +786,9 @@ function ExpenseCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.User size={16} color="var(--teal-700)" />
-        <div className="grow" style={{ minWidth: 0 }}>
-          <div><span className="small muted">Chi: </span><b style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
-          <div><span className="small muted">Nhận: </span><b>{r.payee || '—'}</b></div>
+        <div className="grow row" style={{ minWidth: 0, gap: 10 }}>
+          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Chi: </span><b className="ellipsis" style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
+          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Nhận: </span><b className="ellipsis">{r.payee || '—'}</b></div>
         </div>
       </div>
 
