@@ -381,7 +381,6 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                   ['profile', 'Hồ sơ', 'IdCard'],
                   ['courses', 'Lịch dạy', 'CalendarCheck'],
                   ...(l.side !== 'UEH' ? [['trips', 'Chuyến công tác', 'Plane']] : []),
-                  ['prefs', 'Yêu cầu đặc biệt', 'Utensils'],
                 ]
                 return (
                   <>
@@ -400,7 +399,6 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                     {currentTab === 'profile' && <Profile l={l} onEdit={() => setEdit(l)} onSave={save} projectId={l.projectId || project?.id} />}
                     {currentTab === 'courses' && <Courses l={l} sessions={sessionsOf(l)} onSave={save} projectId={l.projectId || project?.id} />}
                     {currentTab === 'trips' && l.side !== 'UEH' && <Trips l={l} trips={tripsOf(l)} onOpenFlightWorkflow={onOpenFlightWorkflow} goWork={(t) => go(`/projects/${t.projectId}/work/trips`)} />}
-                    {currentTab === 'prefs' && <Prefs key={l.id} l={l} onSave={save} />}
                   </>
                 )
               })()}
