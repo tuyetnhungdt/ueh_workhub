@@ -5,7 +5,10 @@ import { useStore, canAssign } from '../data/store.jsx'
 import { usePerms } from '../components/TaskViews.jsx'
 import { useUI } from '../App.jsx'
 import { useToast } from '../components/ui.jsx'
-import { STATUS, normalize, taskTitle, fmtDate } from '../lib/utils.js'
+import { getProjectConfiguredModules } from './moduleCatalog.js'
+import { canAccessModule } from '../data/rbac.js'
+import { isRennesProject } from './ops.js'
+import { STATUS, normalize, taskTitle, fmtDate, addDays, todayStr } from '../lib/utils.js'
 
 // số từ (≥ 3 ký tự) trong tên việc cũng xuất hiện trong tin → gợi ý việc liên quan
 const words = (s) => new Set(normalize(s || '').split(/[^a-z0-9]+/).filter((w) => w.length >= 3))
@@ -26,15 +29,28 @@ export default function ZaloApply({ project, item, onDone }) {
   const [status, setStatus] = useState('')
   const [title, setTitle] = useState(item.subject)
   const [categoryId, setCategoryId] = useState('')
+  // 11 mục lớn của dự án, đúng tên và số thứ tự như thanh bên
+  const mods = getProjectConfiguredModules(project).filter((m) => canAccessModule(me, m.id, project))
+  const seen = new Set()
+  const areas = [
+    ...mods.filter((m) => !seen.has(m.cat) && seen.add(m.cat)).map((m) => ({ key: m.cat, no: (project.categories || []).find((x) => x.id === m.cat)?.no || '', name: m.name, cat: m.cat })),
+    ...(canAccessModule(me, 'report', project) ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
+    ...(isRennesProject(project) ? [{ key: 'ops', no: '11', name: 'Quản trị vận hành', cat: 'c01', ops: true }] : []),
+  ]
   const [assignee, setAssignee] = useState('')
+  const [due, setDue] = useState(() => addDays(3)) // có hạn thì việc mới hiện trong bảng của hạng mục
 
+  const area = areas.find((a) => a.key === categoryId)
   const linked = item.taskId && state.tasks.find((t) => t.id === item.taskId)
   const picked = state.tasks.find((t) => t.id === taskId)
   const allowed = picked ? perms.allowedStatuses(picked).filter((s) => s !== picked.status) : []
   const note = `Từ Zalo (${item.fromName || 'chưa rõ người gửi'}, ${item.receivedAt ? fmtDate(item.receivedAt.slice(0, 10)) : 'chưa rõ ngày'}): ${item.body}`
   const members = state.users.filter((u) => (project.members || []).some((m) => m.userId === u.id))
 
+  const [busy, setBusy] = useState(false) // chặn bấm hai lần
   const update = () => {
+    if (busy) return
+    setBusy(true)
     addComment(picked.id, note) // bình luận trước, đổi trạng thái sau để không ghi đè
     if (status) updateTask(picked.id, { status })
     onDone(picked.id, `đưa vào công việc “${taskTitle(picked)}”${status ? ' → ' + STATUS[status].label : ''}`)
@@ -42,7 +58,9 @@ export default function ZaloApply({ project, item, onDone }) {
     setTaskId(''); setStatus('')
   }
   const create = () => {
-    const id = createTask({ projectId: project.id, categoryId, title: title.trim(), description: note, assigneeIds: assignee ? [assignee] : [] })
+    if (busy || linked) return
+    setBusy(true)
+    const id = createTask({ projectId: project.id, categoryId: area.cat, title: title.trim(), description: note, dueDate: due || null, ...(area?.ops ? { ops: true } : {}), assigneeIds: assignee ? [assignee] : [] })
     onDone(id, `tạo công việc “${title.trim()}”`)
     toast('Đã tạo công việc')
   }
@@ -51,7 +69,11 @@ export default function ZaloApply({ project, item, onDone }) {
   return (
     <div className="card card-pad" style={{ marginTop: 14 }}>
       <div className="section-title" style={{ marginTop: 0 }}>Đưa vào công việc</div>
-      {linked && <button type="button" className="btn sm" style={{ marginBottom: 10 }} onClick={() => openTask(linked.id)}><L.Link2 size={13} />Đã đưa vào: {taskTitle(linked)}</button>}
+      {linked && <>
+        <div className="small muted" style={{ marginBottom: 8 }}>Tin này đã được đưa vào một công việc nên không tạo thêm. Mọi cập nhật tiếp theo làm ngay trên công việc đó.</div>
+        <button type="button" className="btn sm" onClick={() => openTask(linked.id)}><L.Link2 size={13} />Mở công việc: {taskTitle(linked)}</button>
+      </>}
+      {!linked && <>
 
       <div className="small muted" style={{ marginBottom: 4 }}>Cập nhật việc đã có (tin được ghi vào bình luận)</div>
       <div className="row wrap" style={{ gap: 8 }}>
@@ -71,16 +93,18 @@ export default function ZaloApply({ project, item, onDone }) {
         <div className="small muted" style={{ margin: '12px 0 4px' }}>Hoặc tạo việc mới</div>
         <input className="input sm" style={{ width: '100%', marginBottom: 8 }} value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Tên công việc mới" />
         <div className="row wrap" style={{ gap: 8 }}>
-          <select className="select sm" style={{ flex: '1 1 200px', minWidth: 0 }} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Hạng mục">
+          <select className="select sm" style={{ flex: '1 1 200px', minWidth: 0 }} value={categoryId} onChange={(e) => { setCategoryId(e.target.value); const o = (project.categories || []).find((x) => x.id === areas.find((a) => a.key === e.target.value)?.cat)?.ownerId; if (o && members.some((u) => u.id === o)) setAssignee(o) }} aria-label="Hạng mục">
             <option value="">— Chọn hạng mục —</option>
-            {(project.categories || []).map((c) => <option key={c.id} value={c.id}>{c.no}. {c.name}</option>)}
+            {areas.map((a) => <option key={a.key} value={a.key}>{a.no}. {a.name}</option>)}
           </select>
           <select className="select sm" value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label="Người phụ trách">
             <option value="">— Chưa giao —</option>
             {members.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
           </select>
+          <input className="input sm" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label="Hạn xử lý" title="Hạn xử lý" style={{ width: 150 }} />
           <button type="button" className="btn sm" disabled={!title.trim() || !categoryId} onClick={create}><L.Plus size={14} />Tạo việc</button>
         </div>
+      </>}
       </>}
     </div>
   )

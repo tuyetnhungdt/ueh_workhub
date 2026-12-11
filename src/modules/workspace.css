@@ -587,3 +587,6 @@
   .exam-steps { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); row-gap: 10px; }
 }
 @container (max-width: 600px) { .exam-steps li::before { display: none; } }
+/* tin Zalo đã đưa vào công việc */
+.ib-item.handled { opacity: .6; filter: grayscale(1); }
+.ib-item.handled.on { opacity: .85; }

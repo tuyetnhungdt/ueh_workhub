@@ -4064,11 +4064,14 @@ function mailBoxOf(r, lecturers) {
   const email = (r.fromEmail || '').trim().toLowerCase(), name = normalize(r.fromName || '')
   return lecturers.some((l) => (email && (l.email || '').toLowerCase() === email) || (name && normalize(l.fullName || '') === name)) ? 'Giảng viên' : 'Sinh viên'
 }
-function Inbox({ project, m, rows, users, box, onDelete }) {
+function Inbox({ project, m, rows: allRows, users, box, onDelete }) {
   const isLec = box === 'Giảng viên'
   const isZalo = box === 'Zalo nhóm' // tin do Zalo Bot đưa về (api/zalo-webhook.js): không có email để trả lời
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
+  // tin Zalo đã đưa vào công việc: xám và xếp dưới các tin chưa xử lý
+  const handled = (x) => isZalo && !!(x.taskId && state.tasks.some((t) => t.id === x.taskId))
+  const rows = isZalo ? [...allRows.filter((x) => !handled(x)), ...allRows.filter(handled)] : allRows
   const [cur, setCur] = useState(rows[0]?.id)
   const [note, setNote] = useState('')
   const r = rows.find((x) => x.id === cur) || rows[0]
@@ -4100,7 +4103,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
           const late = x.status !== 'Đã giải quyết' && x.due && daysUntil(x.due) < 0
           const h = state.users.find((u) => u.id === x.handler)
           return (
-            <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && 'unread')} onClick={() => setCur(x.id)}>
+            <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && !handled(x) && 'unread', handled(x) && 'handled')} onClick={() => setCur(x.id)}>
               <div className="row between" style={{ gap: 8 }}><b className="ellipsis small">{mailParties(x).from || 'Chưa ghi người gửi'}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{mailTime(mailParties(x).at)}</span></div>
               <div className="ellipsis small faint">Đến: {mailParties(x).to || 'chưa ghi'}</div>
               <div className="ellipsis small" style={{ fontWeight: 600 }}>{x.subject}</div>
