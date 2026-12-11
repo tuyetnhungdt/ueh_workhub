@@ -104,7 +104,16 @@ export const MODULES = [
       { k: 'status', label: 'Trạng thái', type: 'select', options: S('Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'), col: true },
       { k: 'expiry', label: 'Hiệu lực đến', type: 'date' },
       { k: 'owner', label: 'Người phụ trách', type: 'user', col: true },
-      { k: 'signers', label: 'Trình ký / góp ý', type: 'checklist', col: true, ph: 'VD: Thầy Chí ký, GV ký bảng trừ thuế…', defaults: ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức', 'Đại diện Đại học Rennes ký'] },
+      { k: 'signers', label: 'Trình ký / góp ý', type: 'checklist', col: true, ph: 'VD: Thầy Chí ký, GV ký bảng trừ thuế…',
+        // Chỉ văn bản song phương (MOA, phụ lục) mới cần Rennes ký; công văn đến/biên bản họp chỉ cần rà soát, không phải trình ký chuỗi UEH–Rennes.
+        defaults: (r) => {
+          const t = r?.docType
+          if (['Công văn đến', 'Biên bản họp'].includes(t)) return ['Rà soát nội dung & đối chiếu pháp lý']
+          if (['Quyết định', 'Kế hoạch', 'Công văn đi'].includes(t)) return ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức']
+          return ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức', 'Đại diện Đại học Rennes ký']
+        },
+        allDefaults: ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức', 'Đại diện Đại học Rennes ký'],
+      },
       { k: 'files', label: 'File đính kèm', type: 'file', col: true },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
@@ -207,7 +216,16 @@ export const MODULES = [
       { k: 'councilStatus', label: 'Hội đồng Khảo thí', type: 'select', options: S('Chưa họp', 'Đã duyệt', 'Yêu cầu chấm lại') },
       { k: 'councilDate', label: 'Ngày HĐ Khảo thí duyệt', type: 'date' },
       { k: 'publishedAt', label: 'Ngày công bố điểm', type: 'date' },
-      { k: 'steps', label: 'Tiến độ khảo thí', type: 'checklist', defaults: ['Nhận đề thi từ GV', 'Duyệt đề thi', 'In & niêm phong đề', 'Đăng ký phòng thi & phân công coi thi', 'Tổ chức thi', 'Gửi bài thi cho GV Rennes chấm', 'Nhận bảng điểm gốc thang 20', 'Quy đổi thang 10 & HĐ Khảo thí duyệt', 'Công bố điểm cho SV'] },
+      { k: 'steps', label: 'Tiến độ khảo thí', type: 'checklist',
+        // Phúc khảo / quy đổi điểm không phải tổ chức lại kỳ thi: bỏ các bước đề thi, phòng thi, tổ chức thi.
+        defaults: (r) => {
+          const t = r?.examType
+          if (t === 'Quy đổi điểm') return ['Nhận bảng điểm gốc thang 20', 'Quy đổi thang 10 & HĐ Khảo thí duyệt', 'Công bố điểm cho SV']
+          if (t === 'Phúc khảo') return ['Gửi bài thi cho GV Rennes chấm', 'Nhận bảng điểm gốc thang 20', 'Quy đổi thang 10 & HĐ Khảo thí duyệt', 'Công bố điểm cho SV']
+          return ['Nhận đề thi từ GV', 'Duyệt đề thi', 'In & niêm phong đề', 'Đăng ký phòng thi & phân công coi thi', 'Tổ chức thi', 'Gửi bài thi cho GV Rennes chấm', 'Nhận bảng điểm gốc thang 20', 'Quy đổi thang 10 & HĐ Khảo thí duyệt', 'Công bố điểm cho SV']
+        },
+        allDefaults: ['Nhận đề thi từ GV', 'Duyệt đề thi', 'In & niêm phong đề', 'Đăng ký phòng thi & phân công coi thi', 'Tổ chức thi', 'Gửi bài thi cho GV Rennes chấm', 'Nhận bảng điểm gốc thang 20', 'Quy đổi thang 10 & HĐ Khảo thí duyệt', 'Công bố điểm cho SV'],
+      },
       { k: 'files', label: 'Bảng điểm / file', type: 'file' },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
@@ -252,7 +270,13 @@ export const MODULES = [
       { k: 'seatPref', label: 'Ghế máy bay', type: 'select', options: S('Không yêu cầu', 'Cạnh cửa sổ', 'Cạnh lối đi') },
       { k: 'otherPrefs', label: 'Yêu cầu khác', type: 'long', ph: 'VD: cần máy chiếu HDMI, micro không dây; đi lại bằng taxi' },
       { k: 'syllabi', label: 'Syllabus các học phần', type: 'file' },
-      { k: 'docs', label: 'Hồ sơ cần có', type: 'checklist', defaults: ['CV / LLKH', 'Bản sao bằng cấp', 'Hộ chiếu', 'HĐ thỉnh giảng đã ký', 'Bảng trừ thuế TNCN 20% đã ký', 'Bảng điểm đã gửi'] },
+      { k: 'docs', label: 'Hồ sơ cần có', type: 'checklist',
+        // Hộ chiếu, thuế TNCN 20% và gửi điểm sang Rennes chỉ áp dụng cho GV Rennes, không áp dụng GV UEH.
+        defaults: (r) => r?.side === 'UEH'
+          ? ['CV / LLKH', 'Bản sao bằng cấp', 'HĐ thỉnh giảng đã ký']
+          : ['CV / LLKH', 'Bản sao bằng cấp', 'Hộ chiếu', 'HĐ thỉnh giảng đã ký', 'Bảng trừ thuế TNCN 20% đã ký', 'Bảng điểm đã gửi'],
+        allDefaults: ['CV / LLKH', 'Bản sao bằng cấp', 'Hộ chiếu', 'HĐ thỉnh giảng đã ký', 'Bảng trừ thuế TNCN 20% đã ký', 'Bảng điểm đã gửi'],
+      },
       { k: 'files', label: 'CV, bằng cấp, HĐ', type: 'file' },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
@@ -376,7 +400,17 @@ export const MODULES = [
       { k: 'pitWithheld', label: 'Thuế TNCN khấu trừ', type: 'money' },
       { k: 'settleBatch', label: 'Đợt quyết toán', type: 'text', ph: 'VD: Đợt 1 – HP S3' },
       { k: 'approvedBy', label: 'Người duyệt chi', type: 'text' },
-      { k: 'checks', label: 'Kiểm tra chứng từ', type: 'checklist', defaults: ['Có hợp đồng / đề nghị thanh toán', 'Hóa đơn VAT hợp lệ, đúng MST', 'Vé máy bay / xác nhận khách sạn kèm boarding pass', 'Biên lai / bảng khấu trừ thuế TNCN (nếu là thù lao)', 'Đủ chữ ký người nhận & người lập', 'BGH duyệt lệnh chi'] },
+      { k: 'checks', label: 'Kiểm tra chứng từ', type: 'checklist',
+        // Boarding pass chỉ cần cho vé máy bay/khách sạn; khấu trừ thuế TNCN chỉ cần khi chi là thù lao.
+        defaults: (r) => {
+          const out = ['Có hợp đồng / đề nghị thanh toán', 'Hóa đơn VAT hợp lệ, đúng MST']
+          if (['Vé máy bay', 'Khách sạn'].includes(r?.category)) out.push('Vé máy bay / xác nhận khách sạn kèm boarding pass')
+          if (r?.category === 'Thù lao giảng viên') out.push('Biên lai / bảng khấu trừ thuế TNCN (nếu là thù lao)')
+          out.push('Đủ chữ ký người nhận & người lập', 'BGH duyệt lệnh chi')
+          return out
+        },
+        allDefaults: ['Có hợp đồng / đề nghị thanh toán', 'Hóa đơn VAT hợp lệ, đúng MST', 'Vé máy bay / xác nhận khách sạn kèm boarding pass', 'Biên lai / bảng khấu trừ thuế TNCN (nếu là thù lao)', 'Đủ chữ ký người nhận & người lập', 'BGH duyệt lệnh chi'],
+      },
       { k: 'status', label: 'Trạng thái', type: 'select', options: S('Đề nghị', 'Đã duyệt', 'Từ chối', 'Đã chi', 'Đã quyết toán') },
       { k: 'rejectReason', label: 'Lý do từ chối', type: 'text' },
       { k: 'approvedAt', label: 'Ngày duyệt', type: 'date' },
