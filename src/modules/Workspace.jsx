@@ -3540,19 +3540,42 @@ function examSemester(r) {
   const m = c && String(c.sem).match(/\d+/)
   return m ? +m[0] : null
 }
-function examGroups(rows) {
+const EXAM_TYPE_ORDER = ['Giữa kỳ', 'Cuối kỳ', 'Thi lại', 'Phúc khảo', 'Quy đổi điểm']
+function examCohortGroups(rows) {
   const map = new Map()
   rows.forEach((r) => {
-    const cohort = r.className || '', sem = examSemester(r)
-    const key = cohort + '|' + (sem ?? '')
-    if (!map.has(key)) map.set(key, { key, cohort, sem, rows: [], title: `${cohort ? 'Khóa ' + cohort : 'Chưa ghi khóa'} · ${sem ? 'Học kỳ ' + sem : 'Chưa xác định học kỳ'}` })
+    const cohort = r.className || ''
+    if (!map.has(cohort)) map.set(cohort, { cohort, rows: [] })
+    map.get(cohort).rows.push(r)
+  })
+  return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort)) // khóa mới nhất lên trên
+}
+function examSemesterGroups(rows) {
+  const map = new Map()
+  rows.forEach((r) => {
+    const sem = examSemester(r)
+    const key = sem ?? 'none'
+    if (!map.has(key)) map.set(key, { sem, rows: [] })
     map.get(key).rows.push(r)
   })
-  return [...map.values()].sort((a, b) => b.cohort.localeCompare(a.cohort) || (b.sem ?? 0) - (a.sem ?? 0)) // khóa và học kỳ mới nhất lên trên
+  return [...map.values()].sort((a, b) => (b.sem ?? -1) - (a.sem ?? -1)) // học kỳ mới nhất lên trên
+}
+function examCourseGroups(rows) {
+  const map = new Map()
+  rows.forEach((r) => {
+    const key = r.course || '—'
+    if (!map.has(key)) map.set(key, [])
+    map.get(key).push(r)
+  })
+  return [...map.entries()].map(([course, rs]) => ({
+    course,
+    rows: [...rs].sort((a, b) => EXAM_TYPE_ORDER.indexOf(a.examType) - EXAM_TYPE_ORDER.indexOf(b.examType)),
+  }))
 }
 
 function ExamPipeline({ rows, onOpen, sel, setSel }) {
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  const toggleGroup = (ids, checked) => setSel((s) => (checked ? [...new Set([...s, ...ids])] : s.filter((id) => !ids.includes(id))))
   const stage = (r) => [
     { k: 'Đề thi', done: ['Đã duyệt đề', 'Đã in & niêm phong', 'Đã bàn giao'].includes(r.paperStatus), info: r.paperStatus || 'Chưa nhận đề' },
     { k: 'Phòng & coi thi', done: !!r.room && !!r.proctor && r.roomStatus !== 'Chưa đăng ký', info: [r.room && 'P.' + r.room, r.proctor].filter(Boolean).join(' · ') || 'Chưa bố trí' },
@@ -3562,27 +3585,38 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
   ]
   if (!rows.length) return <div className="card"><Empty icon="ClipboardCheck" text="Chưa có kỳ thi." /></div>
   return (
-    <div className="card tbl-wrap">
-      <table className="tbl ws-tbl exam-pipe">
-        <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Chấm thi</th><th>Điểm thi</th><th>HĐ Khảo thí</th></tr></thead>
-        <tbody>{examGroups(rows).map((g) => <Fragment key={g.key}>
-          <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{g.title} · {g.rows.length} kỳ thi</td></tr>
-          {g.rows.map((r) => {
-          const st = stage(r)
-          const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
-          return (
-            <tr key={r.id} className="click" onClick={() => onOpen(r)}>
-              <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
-              <td className="td-title"><b>{r.course}</b><div className="small muted">{[r.examType, r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div></td>
-              {st.map((x, i) => (
-                <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
-              ))}
-            </tr>
-          )
-        })}
-        </Fragment>)}</tbody>
-      </table>
-      <div className="small faint" style={{ padding: '8px 14px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
+    <div className="stack" style={{ gap: 14 }}>
+      {examCohortGroups(rows).map((cg) => (
+        <div key={cg.cohort} className="card tbl-wrap">
+          <div className="row between" style={{ padding: '12px 14px 0' }}>
+            <b style={{ color: '#03616a' }}>{cg.cohort ? 'Khóa ' + cg.cohort : 'Chưa ghi khóa'}</b>
+            <span className="small muted">{cg.rows.length} kỳ thi</span>
+          </div>
+          <table className="tbl ws-tbl exam-pipe">
+            <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={cg.rows.every((r) => sel.includes(r.id))} onChange={(e) => toggleGroup(cg.rows.map((r) => r.id), e.target.checked)} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Chấm thi</th><th>Điểm thi</th><th>HĐ Khảo thí</th></tr></thead>
+            <tbody>{examSemesterGroups(cg.rows).map((sg) => <Fragment key={sg.sem ?? 'none'}>
+              <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{sg.sem ? 'Học kỳ ' + sg.sem : 'Chưa xác định học kỳ'} · {sg.rows.length} kỳ thi</td></tr>
+              {examCourseGroups(sg.rows).map((cog) => <Fragment key={cog.course}>
+                <tr className="grp-row sub"><td colSpan={7} style={{ background: '#f7fafa', fontWeight: 600, color: 'var(--teal-800, #0b4a4f)', paddingLeft: 26 }}>{cog.course}</td></tr>
+                {cog.rows.map((r) => {
+                  const st = stage(r)
+                  const waitLong = r.scriptsSentAt && !r.gradesReceivedAt && -daysUntil(r.scriptsSentAt) > 14
+                  return (
+                    <tr key={r.id} className="click" onClick={() => onOpen(r)}>
+                      <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={() => toggle(r.id)} /></td>
+                      <td className="td-title"><b>{r.examType || 'Kỳ thi'}</b><div className="small muted">{[r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi', r.status].filter(Boolean).join(' · ')}</div></td>
+                      {st.map((x, i) => (
+                        <td key={i} data-l={x.k}><div className={cx('pipe-cell', x.done && 'ok', i === 3 && waitLong && 'late')}>{x.done ? <L.CheckCircle2 size={15} /> : <L.Circle size={15} />}<span>{x.info}</span></div></td>
+                      ))}
+                    </tr>
+                  )
+                })}
+              </Fragment>)}
+            </Fragment>)}</tbody>
+          </table>
+        </div>
+      ))}
+      <div className="small faint" style={{ padding: '0 2px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
     </div>
   )
 }
