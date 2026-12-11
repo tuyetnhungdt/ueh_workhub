@@ -3204,10 +3204,10 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
           <div style={{ border: '1px solid var(--orange-200, #f3d3b8)', background: 'var(--orange-50)', borderRadius: 10, padding: 14 }}>
             <div style={{ fontWeight: 700, color: 'var(--orange-700)', marginBottom: 10 }}>Lịch dạy bù</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <label className="field"><span>Ngày dạy bù *</span><input type="date" className="input" value={mk.makeupDate} onChange={(e) => setMk({ ...mk, makeupDate: e.target.value })} /></label>
-              <label className="field"><span>Phòng</span><input type="text" className="input" value={mk.makeupRoom} onChange={(e) => setMk({ ...mk, makeupRoom: e.target.value })} /></label>
-              <label className="field"><span>Giờ bắt đầu</span><input type="time" className="input" value={mk.makeupStart} onChange={(e) => setMk({ ...mk, makeupStart: e.target.value })} /></label>
-              <label className="field"><span>Giờ kết thúc</span><input type="time" className="input" value={mk.makeupEnd} onChange={(e) => setMk({ ...mk, makeupEnd: e.target.value })} /></label>
+              <div className="field"><label>Ngày dạy bù *</label><input type="date" className="input" value={mk.makeupDate} onChange={(e) => setMk({ ...mk, makeupDate: e.target.value })} /></div>
+              <div className="field"><label>Phòng</label><input type="text" className="input" value={mk.makeupRoom} onChange={(e) => setMk({ ...mk, makeupRoom: e.target.value })} /></div>
+              <div className="field"><label>Giờ bắt đầu</label><input type="time" className="input" value={mk.makeupStart} onChange={(e) => setMk({ ...mk, makeupStart: e.target.value })} /></div>
+              <div className="field"><label>Giờ kết thúc</label><input type="time" className="input" value={mk.makeupEnd} onChange={(e) => setMk({ ...mk, makeupEnd: e.target.value })} /></div>
             </div>
             <div className="row" style={{ gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
               <button type="button" className="btn sm ghost" onClick={() => setReschedule('choose')}>Quay lại</button>
