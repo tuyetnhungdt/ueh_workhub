@@ -64,6 +64,24 @@ export function packRows(fields) {
   return out
 }
 
+/* Gộp các mục (section) liền kề có tổng bề rộng (width, /12) vừa đúng 1 hàng thành 1 hàng 2 cột;
+   mục không khai báo width (12 = cả hàng) luôn đứng riêng 1 hàng như cũ. */
+export function packSectionRows(sections) {
+  const out = []
+  let row = []
+  let used = 0
+  const flush = () => { if (row.length) { out.push(row); row = []; used = 0 } }
+  for (const sec of sections) {
+    const w = Math.min(12, sec.width || 12)
+    if (used && used + w > 12) flush()
+    row.push(sec)
+    used += w
+    if (used >= 12) flush()
+  }
+  flush()
+  return out
+}
+
 /* Fields whose value must not be earlier than another field */
 const AFTER = { teachTo: 'teachFrom', checkOut: 'checkIn', contractTo: 'contractFrom', end: 'start', validTo: 'validFrom', returnAt: 'arriveAt', arriveAt: 'departAt', acceptanceDate: 'contractFrom', councilDate: 'date', publishedAt: 'date', gradesReceivedAt: 'scriptsSentAt' }
 const INT_KEY = /(count|copies|hours|days|credits|guests|rooms|years|qty|nights|paperCopies|scriptsCount)/i
@@ -218,9 +236,9 @@ export function hintOf(fd, v) {
 }
 
 /* ---------- Building blocks ---------- */
-export function FormSection({ no, title, desc, children, aside }) {
+export function FormSection({ no, title, desc, children, aside, style }) {
   return (
-    <section className="sf-sec">
+    <section className="sf-sec" style={style}>
       <header className="sf-sec-head">
         {no != null && <span className="sf-sec-no">{no}</span>}
         <b>{title}</b>

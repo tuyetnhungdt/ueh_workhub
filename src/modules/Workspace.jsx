@@ -9,7 +9,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
-import { FormSection, FieldCell, packRows, validate, hintOf } from '../components/SmartForm.jsx'
+import { FormSection, FieldCell, packRows, packSectionRows, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'

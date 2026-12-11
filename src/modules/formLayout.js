@@ -5,10 +5,10 @@ const WIDE = ['checklist', 'file', 'long']
 export const FORM_SECTIONS = {
   exams: [
     ['Thông tin kỳ thi', ['course', 'examType', 'className', 'date', 'start', 'room', 'proctor', 'count', 'status']],
-    ['Đề thi & phòng thi', ['paperStatus', 'paperCopies', 'roomStatus']],
-    ['Chấm thi (Rennes)', ['grader', 'sendMethod', 'scriptsSentAt', 'scriptsCount', 'gradesReceivedAt']],
-    ['Duyệt & công bố điểm', ['councilStatus', 'councilDate', 'publishedAt']],
-    ['Tiến độ, file & ghi chú', ['steps', 'files', 'note']],
+    ['Đề thi & phòng thi', ['paperStatus', 'paperCopies', 'roomStatus'], 5],
+    ['Chấm thi (Rennes)', ['grader', 'sendMethod', 'scriptsSentAt', 'scriptsCount', 'gradesReceivedAt'], 7],
+    ['Duyệt & công bố điểm', ['councilStatus', 'councilDate', 'publishedAt'], 4],
+    ['Tiến độ, file & ghi chú', ['steps', 'files', 'note'], 8],
   ],
   lecturers: [
     ['Thông tin giảng viên', ['fullName', 'side', 'academicTitle', 'dob', 'email', 'phone', 'specialization']],
@@ -77,8 +77,9 @@ export function buildSections(m) {
   const def = FORM_SECTIONS[m.id]
   if (def) {
     const seen = new Set()
-    const out = def.map(([title, keys]) => ({
+    const out = def.map(([title, keys, width]) => ({
       title,
+      width: width || 12, // bề rộng mục / 12 cột: 2 mục cộng lại = 12 thì nằm chung 1 hàng (5+7, 4+8, 6+6…)
       fields: keys.filter((k) => byKey[k] && !seen.has(k) && seen.add(k)).map((k) => withRules(byKey[k])),
     })).filter((s) => s.fields.length)
     const rest = m.fields.filter((fd) => !seen.has(fd.k)).map(withRules)
