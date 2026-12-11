@@ -2154,7 +2154,8 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
               return (
                 <FormSection key={sec.title} no={no} title={sec.title} style={row.length > 1 ? { flex: `${sec.width || 12} 1 0%` } : undefined}
                   aside={no === 1 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
-                  {packRows(sec.fields).map(({ fd, span, grow, fill, cap }) => (
+                  {packRows(sec.fields).map(({ fd, span, grow, fill, cap, isBreak }, fi) => (
+                    isBreak ? <FieldCell key={`brk-${fi}`} fd={fd} isBreak /> :
                     <FieldCell key={fd.k} fd={fd} span={span} grow={grow} fill={fill} cap={cap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
                       onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
                       {input(fd)}

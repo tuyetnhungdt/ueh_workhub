@@ -17,11 +17,9 @@
 .sf-grid { display: flex; flex-wrap: wrap; gap: 12px 14px; padding: 14px; }
 .sf-grid > .calc-box, .sf-grid > .sf-full { flex-basis: 100% !important; max-width: 100% !important; }
 .sf-cell { flex: var(--grow, 0) 1 calc(var(--sp, 4) / 12 * 100%); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-/* ô ngắn/vừa (ngày/giờ/số/chọn/text ngắn): cả ô (không chỉ control) giới hạn độ rộng, để không chừa khoảng trống lệch với ô bên cạnh */
-.sf-narrow { max-width: 230px; }
-.sf-sm { max-width: 290px; }
-.sf-md { max-width: 360px; }
-.sf-narrow > .input, .sf-narrow > .select, .sf-sm > .input, .sf-sm > .select, .sf-md > .input, .sf-md > .select { width: 100%; }
+.sf-cell > .input, .sf-cell > .select { width: 100%; }
+/* bộ ngắt hàng: rộng 100%, cao 0 — buộc Flexbox xuống dòng dù hàng vẫn còn chỗ trống */
+.sf-break { flex-basis: 100%; width: 0; height: 0; margin: 0; padding: 0; }
 @media (max-width: 600px) { .sf-cell { flex-basis: 100% !important; max-width: none !important; } }
 .sf-label { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .sf-label > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

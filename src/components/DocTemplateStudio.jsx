@@ -352,7 +352,8 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
 
             {sections.map((sec, si) => (
               <FormSection key={sec.title} no={si + 1} title={sec.title} desc={sec.desc}>
-                {packRows(sec.fields).map(({ fd, span, grow, fill, cap }) => {
+                {packRows(sec.fields).map(({ fd, span, grow, fill, cap, isBreak }, fi) => {
+                  if (isBreak) return <FieldCell key={`brk-${fi}`} fd={fd} isBreak />
                   const id = `tf-${fd.k}`
                   const e = errs[fd.k]
                   const isMissing = fd.type === 'rows' ? false : e === MISSING
