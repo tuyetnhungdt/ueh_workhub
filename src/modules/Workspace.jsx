@@ -923,7 +923,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
 }
 
 function StudentCard({ r, isDone, onOpen }) {
-  const phase2 = r.phase2 || (r.credits >= 60 ? 'Đủ điều kiện' : 'Chờ xét')
+  const phase2 = r.phase2 || (r.credits >= 60 ? 'Đủ điều kiện' : '—')
   // Nhãn có tiêu đề ngắn, màu theo trạng thái
   const Tag = ({ label, v }) => {
     const [c, bg] = TONE[STATUS_TONE[v] || 'muted']
@@ -941,7 +941,7 @@ function StudentCard({ r, isDone, onOpen }) {
             <div className="wc-sub" title={[r.studentId, r.className, r.cohort, r.yearLevel].filter(Boolean).join(' · ')}>{[r.studentId, r.className].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
-        <Pill v={r.academicStatus || 'Đang học'} />
+        {r.academicStatus && <Pill v={r.academicStatus} />}
       </div>
 
       <div className="wc-line">
@@ -954,15 +954,15 @@ function StudentCard({ r, isDone, onOpen }) {
       </div>
 
       <div className="wc-kv">
-        <span>Học phí <b>{money(r.tuitionPaid || r.tuitionAmount || 35000000)} ₫</b></span>
-        <span>Tín chỉ <b>{r.credits || 60} TC</b></span>
-        <span>Tiếng Anh <b title={r.englishLevel}>{r.englishLevel || 'B2'}</b></span>
-        <span>Chuẩn B2 <b>{r.b2Status || 'Đạt chuẩn'}</b></span>
+        <span>Học phí <b>{r.tuitionPaid || r.tuitionAmount ? `${money(r.tuitionPaid || r.tuitionAmount)} ₫` : '—'}</b></span>
+        <span>Tín chỉ <b>{r.credits ? `${r.credits} TC` : '—'}</b></span>
+        <span>Tiếng Anh <b title={r.englishLevel}>{r.englishLevel || '—'}</b></span>
+        <span>Chuẩn B2 <b>{r.b2Status || '—'}</b></span>
       </div>
 
       <div className="wc-tags">
-        <Tag label="Học phí" v={r.tuitionStatus || 'Đã đóng'} />
-        <Tag label="TK Rennes" v={r.accountStatus || 'Chưa cấp'} />
+        <Tag label="Học phí" v={r.tuitionStatus || '—'} />
+        <Tag label="TK Rennes" v={r.accountStatus || '—'} />
         <Tag label="GĐ 2" v={phase2} />
       </div>
     </div>
