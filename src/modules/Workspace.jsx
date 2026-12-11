@@ -745,7 +745,10 @@ function ExpenseCard({ r, isDone, onOpen }) {
 
       <div className="wc-line">
         <L.User size={16} color="var(--teal-700)" />
-        <div className="grow"><b title={r.payee}>{r.payee || '—'}</b><div className="small muted">Người nhận / đơn vị thụ hưởng</div></div>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div><span className="small muted">Chi: </span><b style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
+          <div><span className="small muted">Nhận: </span><b>{r.payee || '—'}</b></div>
+        </div>
       </div>
 
       <div className="wc-kv">
@@ -3876,7 +3879,7 @@ const REPLIES = {
   tuition: { label: 'Gia hạn học phí – cần đơn', body: 'Chào {ten},\n\nĐể được xem xét gia hạn học phí, em vui lòng gửi đơn đề nghị gia hạn (ghi rõ lý do, thời hạn xin gia hạn) có xác nhận của phụ huynh về email này. Ban Điều hành sẽ phản hồi sau khi nhận đủ hồ sơ.' + SIGN },
 }
 
-/* ---------- Hộp thư sinh viên ---------- */
+/* ---------- Hộp thư ---------- */
 function Inbox({ project, m, rows, users }) {
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
@@ -4094,7 +4097,7 @@ function Report({ project, items }) {
               <Line k="Học phần" v={new Set(ses.map((s) => s.course)).size} />
               <Dist obj={count(ses, 'status')} />
             </Box>
-            <Box title="Hộp thư sinh viên" icon="Mail">
+            <Box title="Hộp thư" icon="Mail">
               <Line k="Tổng email" v={tk.length} />
               <Line k="Chưa giải quyết" v={tk.filter((t) => t.status !== 'Đã giải quyết').length} tone="warn" />
               <Line k="Trễ hạn phản hồi" v={tk.filter((t) => t.status !== 'Đã giải quyết' && t.due && daysUntil(t.due) < 0).length} tone="danger" />

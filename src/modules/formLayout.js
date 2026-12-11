@@ -45,7 +45,7 @@ export const FORM_SECTIONS = {
     ['Ghi chú', ['note']],
   ],
   expenses: [
-    ['Nội dung chi', ['date', 'item', 'category', 'tripId', 'amount', 'currency', 'payee']],
+    ['Nội dung chi', ['date', 'item', 'category', 'tripId', 'amount', 'currency', 'payer', 'payee']],
     ['Chứng từ & hóa đơn', ['voucher', 'invoiceNo', 'invoiceDate', 'vendorTax', 'pitWithheld', 'settleBatch']],
     ['Duyệt & chi', ['status', 'approvedBy', 'approvedAt', 'rejectReason', 'paidAt', 'settledAt']],
     ['Kiểm tra chứng từ & file', ['checks', 'files', 'note']],

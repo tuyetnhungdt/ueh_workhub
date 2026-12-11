@@ -20,8 +20,8 @@ export const USER_STATUS = {
 
 export const PROJECT_TABS_METADATA = [
   { id: 'work', label: 'Bàn làm việc', icon: 'Briefcase', desc: 'Các phân hệ nghiệp vụ số hóa của dự án' },
-  { id: 'list', label: 'Danh sách công việc', icon: 'ListTree', desc: 'Xem và lọc danh sách task theo cây hạng mục' },
-  { id: 'board', label: 'Bảng Kanban', icon: 'Columns3', desc: 'Kéo thả quản lý trạng thái công việc' },
+
+  { id: 'board', label: 'Tổng quan', icon: 'Columns3', desc: 'Kéo thả quản lý trạng thái công việc' },
   { id: 'timeline', label: 'Timeline Gantt', icon: 'GanttChart', desc: 'Biểu đồ tiến độ thời gian và mốc quan trọng' },
   { id: 'progress', label: 'Báo cáo & Tiến độ', icon: 'ChartColumn', desc: 'Thống kê KPI, khối lượng và quản lý thành viên' },
   { id: 'activity', label: 'Lịch sử hoạt động', icon: 'Activity', desc: 'Nhật ký toàn bộ thay đổi trong dự án' },

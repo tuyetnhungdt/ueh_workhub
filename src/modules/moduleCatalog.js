@@ -203,7 +203,7 @@ export const PROJECT_TEMPLATES = {
       { moduleKey: 'trips', isEnabled: true, customTitle: 'Hoạt động giảng dạy', sortOrder: 6 },
       { moduleKey: 'transfers', isEnabled: true, customTitle: 'Học phí chuyển Rennes', sortOrder: 7 },
       { moduleKey: 'expenses', isEnabled: true, customTitle: 'Chi phí & quyết toán', sortOrder: 8 },
-      { moduleKey: 'tickets', isEnabled: true, customTitle: 'Hộp thư sinh viên', sortOrder: 9 },
+      { moduleKey: 'tickets', isEnabled: true, customTitle: 'Hộp thư', sortOrder: 9 },
       { moduleKey: 'report', isEnabled: true, customTitle: 'Báo cáo tổng hợp', sortOrder: 10 },
       { moduleKey: 'grades', isEnabled: false, customTitle: 'Điểm học phần Rennes', sortOrder: 11 },
     ],

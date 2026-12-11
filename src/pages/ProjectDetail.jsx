@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
 import { canAccessProjectTab, canApproveMembers, getRoleConfig, USER_STATUS, isProjectManager, getUserProjectRole, getDefaultRolePermissions } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
-import { ListView, BoardView, TimelineView } from '../components/TaskViews.jsx'
+import { BoardView, TimelineView } from '../components/TaskViews.jsx'
 import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
 import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, timeAgo, TAG_COLORS, uid, formatProjectCode } from '../lib/utils.js'
@@ -72,8 +72,8 @@ export function applyFilter(tasks, f) {
 
 const TABS = [
   { id: 'work', label: 'Bàn làm việc', icon: 'Briefcase' },
-  { id: 'list', label: 'Tổng quan', icon: 'ListTree' },
-  { id: 'board', label: 'Bảng Kanban', icon: 'Columns3' },
+  
+  { id: 'board', label: 'Tổng quan', icon: 'Columns3' },
   { id: 'timeline', label: 'Timeline', icon: 'GanttChart' },
   { id: 'progress', label: 'Tiến độ', icon: 'ChartColumn' },
   { id: 'activity', label: 'Hoạt động', icon: 'Activity' },
@@ -103,6 +103,7 @@ export default function ProjectDetail({ id, tab, sub }) {
   const activeTab = useMemo(() => {
     if (['overview', 'members', 'workflow'].includes(tab)) return 'progress'
     if (['workflows', 'curriculum', 'checklist'].includes(tab)) return 'work'
+    if (tab === 'list') return 'board' // link cũ tới tab đã bỏ
     return tab || 'work'
   }, [tab])
   const visibleTabs = TABS.filter((t) => canAccessProjectTab(me, t.id, p))
@@ -157,9 +158,9 @@ export default function ProjectDetail({ id, tab, sub }) {
         </div>
       ) : (
         <ErrorBoundary>
-          {['list', 'board', 'timeline'].includes(activeTab) && <FilterBar f={f} setF={setF} members={members} project={p} />}
+          {['board', 'timeline'].includes(activeTab) && <FilterBar f={f} setF={setF} members={members} project={p} />}
           {activeTab === 'work' && <Workspace project={p} moduleId={sub} />}
-          {activeTab === 'list' && <ListView project={p} tasks={filtered} streams={streams} allTasks={allTasks} />}
+          
           {activeTab === 'board' && <BoardView project={p} tasks={applyFilter(tasks, f.show === 'active' ? { ...f, show: 'all' } : f)} />}
           {activeTab === 'timeline' && <TimelineView project={p} tasks={filtered} />}
           {activeTab === 'progress' && (
