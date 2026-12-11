@@ -1391,7 +1391,7 @@ export const REAL_EXAMS = [
   "paperStatus": "Chưa nhận đề",
   "steps": [],
   "files": [],
-  "note": "Mã HP 26C1FIN50504901 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+  "note": "Mã HP 26C1FIN50504901 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Thời gian làm bài 125' (gồm 5' chép đề) · Nguồn: lịch thi khảo thí"
  },
  {
   "course": "Sản phẩm phái sinh",
@@ -1406,7 +1406,7 @@ export const REAL_EXAMS = [
   "paperStatus": "Chưa nhận đề",
   "steps": [],
   "files": [],
-  "note": "Mã HP 26C1FIN50520101 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+  "note": "Mã HP 26C1FIN50520101 · Hệ REN · Hình thức TLTT (tự luận) · Thứ Tư 23/12/2026 07g00 · Thời gian làm bài 125' (gồm 5' chép đề) · Nguồn: lịch thi khảo thí"
  },
  {
   "course": "Tài chính quốc tế",
@@ -1421,7 +1421,7 @@ export const REAL_EXAMS = [
   "paperStatus": "Chưa nhận đề",
   "steps": [],
   "files": [],
-  "note": "Mã HP 26C1FIN50504401 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+  "note": "Mã HP 26C1FIN50504401 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Thời gian làm bài 125' (gồm 5' chép đề) · Nguồn: lịch thi khảo thí"
  },
  {
   "course": "Tài chính quốc tế",
@@ -1436,7 +1436,7 @@ export const REAL_EXAMS = [
   "paperStatus": "Chưa nhận đề",
   "steps": [],
   "files": [],
-  "note": "Mã HP 26C1FIN50520001 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Nguồn: lịch thi khảo thí"
+  "note": "Mã HP 26C1FIN50520001 · Hệ REN · Hình thức TLTT (tự luận) · Chủ Nhật 27/12/2026 07g00 · Thời gian làm bài 125' (gồm 5' chép đề) · Nguồn: lịch thi khảo thí"
  }
 ];
 
@@ -2105,6 +2105,10 @@ export const REAL_LECTURER_EXTRA = {
     "at": "2026-11-14T00:00:00.000Z"
    }
   ]
+ },
+ "Jean-Christophe Poutineau": {
+  "contractStatus": "Chưa có",
+  "note": "Chưa ký hợp đồng thỉnh giảng (HOD đã gửi mail kèm hợp đồng) → chưa thể quyết toán sinh hoạt phí và vé máy bay đợt 07/2026. Khoa đã nhắc qua email, đề nghị ký sớm."
  },
  "Christophe Tavera": {
   "contractNo": "423/HĐTG-ĐHKT-TC",
