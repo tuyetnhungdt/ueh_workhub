@@ -3863,15 +3863,16 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
                     {visibleSessions.map((r) => {
                       const sessNo = sessionIndexMap[r.id] || 1
                       const dotPos = Math.max(0, Math.min(100, pos(r.date, r.start)))
+                      const isInactive = r.status === 'Hủy' || r.status === 'Dời lịch'
                       return (
                         <span
                           key={r.id}
-                          className={cx('ct-dot', r.status === 'Đã dạy' && 'done', (r.status === 'Hủy' || r.status === 'Dời lịch') && 'cancel')}
+                          className={cx('ct-dot', r.status === 'Đã dạy' && 'done', isInactive && 'cancel')}
                           style={{
                             left: dotPos + '%',
                             cursor: 'pointer',
                             zIndex: 3,
-                            borderColor: (r.side === 'Rennes' || (r.lecturer && ['Franck Martin', 'Fabien Rondeau', 'Jean-Christophe Poutineau', 'Christophe Tavera', 'Cécile Casteuble', 'Tovonony Razafindrabe', 'Tovonony Razafindramary'].some((n) => sameName(r.lecturer, n)))) ? '#d4712f' : '#03616a'
+                            borderColor: isInactive ? undefined : (r.side === 'Rennes' || (r.lecturer && ['Franck Martin', 'Fabien Rondeau', 'Jean-Christophe Poutineau', 'Christophe Tavera', 'Cécile Casteuble', 'Tovonony Razafindrabe', 'Tovonony Razafindramary'].some((n) => sameName(r.lecturer, n)))) ? '#d4712f' : '#03616a'
                           }}
                           title={`Buổi (${sessNo}): ${fmtDate(r.date)} ${r.start || ''} · ${r.lecturer || ''} · ${r.status || 'Dự kiến'} · Bấm để đổi Hoàn thành / Hủy`}
                           onClick={() => setQuickSess(r)}
