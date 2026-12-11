@@ -69,9 +69,17 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
   /* bàn làm việc: menu phân hệ dạng lưới chip */
   .ws-nav { flex-direction: row; flex-wrap: wrap; overflow: visible; gap: 4px; padding: 6px; }
-  .ws-link { flex: 1 1 46%; padding: 7px 8px; font-size: 12px; }
+  .ws-link { flex: 1 1 46%; padding: 7px 8px; font-size: 12px; align-items: flex-start; }
+  .ws-link .ellipsis { white-space: normal; overflow: visible; text-overflow: clip; }
   .ws-nav > .small { display: none; }
   .rec-link, .doc-bar, .bulkbar { font-size: 12.5px; }
+
+  /* dự án đang tham gia (Tổng quan): tên dự án xuống dòng thay vì cắt chữ, avatar dồn xuống dưới */
+  .dash-proj-row { flex-wrap: wrap; }
+  .dash-proj-row > .grow { flex: 1 1 calc(100% - 46px); }
+  .dash-proj-row .row.between { flex-wrap: wrap; row-gap: 2px; }
+  .dash-proj-row .row.between b.ellipsis { white-space: normal; overflow: visible; max-width: none; flex: 1 1 auto; }
+  .dash-proj-row .avatars { order: 1; margin-left: 46px; }
 
   /* dự án */
   .proj-header { padding: 14px; gap: 12px; }

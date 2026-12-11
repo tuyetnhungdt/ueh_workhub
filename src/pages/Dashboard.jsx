@@ -173,7 +173,7 @@ export default function Dashboard() {
                 const pct = progressOf(pt)
                 const od = pt.filter(isOverdue).length
                 return (
-                  <div key={p.id} className="row" style={{ cursor: 'pointer', gap: 14 }} onClick={() => go('/projects/' + p.id)}>
+                  <div key={p.id} className="row dash-proj-row" style={{ cursor: 'pointer', gap: 14 }} onClick={() => go('/projects/' + p.id)}>
                     <span className="pcode lg" style={{ background: p.color }}>{p.code.slice(0, 2)}</span>
                     <div className="grow">
                       <div className="row between"><b className="ellipsis">{p.name}</b><span className="small muted">{pct}%</span></div>
