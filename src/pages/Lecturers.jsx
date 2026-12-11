@@ -499,10 +499,10 @@ function Profile({ l, onEdit, onSave, projectId }) {
             </div>
           </div>
         </div>
+        <PrefsCard l={l} onSave={onSave} />
       </div>
       <div className="lec-profile-left">
         <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
-        <PrefsCard l={l} onSave={onSave} />
       </div>
     </div>
   )
