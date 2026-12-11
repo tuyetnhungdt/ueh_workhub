@@ -4034,7 +4034,7 @@ const REPLIES = {
 }
 
 /* ---------- Hộp thư ---------- */
-const MAIL_BOXES = { 'Hộp thư giảng viên': 'Giảng viên', 'Hộp thư sinh viên': 'Sinh viên' }
+const MAIL_BOXES = { 'Hộp thư giảng viên': 'Giảng viên', 'Hộp thư sinh viên': 'Sinh viên', 'Tin từ Zalo': 'Zalo nhóm' }
 // thư chưa chọn hộp: khớp email / họ tên trong danh sách giảng viên → hộp giảng viên, còn lại → sinh viên
 function mailBoxOf(r, lecturers) {
   if (r.box) return r.box
@@ -4043,6 +4043,7 @@ function mailBoxOf(r, lecturers) {
 }
 function Inbox({ project, m, rows, users, box, onDelete }) {
   const isLec = box === 'Giảng viên'
+  const isZalo = box === 'Zalo nhóm' // tin do Zalo Bot đưa về (api/zalo-webhook.js): không có email để trả lời
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
   const [cur, setCur] = useState(rows[0]?.id)
@@ -4068,7 +4069,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
     saveItem(project.id, m.id, { ...r, ...patch, log: [...(r.log || []), ...entry] }, `email “${r.subject}”${log ? ': ' + log : ''}`)
   }
   const statusColor = (s) => TONE[STATUS_TONE[s] || 'muted'][0]
-  if (!rows.length) return <div className="card"><Empty icon="Mail" text="Hộp này chưa có email. Bấm “Tải email (.eml)” – trong Outlook: kéo email ra màn hình/thư mục để có file .eml; Gmail: ⋮ → Tải thư xuống." /></div>
+  if (!rows.length) return <div className="card"><Empty icon="Mail" text={isZalo ? 'Chưa có tin nào từ Zalo. Trong nhóm, gõ @ và chọn tên bot ngay trong tin cần đưa lên web.' : 'Hộp này chưa có email. Bấm “Tải email (.eml)” – trong Outlook: kéo email ra màn hình/thư mục để có file .eml; Gmail: ⋮ → Tải thư xuống.'} /></div>
   return (
     <div className="inbox card">
       <div className="ib-list">
@@ -4094,7 +4095,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
         <div className="ib-view">
           <div className="row between" style={{ gap: 10, alignItems: 'flex-start' }}>
             <h3 style={{ fontSize: 15.5, margin: 0 }}>{r.subject}</h3>
-            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />Xóa email</button>}
+            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />{isZalo ? 'Xóa tin' : 'Xóa email'}</button>}
           </div>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
             <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(mailParties(r).from || '?').split(' ').slice(-1)[0][0]}</span>
@@ -4107,7 +4108,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
             <label>Nhóm<select className="select sm" value={r.topic || ''} onChange={(e) => upd({ topic: e.target.value })}>{fieldOf(m, 'topic').options.map((o) => <option key={o}>{o}</option>)}</select></label>
             <label>Hạn phản hồi<input className="input sm" type="date" value={r.due || ''} onChange={(e) => upd({ due: e.target.value })} /></label>
           </div>
-          {isLec ? null : stu ? (
+          {isLec || isZalo ? null : stu ? (
             <div className="stu-card">
               <L.GraduationCap size={18} color="var(--teal-700)" />
               <div className="grow"><b>{stu.fullName}</b> · MSSV {stu.studentId} · {stu.className} · {stu.cohort} · {stu.yearLevel}<div className="small muted">Song bằng: <b>{stu.dualDegree || '—'}</b> · Học phí: {stu.tuitionStatus || '—'} · TK Rennes: {stu.accountStatus || '—'} · {stu.phone || ''}</div></div>
@@ -4130,8 +4131,8 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
             <button className="btn primary" disabled={!note.trim()} onClick={() => { upd({}, note.trim()); setNote('') }}>Ghi</button>
           </div>
           <div className="row wrap" style={{ gap: 8, marginTop: 12 }}>
-            <a className="btn sm" href={`mailto:${r.fromEmail}?subject=${encodeURIComponent('Re: ' + r.subject)}`}><L.Reply size={14} />Trả lời bằng email</a>
-            {!isLec && <select className="select sm" value="" onChange={(e) => e.target.value && reply(e.target.value)} title="Mở email trả lời với nội dung soạn sẵn (đã sao chép vào clipboard)">
+            {!isZalo && <a className="btn sm" href={`mailto:${r.fromEmail}?subject=${encodeURIComponent('Re: ' + r.subject)}`}><L.Reply size={14} />Trả lời bằng email</a>}
+            {!isLec && !isZalo && <select className="select sm" value="" onChange={(e) => e.target.value && reply(e.target.value)} title="Mở email trả lời với nội dung soạn sẵn (đã sao chép vào clipboard)">
               <option value="">Trả lời theo mẫu…</option>{Object.entries(REPLIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>}
             {r.status !== 'Đã giải quyết' && <button className="btn sm success" style={{ marginLeft: 'auto' }} onClick={() => upd({ status: 'Đã giải quyết' }, 'đánh dấu đã giải quyết')}><L.Check size={14} />Đã giải quyết</button>}
