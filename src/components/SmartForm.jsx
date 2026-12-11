@@ -250,12 +250,12 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, span, error, hint: rawHint, children, onBlur, id }) {
+export function FieldCell({ fd, span, grow, error, hint: rawHint, children, onBlur, id }) {
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
   return (
-    <div className={cx('sf-cell', error && 'has-err', span <= 3 ? 'sf-narrow' : span <= 4 ? 'sf-sm' : span <= 6 ? 'sf-md' : null)} style={{ '--sp': span, '--sp-md': span <= 4 ? 6 : 12 }} onBlur={onBlur} data-field={fd.k}>
+    <div className={cx('sf-cell', error && 'has-err', span <= 3 ? 'sf-narrow' : span <= 4 ? 'sf-sm' : span <= 6 ? 'sf-md' : null)} style={{ '--sp': span, '--grow': grow ? 1 : 0 }} onBlur={onBlur} data-field={fd.k}>
       <label className="sf-label" htmlFor={id}>
         <span>{fd.label}{fd.req && <span className="sf-req">*</span>}</span>
         {hint && <span className="sf-hint">{hint}</span>}
