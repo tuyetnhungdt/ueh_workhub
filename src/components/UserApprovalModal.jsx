@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
 import { ROLES, USER_STATUS, ROLE_DETAILS, getRoleConfig, normalizeRole, getDefaultRolePermissions } from '../data/rbac.js'
 import { Avatar, Modal, useToast } from './ui.jsx'
-import { timeAgo, fmtDate } from '../lib/utils.js'
+import { sameData, timeAgo, fmtDate } from '../lib/utils.js'
 
 export default function UserApprovalModal({ onClose }) {
   const { state, me, approveUserRegistration, rejectUserRegistration, registerUser, setUserProjects, updateUser } = useStore()
@@ -16,6 +16,7 @@ export default function UserApprovalModal({ onClose }) {
   const [selectedProjectRoles, setSelectedProjectRoles] = useState({}) // { [userId]: { [projectId]: role } }
   const [editingUserProjectsModal, setEditingUserProjectsModal] = useState(null)
   const [editProjectsState, setEditProjectsState] = useState({})
+  const [editProjectsBase, setEditProjectsBase] = useState({})
 
   // Form mô phỏng đăng ký mới
   const [regForm, setRegForm] = useState({
@@ -96,6 +97,7 @@ export default function UserApprovalModal({ onClose }) {
       }
     })
     setEditProjectsState(initial)
+    setEditProjectsBase(initial)
     setEditingUserProjectsModal(u)
   }
 
@@ -850,6 +852,7 @@ export default function UserApprovalModal({ onClose }) {
                 type="button"
                 className="btn primary"
                 onClick={saveEditUserProjects}
+                disabled={sameData(editProjectsState, editProjectsBase)}
               >
                 Lưu phân quyền dự án
               </button>

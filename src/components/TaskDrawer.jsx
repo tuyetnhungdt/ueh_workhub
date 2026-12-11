@@ -230,7 +230,7 @@ export default function TaskDrawer({ id, onClose }) {
             <div>
               <textarea className="textarea" autoFocus value={desc} onChange={(e) => setDesc(e.target.value)} rows={5} />
               <div className="row" style={{ marginTop: 8, gap: 8 }}>
-                <button className="btn sm primary" onClick={() => { updateTask(t.id, { description: desc }, { logText: `cập nhật mô tả “${t.title}”` }); setDesc(null) }}>Lưu</button>
+                <button className="btn sm primary" disabled={desc === (t.description || '')} onClick={() => { updateTask(t.id, { description: desc }, { logText: `cập nhật mô tả “${t.title}”` }); setDesc(null) }}>Lưu</button>
                 <button className="btn sm ghost" onClick={() => setDesc(null)}>Hủy</button>
               </div>
             </div>

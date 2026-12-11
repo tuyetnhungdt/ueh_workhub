@@ -16,11 +16,13 @@
    1 flex-wrap cho cả mục — để nhiều hàng không bị dồn chung 1 dòng khi các ô đã bị thu nhỏ theo nội dung,
    và viền trái/phải của mọi hàng luôn thẳng hàng với nhau (ô cuối mỗi hàng "nở" lấp hết chỗ trống còn lại). */
 .sf-grid { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
-.sf-row { display: flex; gap: 14px; align-items: flex-start; }
+.sf-row { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-start; }
+.sf-row.multi > .sf-cell { max-width: none !important; }
+.sf-break { flex-basis: 100%; height: 0; margin-top: -12px; }
 .sf-grid > .calc-box, .sf-grid > .sf-full { flex-basis: 100% !important; max-width: 100% !important; }
 .sf-cell { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .sf-cell > .input, .sf-cell > .select { width: 100%; }
-@media (max-width: 600px) { .sf-row { flex-wrap: wrap; } .sf-cell { flex: 1 1 100% !important; max-width: none !important; } }
+@media (max-width: 600px) { .sf-break { display: none; } .sf-cell { flex: 1 1 100% !important; max-width: none !important; } }
 .sf-label { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .sf-label > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-req { color: var(--danger); margin-left: 2px; }

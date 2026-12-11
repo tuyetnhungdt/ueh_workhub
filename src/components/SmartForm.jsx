@@ -1,6 +1,7 @@
 // Smart form layer: 12-column layout sized by content type, numbered sections,
 // inline validation (digit counts, ranges, formats) and autocomplete suggestions.
 // Shared by the record forms (ItemForm) and the document template studio.
+import { useLayoutEffect, useRef, useState } from 'react'
 import * as L from 'lucide-react'
 import { cx } from '../lib/utils.js'
 
@@ -11,74 +12,96 @@ const FULL_KEY = /(address|specializ|purpose|basis|courses|recipients|route)/i
 // dùng khi muốn 2 mục cạnh nhau (xem packSectionRows) cao bằng nhau dù trường vẫn còn chỗ trên hàng.
 export const ROW_BREAK = '§break§'
 
-/* Độ rộng (px) hợp lý cho một ô theo loại/nội dung thực tế, dùng để (a) xếp bao nhiêu ô vừa 1 hàng
-   và (b) giới hạn độ rộng hiển thị — ô không bao giờ rộng hơn mức cần thiết cho nội dung của nó.
-   Trả về 'wide' cho các trường luôn chiếm trọn 1 hàng riêng (địa chỉ, ghi chú dài, checklist…). */
+/* Mỗi ô chỉ thuộc 1 trong 3 cỡ chuẩn, để thông tin cùng dạng (ngày, giờ, số, mã, danh sách ngắn…)
+   luôn dài bằng nhau. 'wide' = luôn chiếm trọn 1 hàng riêng (địa chỉ, ghi chú dài, checklist…). */
+const S = 160, M = 220, XL = 300
 function capPx(fd) {
-  if (fd.span) return fd.span === 12 ? 'wide' : fd.span * 80
-  if (['checklist', 'file', 'long', 'rows'].includes(fd.type)) return 'wide'
-  if (fd.type === 'radio') return 'wide'
+  if (fd.span) return fd.span === 12 ? 'wide' : fd.span <= 2 ? S : fd.span <= 4 ? M : XL
+  if (['checklist', 'file', 'long', 'rows', 'radio'].includes(fd.type)) return 'wide'
   if (FULL_KEY.test(fd.k)) return 'wide'
+  if (/^(course|lecturer|title|payee|partner)$/.test(fd.k)) return XL // tên người/học phần/văn bản: đủ chỗ đọc hết
+  if (fd.k === 'courseCode') return M // mã học phần dài ~15 ký tự, phải hiện đủ
   if (fd.type === 'select') {
     const n = Math.max(0, ...(fd.options || []).map((o) => String(o.label ?? o).length))
-    return Math.round(Math.max(90, Math.min(300, n * 8 + 64)))
+    return n <= 18 ? S : n <= 30 ? M : XL
   }
-  if (fd.type === 'date') return 150
-  if (fd.type === 'time') return 120
-  if (fd.type === 'datetime') return 190
-  if (fd.type === 'phone') return 170
-  if (fd.type === 'email') return 260
-  if (fd.type === 'user') return 220
-  if (fd.type === 'number' || fd.type === 'money') {
-    const maxDigits = fd.digits ?? (fd.type === 'money' ? 13 : 9)
-    return Math.round(Math.max(85, Math.min(190, maxDigits * 11 + 55)))
-  }
-  if (fd.maxLen) return Math.round(Math.max(110, Math.min(320, fd.maxLen * 7 + 50)))
-  if (SHORT_KEY.test(fd.k)) return 150
-  return 240 // text tự do không giới hạn chiều dài: cho một mức vừa phải, không chiếm cả hàng
+  if (['date', 'time', 'number', 'money'].includes(fd.type)) return S
+  if (['datetime', 'phone', 'user'].includes(fd.type)) return M
+  if (fd.type === 'email') return XL
+  if (fd.maxLen) return fd.maxLen <= 20 ? S : fd.maxLen <= 40 ? M : XL
+  if (SHORT_KEY.test(fd.k)) return S
+  return M
 }
 
-const ROW_PX = 980 // chiều rộng khả dụng điển hình của 1 hàng (mục rộng = 12/12 cột khi ghép đôi)
+const ROW_PX = 980 // dùng khi chưa đo được bề rộng thật của mục
 const GAP_PX = 14
+const SQUEEZE = 0.79 // cho phép ô co nhẹ để cả nhóm vừa 1 hàng thay vì rớt 1 ô xuống dưới
 
-/* Bề rộng (px) ước tính cho 1 hàng của 1 mục, theo tỉ lệ width/12 của mục đó (2 mục ghép đôi
-   5+7, 4+8… thì mục hẹp hơn cũng xếp ít ô hơn trên 1 hàng, tương ứng với bề rộng thật của nó). */
+/* Bề rộng (px) ước tính của một mục theo tỉ lệ width/12, dùng cho lần vẽ đầu trước khi đo được. */
 export function sectionRowWidth(width = 12) {
   return Math.round((Math.min(12, width) / 12) * ROW_PX) - (width < 12 ? 16 : 0)
 }
 
-/* Pack fields into rows (mỗi hàng là 1 mảng), dùng độ rộng PIXEL thực tế của từng ô (không quy về
-   hệ 12 cột trừu tượng) — nhờ vậy số ô vừa 1 hàng khớp với độ rộng thật, và khoảng trống còn thừa lại
-   ở cuối mỗi hàng (để ô cuối "nở" lấp cho viền phải thẳng hàng) luôn nhỏ, không làm ô cuối phình to bất
-   thường. rowWidth truyền vào theo bề rộng thật của mục (xem buildWidthPx trong formLayout.js/Workspace.jsx). */
+/* Cặp trường đi đôi (từ – đến): giữ chung 1 hàng để hai ô dài bằng nhau */
+const PAIRS = { expiry: 'date', makeupEnd: 'makeupStart' }
+const isPair = (a, b) => !!a && !!b && ((PAIRS[b.fd.k] || AFTER[b.fd.k]) === a.fd.k)
+
+/* Chia một đoạn ô liên tiếp thành ít hàng nhất có thể, sao cho các hàng dài tương đương nhau
+   (không để hàng cuối chỉ còn 1 ô bị kéo dài). */
+function balance(items, width) {
+  const n = items.length
+  const need = (i, j) => items.slice(i, j).reduce((t, x) => t + x.cap, 0) * SQUEEZE + (j - i - 1) * GAP_PX
+  const best = [{ rows: 0, cost: 0, from: 0 }]
+  for (let j = 1; j <= n; j++) {
+    for (let i = j - 1; i >= 0; i--) {
+      if (j - i > 1 && need(i, j) > width) break
+      const free = Math.max(0, width - need(i, j) / SQUEEZE)
+      const c = { rows: best[i].rows + 1, cost: best[i].cost + free * free + (isPair(items[i - 1], items[i]) ? 1e9 : 0), from: i }
+      if (!best[j] || c.rows < best[j].rows || (c.rows === best[j].rows && c.cost < best[j].cost)) best[j] = c
+    }
+  }
+  const rows = []
+  for (let j = n; j > 0; j = best[j].from) rows.unshift(items.slice(best[j].from, j))
+  return rows
+}
+
 export function packRows(fields, rowWidth = ROW_PX) {
   const rows = []
-  let row = []
-  let usedPx = 0
-  const flush = () => {
-    if (!row.length) return
-    const last = row[row.length - 1]
-    if (last.cap != null) {
-      const leftover = Math.max(0, rowWidth - usedPx)
-      // giới hạn mức "nở" của ô cuối: tối đa gấp đôi (+ chút dư) độ rộng cần của chính nó,
-      // để không bị kéo dài quá mức dù hàng còn nhiều chỗ trống (vd hàng chỉ có 1 ô ngắn)
-      last.fillCap = Math.min(last.cap + leftover, last.cap * 2 + 60)
-    }
-    rows.push(row)
-    row = []
-    usedPx = 0
-  }
+  let run = []
+  const flush = () => { if (run.length) { rows.push(...balance(run, rowWidth)); run = [] } }
   for (const fd of fields) {
     if (fd.__break) { flush(); continue } // ép ngắt sang hàng mới dù hàng hiện tại vẫn còn chỗ
     const cap = capPx(fd)
-    if (cap === 'wide') { flush(); rows.push([{ fd, cap: null }]); continue } // luôn chiếm trọn 1 hàng riêng
-    const gap = row.length ? GAP_PX : 0
-    if (row.length && usedPx + gap + cap > rowWidth) flush()
-    row.push({ fd, cap })
-    usedPx += (row.length > 1 ? GAP_PX : 0) + cap
+    if (cap === 'wide') { flush(); rows.push([{ fd, cap: null }]); continue }
+    run.push({ fd, cap })
   }
   flush()
   return rows
+}
+
+/* Các hàng ô nhập của một mục: đo bề rộng thật của mục rồi mới chia hàng.
+   Trong mỗi hàng, phần dư được chia đều theo cỡ ô nên viền trái/phải luôn thẳng hàng. */
+export function FieldRows({ fields, rowWidth = ROW_PX, children }) {
+  const ref = useRef(null)
+  const [width, setWidth] = useState(rowWidth)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => el.clientWidth && setWidth(el.clientWidth)
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // danh sách ô phẳng, key theo trường: chia lại hàng không làm ô đang gõ bị tạo lại
+  const cells = []
+  const rows = packRows(fields, width)
+  rows.forEach((row, ri) => {
+    if (ri) cells.push(<i key={'br-' + row[0].fd.k} className="sf-break" />)
+    row.forEach(({ fd, cap }) => cells.push(children(fd, cap)))
+  })
+  // luôn kéo tới mép phải cho thẳng hàng; chỉ mục có 1–2 ô mới dừng ở gấp đôi cỡ để không dài quá mức
+  return <div ref={ref} className={cx('sf-row', (rows.length > 1 || cells.length > 2) && 'multi')}>{cells}</div>
 }
 
 /* Gộp các mục (section) liền kề có tổng bề rộng (width, /12) vừa đúng 1 hàng thành 1 hàng 2 cột;
@@ -267,17 +290,12 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, fill, cap, fillCap, error, hint: rawHint, children, onBlur, id }) {
+export function FieldCell({ fd, cap, error, hint: rawHint, children, onBlur, id }) {
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
-  // ô bình thường: rộng cố định đúng bằng độ rộng nội dung cần (cap, theo loại/giá trị thực tế của trường).
-  // ô cuối mỗi hàng (fill): "nở" lấp khoảng trống còn lại của hàng, nhưng tối đa fillCap (xem packRows)
-  // để không bị kéo dài quá mức khi hàng còn nhiều chỗ trống; cap=null (field rộng/tự do) thì không giới hạn.
-  const basis = cap != null ? `${cap}px` : 0
-  const style = fill
-    ? { flex: `1 1 ${basis}`, maxWidth: fillCap != null ? `${fillCap}px` : 'none' }
-    : { flex: `0 0 ${basis}`, maxWidth: cap != null ? `${cap}px` : 'none' }
+  // cap = cỡ chuẩn của ô; phần dư/thiếu của hàng chia theo tỉ lệ cỡ. Hàng quá ít ô thì dừng ở gấp đôi cỡ.
+  const style = cap != null ? { flex: `${cap} 1 ${Math.round(cap * SQUEEZE)}px`, maxWidth: cap * 2 } : { flex: '1 1 100%' }
   return (
     <div className={cx('sf-cell', error && 'has-err')} style={style} onBlur={onBlur} data-field={fd.k}>
       <label className="sf-label" htmlFor={id}>

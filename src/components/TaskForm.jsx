@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore, visibleProjects, projectRole } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from './ui.jsx'
-import { PRIORITIES, addDays, todayStr, uid } from '../lib/utils.js'
+import { sameData, PRIORITIES, addDays, todayStr, uid } from '../lib/utils.js'
 import { CADENCES } from '../data/rennes.js'
 
 export default function TaskForm({ task, defaults = {}, onClose }) {
@@ -19,6 +19,8 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
     startDate: todayStr(), dueDate: addDays(7), tagIds: [], checklistText: '', isStream: !!defaults.isStream, cadence: 'batch', sopText: '',
   }
   const [f, setF] = useState({ ...init })
+  const [base] = useState({ ...init })
+  const unchanged = !!task && sameData(f, base) // sửa việc cũ mà chưa đổi gì thì không cho lưu
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
   const proj = state.projects.find((p) => p.id === f.projectId)
   const members = (proj?.members || []).map((m) => ({ ...m, u: state.users.find((u) => u.id === m.userId) })).filter((m) => m.u)
@@ -61,7 +63,7 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
 
   return (
     <Modal title={task ? (f.isStream ? 'Chỉnh sửa đầu việc' : 'Chỉnh sửa công việc') : (f.isStream ? 'Tạo đầu việc thường xuyên' : 'Giao việc mới')} onClose={onClose} width={680}
-      footer={<><button className="btn ghost" onClick={onClose}>Hủy</button><button className="btn primary" onClick={save} disabled={!f.title.trim()}><L.Send size={15} />{task ? 'Lưu' : 'Giao việc'}</button></>}>
+      footer={<><button className="btn ghost" onClick={onClose}>Hủy</button><button className="btn primary" onClick={save} disabled={!f.title.trim() || unchanged} title={unchanged ? 'Chưa có thay đổi nào để lưu' : ''}><L.Send size={15} />{task ? 'Lưu' : 'Giao việc'}</button></>}>
       {!task && (
         <div className="seg" style={{ alignSelf: 'flex-start' }}>
           <button type="button" className={!f.isStream ? 'on' : ''} onClick={() => set('isStream', false)}><L.CheckCircle2 size={14} />Công việc / đợt cụ thể</button>

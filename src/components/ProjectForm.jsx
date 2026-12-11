@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from './ui.jsx'
-import { TAG_COLORS, addDays, todayStr, uid, formatProjectCode } from '../lib/utils.js'
+import { sameData, TAG_COLORS, addDays, todayStr, uid, formatProjectCode } from '../lib/utils.js'
 import ProjectModuleSettings from './ProjectModuleSettings.jsx'
 import ProjectRolePermissions from './ProjectRolePermissions.jsx'
 import ProjectMembers from './ProjectMembers.jsx'
@@ -43,6 +43,10 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
   )
 
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
+
+  const current = [f, cats, tags, modulesConfig, rolePermissions]
+  const [base] = useState(current)
+  const unchanged = !!project && sameData(current, base)
 
   const save = () => {
     if (!f.name.trim()) return
@@ -102,7 +106,7 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
           <button className="btn ghost" onClick={onClose}>
             Hủy
           </button>
-          <button className="btn primary" onClick={save} disabled={!f.name.trim()}>
+          <button className="btn primary" onClick={save} disabled={!f.name.trim() || unchanged} title={unchanged ? 'Chưa có thay đổi nào để lưu' : ''}>
             {project ? 'Lưu thay đổi' : 'Tạo dự án'}
           </button>
         </>

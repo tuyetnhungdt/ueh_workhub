@@ -4,7 +4,7 @@ import { useStore } from '../data/store.jsx'
 import { useToast } from './ui.jsx'
 import { TEMPLATES, extractAutoFillData, renderTemplateHtml, templateDefaults } from '../modules/templateEngine.js'
 import { exportDocx } from '../modules/docxExport.js'
-import { FormSection, FieldCell, SmartInput, RowsInput, packRows, validate, validateRows, hintOf } from './SmartForm.jsx'
+import { FormSection, FieldCell, FieldRows, SmartInput, RowsInput, validate, validateRows, hintOf } from './SmartForm.jsx'
 import { cx, todayStr } from '../lib/utils.js'
 
 const PAGE_SOFT = '<!--PAGE-->'
@@ -352,26 +352,24 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
 
             {sections.map((sec, si) => (
               <FormSection key={sec.title} no={si + 1} title={sec.title} desc={sec.desc}>
-                {packRows(sec.fields).map((prow, ri) => (
-                  <div key={ri} className="sf-row">
-                    {prow.map(({ fd, cap, fillCap }, ci) => {
-                      const id = `tf-${fd.k}`
-                      const e = errs[fd.k]
-                      const isMissing = fd.type === 'rows' ? false : e === MISSING
-                      const show = e && (!isMissing || touched[fd.k] || showAll) ? e : (fd.type === 'rows' && showAll && missing.find((x) => x.k === fd.k)?.msg) || ''
-                      const onFocus = () => setFocusKey(fd.k)
-                      return (
-                        <FieldCell key={fd.k} fd={fd} fill={ci === prow.length - 1} cap={fd.type === 'rows' ? null : cap} fillCap={fillCap} id={id} error={show}
-                          hint={fd.hintFn ? fd.hintFn(formData) : hintOf(fd, formData[fd.k])}
-                          onBlur={() => { setFocusKey((k) => (k === fd.k ? null : k)); if (!touched[fd.k]) setTouched((t) => ({ ...t, [fd.k]: true })) }}>
-                          {fd.type === 'rows'
-                            ? <RowsInput fd={fd} value={formData[fd.k]} onChange={(v) => setField(fd.k, v)} onFocus={onFocus} showMissing={showAll} />
-                            : <SmartInput fd={fd} id={id} value={formData[fd.k]} onChange={(v) => setField(fd.k, v)} onFocus={onFocus} />}
-                        </FieldCell>
-                      )
-                    })}
-                  </div>
-                ))}
+                <FieldRows fields={sec.fields}>
+                  {(fd, cap) => {
+                    const id = `tf-${fd.k}`
+                    const e = errs[fd.k]
+                    const isMissing = fd.type === 'rows' ? false : e === MISSING
+                    const show = e && (!isMissing || touched[fd.k] || showAll) ? e : (fd.type === 'rows' && showAll && missing.find((x) => x.k === fd.k)?.msg) || ''
+                    const onFocus = () => setFocusKey(fd.k)
+                    return (
+                      <FieldCell key={fd.k} fd={fd} cap={cap} id={id} error={show}
+                        hint={fd.hintFn ? fd.hintFn(formData) : hintOf(fd, formData[fd.k])}
+                        onBlur={() => { setFocusKey((k) => (k === fd.k ? null : k)); if (!touched[fd.k]) setTouched((t) => ({ ...t, [fd.k]: true })) }}>
+                        {fd.type === 'rows'
+                          ? <RowsInput fd={fd} value={formData[fd.k]} onChange={(v) => setField(fd.k, v)} onFocus={onFocus} showMissing={showAll} />
+                          : <SmartInput fd={fd} id={id} value={formData[fd.k]} onChange={(v) => setField(fd.k, v)} onFocus={onFocus} />}
+                      </FieldCell>
+                    )
+                  }}
+                </FieldRows>
               </FormSection>
             ))}
           </div>

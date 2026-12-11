@@ -9,7 +9,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
-import { FormSection, FieldCell, packRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
+import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
@@ -25,7 +25,7 @@ import { expenseTrips } from './links.js'
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
-import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
+import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo } from '../lib/utils.js'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -1955,6 +1955,9 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
   const [ckNew, setCkNew] = useState({})
   const toast = useToast()
   const [f, setF] = useState({ ...item })
+  const [base, setBase] = useState({ ...item }) // bản đã lưu gần nhất
+  const dirty = !sameData(f, base)
+  const canSave = !item.id || dirty // bản ghi mới (có thể đã điền sẵn) luôn lưu được
   const [busy, setBusy] = useState(false)
   // tự mở xem trước file PDF/ảnh đầu tiên
   const [preview, setPreview] = useState(() => {
@@ -1969,7 +1972,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
   const applyStep = (patch, label) => {
     const next = { ...f, ...patch }
     setF(next)
-    if (item.id) { saveItem(project.id, m.id, { ...next, id: item.id }, label); toast('Đã lưu: ' + label) }
+    if (item.id) { saveItem(project.id, m.id, { ...next, id: item.id }, label); setBase(next); toast('Đã lưu: ' + label) }
   }
   const [touched, setTouched] = useState({})
   // mở từ màn hình "Hôm nay": cuộn tới đúng ô cần sửa và tô sáng
@@ -2052,6 +2055,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
               onUpdate={(updated) => {
                 setF(updated)
                 if (item.id) {
+                  setBase(updated)
                   saveItem(project.id, m.id, updated, `góp ý văn bản “${updated.title || updated.docTitle || ''}”`)
                 }
               }}
@@ -2100,6 +2104,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
                     onUpdate={(updated) => {
                       setF(updated)
                       if (item.id) {
+                        setBase(updated)
                         saveItem(project.id, m.id, updated, `góp ý trên file “${x.name}”`)
                       }
                     }}
@@ -2129,7 +2134,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
         {item.updatedAt && <span className="small faint" style={{ marginRight: 'auto' }}>Cập nhật {timeAgo(item.updatedAt)}</span>}
         {attempted && errKeys.length > 0 && <span className="sf-errbadge"><L.AlertTriangle size={13} />{errKeys.length} ô cần kiểm tra</span>}
         <button className="btn ghost" onClick={onClose}>Hủy</button>
-        <button className="btn primary" disabled={busy} title={errKeys.length ? 'Cần kiểm tra: ' + errKeys.map(labelOf).join(', ') : ''} onClick={trySave}><L.Save size={15} />Lưu</button>
+        <button className="btn primary" disabled={busy || !canSave} title={!canSave ? 'Chưa có thay đổi nào để lưu' : errKeys.length ? 'Cần kiểm tra: ' + errKeys.map(labelOf).join(', ') : ''} onClick={trySave}><L.Save size={15} />Lưu</button>
       </>}>
       {m.id === 'trips' && <TripStagePanel f={f} role={myRole} me={me} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onApply={applyStep} />}
       {m.id === 'sessions' && item.id && <SessionVersionBox f={f} />}
@@ -2154,16 +2159,14 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
               return (
                 <FormSection key={sec.title} no={no} title={sec.title} style={row.length > 1 ? { flex: `${sec.width || 12} 1 0%` } : undefined}
                   aside={no === 1 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
-                  {packRows(sec.fields, sectionRowWidth(sec.width)).map((prow, ri) => (
-                    <div key={ri} className="sf-row">
-                      {prow.map(({ fd, cap, fillCap }, ci) => (
-                        <FieldCell key={fd.k} fd={fd} fill={ci === prow.length - 1} cap={cap} fillCap={fillCap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
-                          onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
-                          {input(fd)}
-                        </FieldCell>
-                      ))}
-                    </div>
-                  ))}
+                  <FieldRows fields={sec.fields} rowWidth={sectionRowWidth(sec.width)}>
+                    {(fd, cap) => (
+                      <FieldCell key={fd.k} fd={fd} cap={cap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
+                        onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
+                        {input(fd)}
+                      </FieldCell>
+                    )}
+                  </FieldRows>
                 </FormSection>
               )
             })}
@@ -2172,9 +2175,9 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       })()}
       {m.computed && !['trips', 'transfers'].includes(m.id) && (
         <FormSection no={sections.length + 1} title="Giá trị tự tính">
-          {Object.entries(m.computed).map(([k, c]) => (
-            <FieldCell key={k} fd={{ k, label: c.label }} span={4}><div className="input" style={{ background: '#f7fafa', fontWeight: 700 }}>{fmtC(c, c.fn(f))}</div></FieldCell>
-          ))}
+          <FieldRows fields={Object.entries(m.computed).map(([k, c]) => ({ k, label: c.label, type: 'number' }))}>
+            {(fd, cap) => <FieldCell key={fd.k} fd={fd} cap={cap}><div className="input" style={{ background: '#f7fafa', fontWeight: 700 }}>{fmtC(m.computed[fd.k], m.computed[fd.k].fn(f))}</div></FieldCell>}
+          </FieldRows>
         </FormSection>
       )}
     </Modal>

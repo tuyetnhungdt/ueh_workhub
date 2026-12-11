@@ -237,7 +237,7 @@ export default function ChecklistReconciliation({ project }) {
                           placeholder="Nhập ghi chú..."
                           autoFocus
                         />
-                        <button className="btn sm primary" onClick={() => handleSaveNote(item.id)}>Lưu</button>
+                        <button className="btn sm primary" disabled={noteInput === (item.notes || '')} onClick={() => handleSaveNote(item.id)}>Lưu</button>
                         <button className="btn sm" onClick={() => setEditingId(null)}>Hủy</button>
                       </div>
                     ) : (

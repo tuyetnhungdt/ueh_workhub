@@ -5,7 +5,7 @@ import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from '../components/ui.jsx'
 import { DEFAULT_PROJECT_ROLES, getRoleConfig, getDefaultRolePermissions } from '../data/rbac.js'
 import { MODULES } from '../modules/schema.js'
-import { isOverdue } from '../lib/utils.js'
+import { sameData, isOverdue } from '../lib/utils.js'
 
 /**
  * Trang Workflow Dự án
@@ -1244,6 +1244,8 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
 function ScopeMatrixModal({ project, onClose, onSave }) {
   const currentPermissions = project.rolePermissions || getDefaultRolePermissions(project)
   const [perms, setPerms] = useState(JSON.parse(JSON.stringify(currentPermissions)))
+  const [base] = useState(perms)
+  const unchanged = sameData(perms, base)
 
   // Lấy các phân hệ được cấu hình trong dự án
   const configuredModules = project.modulesConfig?.length
@@ -1278,7 +1280,7 @@ function ScopeMatrixModal({ project, onClose, onSave }) {
           <button className="btn ghost sm" onClick={onClose}>
             Hủy
           </button>
-          <button className="btn primary sm" onClick={() => onSave(perms)}>
+          <button className="btn primary sm" disabled={unchanged} onClick={() => onSave(perms)}>
             Lưu thay đổi phân quyền
           </button>
         </div>

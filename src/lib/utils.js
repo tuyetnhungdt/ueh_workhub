@@ -165,3 +165,13 @@ export function formatProjectCode(rawCode) {
 
 // Tiêu đề hiển thị: bỏ tiền tố "[K50–K51]" / "[K52]" ở đầu khi công việc đã có nhãn khóa (teachingGroup) riêng
 export const taskTitle = (t) => (t?.teachingGroup ? String(t.title || '').replace(/^\s*\[[^\]]*\]\s*/, '') : t?.title || '')
+
+/* So sánh dữ liệu biểu mẫu với bản đã lưu: bỏ qua thứ tự khoá, và coi ''/null/false/danh sách rỗng như "chưa có"
+   (chọn rồi bỏ chọn thì không tính là thay đổi). */
+const canon = (v) => {
+  if (v === '' || v == null || v === false || (Array.isArray(v) && !v.length)) return undefined
+  if (Array.isArray(v)) return v.map(canon)
+  if (typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])]))
+  return v
+}
+export const sameData = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b))
