@@ -36,7 +36,7 @@ export function subjectOf(name = '') {
 /* ---------- Nhóm lớp (đơn vị xếp lịch) ---------- */
 export const UNITS = [
   { id: 'K50–K51', label: 'K50–51', program: 'Song bằng', cohort: 'K50', cohorts: ['K50', 'K51'], group: 'K50–K51', className: 'FBDPF1 (K50 & K51)' },
-  { id: 'K52', label: 'K52', program: 'Song bằng', cohort: 'K52', cohorts: ['K52'], group: 'K52', className: 'FBDPS K52 (ISB-K52-01)' },
+  { id: 'K52', label: 'K52', program: 'Song bằng', cohort: 'K52', cohorts: ['K52'], group: 'K52', className: 'FBDPS K52 (K52 · 01)' },
   { id: 'AF003', label: 'AF003', program: 'Liên kết', cohort: 'AF003', cohorts: ['AF003'], group: 'Liên kết', className: 'Applied Finance AF003' },
   { id: 'AF004', label: 'AF004', program: 'Liên kết', cohort: 'AF004', cohorts: ['AF004'], group: 'Liên kết', className: 'Applied Finance AF004' },
   { id: 'AF005', label: 'AF005', program: 'Liên kết', cohort: 'AF005', cohorts: ['AF005'], group: 'Liên kết', className: 'Applied Finance AF005' },

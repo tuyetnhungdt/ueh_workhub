@@ -27,7 +27,7 @@ export function setStoredResendKey(key) {
  */
 export async function sendEmailViaResend({
   to,
-  from = 'UEH-ISB Academic Affairs <academic@isb.edu.vn>',
+  from = 'Khoa Tài chính UEH <taichinh@ueh.edu.vn>',
   cc = '',
   bcc = '',
   subject,
@@ -90,7 +90,7 @@ export async function sendEmailViaResend({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'UEH-ISB Programs <onboarding@resend.dev>', // Resend test sandbox sender
+          from: 'Khoa Tài chính UEH <onboarding@resend.dev>', // Resend test sandbox sender
           to: toList,
           cc: ccList,
           bcc: bccList,

@@ -3104,7 +3104,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
     onClose()
   }
 
-  const cls = session.teachingGroup || session.className || (session.cohort?.includes('52') ? 'ISB-K52-01' : 'ISB-K51-01')
+  const cls = session.teachingGroup || session.className || (session.cohort?.includes('52') ? 'K52 · 01' : 'K51 · FBDPF1')
   const isDone = session.status === 'Đã dạy'
   const isCancel = session.status === 'Hủy'
   const isPostponed = session.status === 'Dời lịch'

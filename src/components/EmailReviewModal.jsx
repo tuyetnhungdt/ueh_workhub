@@ -12,10 +12,10 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
 
   const preDraft = reminder?.preDraft || {}
   const [to, setTo] = useState(preDraft.to || reminder?.lecturerEmail || 'franck.martin@univ-rennes.fr')
-  const [cc, setCc] = useState(preDraft.cc || 'academic.rennes@isb.edu.vn, tamnvt@ueh.edu.vn')
+  const [cc, setCc] = useState(preDraft.cc || 'academic.rennes@ueh.edu.vn, tamnvt@ueh.edu.vn')
   const [bcc, setBcc] = useState(preDraft.bcc || '')
-  const [from, setFrom] = useState(preDraft.from || 'UEH-ISB Academic Affairs <academic@isb.edu.vn>')
-  const [subject, setSubject] = useState(preDraft.subject || reminder?.title || '[UEH-ISB] Thông báo')
+  const [from, setFrom] = useState(preDraft.from || 'Khoa Tài chính UEH <taichinh@ueh.edu.vn>')
+  const [subject, setSubject] = useState(preDraft.subject || reminder?.title || '[Khoa Tài chính UEH] Thông báo')
   const [html, setHtml] = useState(() => {
     if (preDraft.html) return preDraft.html
     const builder = EMAIL_TEMPLATES[reminder?.type] || EMAIL_TEMPLATES.grade_reminder
@@ -23,7 +23,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
       return builder.build({
         lecturerName: reminder?.targetLecturer || 'Prof. Franck Martin',
         courseName: reminder?.courseName || 'Kinh tế lượng tài chính',
-        className: reminder?.className || 'ISB-K51-01',
+        className: reminder?.className || 'K51 · FBDPF1',
         deadline: reminder?.deadline || '18/11/2026',
         coordinatorName: me?.name || 'ThS. Nguyễn Văn Thiện Tâm',
       })?.html || ''
