@@ -53,6 +53,17 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .board { grid-template-columns: minmax(0, 1fr); overflow-x: visible; }
   .col { min-height: 0; }
 
+  /* Kanban theo đầu mục (swimlane): 4 cột trạng thái xếp dọc thay vì lướt ngang; tên đầu mục xuống dòng thay vì cắt chữ */
+  .board-wrap { overflow-x: visible; padding-bottom: 0; }
+  .board-inner { min-width: 0; }
+  .board-top-headers { display: none; }
+  .board-swimlane-header { flex-wrap: wrap; padding: 10px 12px; gap: 6px 10px; }
+  .board-swimlane-header .nm.ellipsis { white-space: normal; overflow: visible; text-overflow: clip; flex: 1 1 100%; order: 1; }
+  .board-swimlane-body { padding: 10px; }
+  .board-swimlane-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .board-cell { min-height: 0; }
+  .board-cell[data-label]::before { content: attr(data-label); font-weight: 700; font-size: 11.5px; color: var(--muted); }
+
   /* tab, bộ lọc, nút: tự xuống dòng */
   .tabs { flex-wrap: wrap; overflow-x: visible; gap: 0; }
   .row.wrap > .tabs, .row > .tabs.grow { flex: 1 1 100%; }
