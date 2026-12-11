@@ -82,7 +82,13 @@ export function packRows(fields) {
     used = 0
   }
   for (const fd of fields) {
-    if (fd.__break) { flush(); continue }
+    if (fd.__break) {
+      flush()
+      // bộ ngắt hàng là 1 ô thật (rộng 100%, cao 0) để Flexbox buộc phải xuống dòng
+      // dù hàng hiện tại vẫn còn chỗ trống — chỉ ngắt logic bên trong packRows thôi không đủ
+      out.push({ fd, span: 12, cap: null, max: 12, grow: false, isBreak: true })
+      continue
+    }
     const s = Math.min(12, baseSpan(fd))
     if (used + s > 12) flush()
     // chỉ ô văn bản tự do (gõ dài) mới nên "nở" ra chiếm khoảng trống còn lại; select/ngày/giờ/ô ngắn giữ đúng độ rộng cần thiết
@@ -281,7 +287,9 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, span, grow, fill, cap, error, hint: rawHint, children, onBlur, id }) {
+export function FieldCell({ fd, span, grow, fill, cap, isBreak, error, hint: rawHint, children, onBlur, id }) {
+  // bộ ngắt hàng: 1 ô vô hình rộng 100%, cao 0, buộc Flexbox xuống dòng dù vẫn còn chỗ trống
+  if (isBreak || fd.__break) return <div className="sf-break" aria-hidden="true" />
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
