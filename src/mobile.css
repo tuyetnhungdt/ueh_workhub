@@ -344,6 +344,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .modal-body > .approve-bar { margin: -14px -14px 0; border-radius: 0; border-width: 0 0 2px; }
   .tbl-grouped tr.grp-row { padding: 0; }
   .tbl-grouped tr.grp-row td { flex: 1 1 100%; white-space: normal; display: flex !important; align-items: center; gap: 4px; }
+  /* tiêu đề nhóm (Bàn làm việc): icon + tên + badge xuống dòng thay vì tràn ngang, không bị cắt chữ */
+  .grp-row.ws-grp-row td { padding: 10px 12px !important; }
+  .grp-row.ws-grp-row td > div, .grp-row.ws-grp-row td > div > div { flex-wrap: wrap !important; row-gap: 4px !important; min-width: 0; }
+  .grp-row.ws-grp-row b { white-space: normal !important; }
   .cal .cell.wk-empty { min-height: 34px; }
   .cal .cell { min-height: 34px; }
 }
