@@ -952,10 +952,10 @@ function StudentCard({ r, isDone, onOpen }) {
     <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem và sửa chi tiết sinh viên">
       <div className="wc-head">
         <CardStatus mid={'students'} r={r} isDone={isDone} />
-        <div className="row" style={{ gap: 10, alignItems: 'center', minWidth: 0 }}>
+        <div className="row" style={{ gap: 10, alignItems: 'center', minWidth: 0, flex: 1 }}>
           <span style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--teal-700)', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flexShrink: 0 }}>{initials(r.fullName)}</span>
           <div style={{ minWidth: 0 }}>
-            <b className="wc-title">{r.fullName}</b>
+            <b className="wc-title" title={r.fullName} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.fullName}</b>
             <div className="wc-sub" title={[r.studentId, r.className, r.cohort, r.yearLevel].filter(Boolean).join(' · ')}>{[r.studentId, r.className].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
