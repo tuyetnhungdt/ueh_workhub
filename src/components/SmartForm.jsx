@@ -9,6 +9,9 @@ import { cx } from '../lib/utils.js'
 const NARROW_TYPES = ['date', 'time', 'number', 'phone', 'money', 'datetime']
 const SHORT_KEY = /(code|^no$|No$|Id$|number|ref|room|term|cohort|count|copies|hours|days|rate|^fx$|gender|version|class)/i
 const FULL_KEY = /(address|specializ|purpose|basis|courses|recipients|route)/i
+// Nhãn mô tả tự do (chức danh, chức vụ, tiêu chuẩn...) dài khó lường trước nên luôn chiếm trọn hàng,
+// tránh bị cắt chữ khi nội dung thật dài hơn cỡ ô mặc định theo span.
+const FULL_LABEL = /chức danh|chức vụ|tiêu chuẩn|học hàm\/học vị/i
 // Đưa vào mảng field-key của một mục (formLayout.js) để buộc ngắt sang hàng mới tại đó,
 // dùng khi muốn 2 mục cạnh nhau (xem packSectionRows) cao bằng nhau dù trường vẫn còn chỗ trên hàng.
 export const ROW_BREAK = '§break§'
@@ -17,9 +20,10 @@ export const ROW_BREAK = '§break§'
    luôn dài bằng nhau. 'wide' = luôn chiếm trọn 1 hàng riêng (địa chỉ, ghi chú dài, checklist…). */
 const S = 160, M = 220, XL = 300
 function capPx(fd) {
-  if (fd.span) return fd.span === 12 ? 'wide' : fd.span <= 2 ? S : fd.span <= 4 ? M : XL
   if (['checklist', 'file', 'long', 'rows', 'radio'].includes(fd.type)) return 'wide'
   if (FULL_KEY.test(fd.k)) return 'wide'
+  if (fd.label && FULL_LABEL.test(fd.label)) return 'wide'
+  if (fd.span) return fd.span === 12 ? 'wide' : fd.span <= 2 ? S : fd.span <= 4 ? M : XL
   if (/^(course|lecturer|title|payee|partner)$/.test(fd.k)) return XL // tên người/học phần/văn bản: đủ chỗ đọc hết
   if (fd.k === 'courseCode') return M // mã học phần dài ~15 ký tự, phải hiện đủ
   if (isStatusKey(fd.k)) return M // ô trạng thái có thêm vòng tròn ở đầu, các ô dài bằng nhau
