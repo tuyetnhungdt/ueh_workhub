@@ -1,0 +1,54 @@
+/* Mục 11 – Quản trị vận hành */
+.ops { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ops-h { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 17px; }
+
+.ops-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ops-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 11px 14px; border: 1px solid var(--border); cursor: pointer; text-align: left; font: inherit; color: var(--muted); }
+.ops-stat b { font-size: 22px; line-height: 1.2; color: var(--text); }
+.ops-stat span { grid-column: 1 / -1; font-size: 12px; }
+.ops-stat.on { border-color: var(--teal-700); box-shadow: inset 0 0 0 1px var(--teal-700); }
+.ops-stat.late.has b, .ops-stat.late.has svg { color: var(--danger); }
+.ops-stat.soon.has b, .ops-stat.soon.has svg, .ops-stat.review.has b, .ops-stat.review.has svg { color: var(--orange-700); }
+
+.ops-quick { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; color: var(--muted); }
+.ops-quick input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--text); padding: 7px 0; }
+
+.ops-group { padding: 4px 0; }
+.ops-group-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.ops-group-head .n { font-size: 11px; background: #eef3f3; color: var(--muted); padding: 1px 7px; border-radius: 99px; }
+
+.ops-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 160px 70px 104px 16px 28px; gap: 10px; align-items: center; padding: 9px 10px 9px 14px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ops-row:last-child { border-bottom: 0; }
+.ops-row:hover { background: var(--teal-50); }
+.ops-row.late { box-shadow: inset 3px 0 0 var(--danger); }
+.ops-row.done .ops-title > span { text-decoration: line-through; color: var(--muted); }
+.ops-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-weight: 500; }
+.ops-title small { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ops-title small svg { flex-shrink: 0; }
+.ops-directive { color: var(--orange-700); }
+.ops-result { color: var(--muted); }
+.ops-cohort { margin-left: 6px; font-size: 10.5px; }
+.ops-mod { display: flex; align-items: center; gap: 6px; min-width: 0; border: 0; background: none; padding: 2px 0; cursor: pointer; font: inherit; font-size: 12px; color: var(--muted); text-align: left; }
+.ops-mod:hover:not(:disabled) { color: var(--teal-700); text-decoration: underline; }
+.ops-who { display: flex; justify-content: flex-start; }
+.ops-due { text-align: right; }
+
+.ops-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px; color: var(--muted); }
+
+.ops-pick { max-height: 340px; overflow-y: auto; margin-top: 10px; }
+.ops-pick label { display: flex; align-items: center; gap: 9px; padding: 8px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; }
+
+.ops-file { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; color: var(--teal-700); }
+.ops-file button.grow { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; min-width: 0; }
+
+@media (max-width: 900px) {
+  .ops-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ops-row { grid-template-columns: auto minmax(0, 1fr) auto auto 28px; row-gap: 4px; }
+  .ops-row > .scircle { grid-row: 1 / span 2; align-self: start; }
+  .ops-title { grid-column: 2 / 5; grid-row: 1; }
+  .ops-row > .iconbtn { grid-column: 5; grid-row: 1; }
+  .ops-mod { grid-column: 2; }
+  .ops-who { grid-column: 3; }
+  .ops-due { grid-column: 4; }
+  .ops-row > span:not(.ops-who):not(.ops-due):not(.scircle) { display: none; }
+}

@@ -8,6 +8,8 @@ import { useToast, Avatar, AvatarStack, Icon, Modal, Empty, StatusCircle } from 
 import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, tripCalc, MOA, matchItem, prefsText, sameName, getLegalRank } from './schema.js'
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import MyTasks from '../pages/MyTasks.jsx'
+import OpsView from './OpsView.jsx'
+import { isRennesProject, isOpsTask } from './ops.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
@@ -240,7 +242,10 @@ export default function Workspace({ project, moduleId }) {
   myOpen.forEach((t) => { const k = moduleOfTask(t, allowedModules); if (k) (byMod[k] ||= []).push(t) })
   const todo = {}
   Object.entries(byMod).forEach(([k, l]) => { todo[k] = { n: l.length, late: l.filter(isOverdue).length } })
-  const isAllowedCurrent = current === 'home' || current === 'grades' || (current === 'report' ? canAccessModule(me, 'report', project) : allowedModules.some((m) => m.id === current))
+  const hasOps = isRennesProject(project) // mục 11 "Quản trị vận hành"
+  const myOps = hasOps ? myOpen.filter(isOpsTask) : []
+  if (myOps.length) todo.ops = { n: myOps.length, late: myOps.filter(isOverdue).length }
+  const isAllowedCurrent = current === 'home' || current === 'grades' || (current === 'ops' && hasOps) || (current === 'report' ? canAccessModule(me, 'report', project) : allowedModules.some((m) => m.id === current))
 
   return (
     <>
@@ -279,6 +284,11 @@ export default function Workspace({ project, moduleId }) {
             <span className="ws-no">10</span><L.FileBarChart size={16} /><span className="grow">Báo cáo tổng hợp</span><Badge id="report" />
           </button>
         )}
+        {hasOps && (
+          <button className={cx('ws-link', current === 'ops' && 'on')} onClick={() => nav('ops')}>
+            <span className="ws-no">11</span><L.ClipboardList size={16} /><span className="grow ellipsis">Quản trị vận hành</span><Badge id="ops" />
+          </button>
+        )}
       </aside>
       <section className="ws-main">
         {!isAllowedCurrent ? (
@@ -295,6 +305,7 @@ export default function Workspace({ project, moduleId }) {
             {current === 'home' && <MyTasks key={project.id} project={project} />}
             {current !== 'home' && byMod[current]?.length > 0 && <MyModuleTasks tasks={byMod[current]} />}
             {current === 'report' && <Report project={project} items={items} />}
+            {current === 'ops' && <OpsView project={project} />}
             {current === 'lecturers' ? (
               <CurriculumView
                 project={project}
@@ -305,7 +316,7 @@ export default function Workspace({ project, moduleId }) {
             ) : (
               MODULE[current] && <ModuleView key={current + (qs.get('view') || '') + (task?.id || '')} project={project} m={MODULE[current]} initialView={qs.get('view')} task={task} items={items.filter((x) => x.module === current)} onOpenDocStudio={setDocStudio} onOpenFlightWorkflow={() => setFlightWorkflowOpen(true)} />
             )}
-            {!MODULE[current] && !['home', 'report', 'lecturers'].includes(current) && (
+            {!MODULE[current] && !['home', 'report', 'lecturers', 'ops'].includes(current) && (
               <div className="card empty" style={{ padding: 40, textAlign: 'center' }}>
                 <Empty icon="FolderX" text={`Phân hệ "${current}" chưa được khởi tạo hoặc không khả dụng.`} />
                 <button className="btn sm primary" style={{ marginTop: 12 }} onClick={() => nav('home')}>

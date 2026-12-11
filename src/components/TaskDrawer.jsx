@@ -9,6 +9,8 @@ import TaskForm from './TaskForm.jsx'
 import { RunModal } from './TaskViews.jsx'
 import { CADENCE, CADENCES } from '../data/rennes.js'
 import { CATEGORY_MODULES, MODULE } from '../modules/schema.js'
+import { OpsTaskFields } from '../modules/OpsView.jsx'
+import { isOpsTask } from '../modules/ops.js'
 
 export default function TaskDrawer({ id, onClose }) {
   const store = useStore()
@@ -235,6 +237,8 @@ export default function TaskDrawer({ id, onClose }) {
               </div>
             </div>
           )}
+
+          {p && isOpsTask(t) && <OpsTaskFields key={t.id} task={t} project={p} canWrite={canStatus || !!p.members?.some((m) => m.userId === me.id)} />}
 
           {stream ? (
             <>
