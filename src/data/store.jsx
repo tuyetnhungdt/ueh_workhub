@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { buildSeed, SEED_V } from './seed.js'
+import { isRennesProject } from '../modules/ops.js'
 import { LEGACY_CHECKLIST } from './rennesData.js'
 import { DEFAULT_CATEGORIES, DEFAULT_TAGS, STATUS, uid, genCode, formatProjectCode } from '../lib/utils.js'
 import { ROLES, USER_STATUS, normalizeRole, getRoleConfig } from './rbac.js'
@@ -878,6 +879,13 @@ export const projectRole = (project, user) => {
   const role = normalizeRole(user.role)
   if (role === ROLES.SUPER_ADMIN) return 'manager'
   return project.members?.find((m) => m.userId === user.id)?.role || null
+}
+
+// Được tạo / giao công việc: quản lý dự án, và Trợ lý ban điều hành Rennes (người quản trị chi tiết 10 mục).
+// Duyệt, xóa việc vẫn chỉ dành cho quản lý (máy chủ cũng chỉ cho quản lý xóa).
+export const canAssign = (project, user) => {
+  const role = projectRole(project, user)
+  return role === 'manager' || (role === 'assistant' && isRennesProject(project))
 }
 
 export const isProjectManager = (project, user) => {

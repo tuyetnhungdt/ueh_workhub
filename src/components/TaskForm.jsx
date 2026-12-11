@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
-import { useStore, visibleProjects, projectRole } from '../data/store.jsx'
+import { useStore, visibleProjects, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from './ui.jsx'
 import { sameData, PRIORITIES, addDays, todayStr, uid } from '../lib/utils.js'
@@ -10,7 +10,7 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
   const { state, me, createTask, updateTask } = useStore()
   const { openTask } = useUI()
   const toast = useToast()
-  const managed = visibleProjects(state, me).filter((p) => projectRole(p, me) === 'manager')
+  const managed = visibleProjects(state, me).filter((p) => canAssign(p, me))
   const init = task || {
     projectId: defaults.projectId || managed[0]?.id || '',
     categoryId: defaults.categoryId || '',
@@ -29,7 +29,7 @@ export default function TaskForm({ task, defaults = {}, onClose }) {
   const parents = state.tasks.filter((t) => t.projectId === f.projectId && !t.parentId && t.categoryId === catId && t.id !== task?.id)
 
   if (!managed.length) {
-    return <Modal title="Giao việc" onClose={onClose}><div className="callout info"><L.Info size={18} />Chỉ quản lý dự án mới có thể giao việc. Bạn có thể cập nhật trạng thái, checklist và bình luận trong các việc được giao.</div></Modal>
+    return <Modal title="Giao việc" onClose={onClose}><div className="callout info"><L.Info size={18} />Chỉ quản lý dự án và trợ lý ban điều hành mới có thể giao việc. Bạn có thể cập nhật trạng thái, checklist và bình luận trong các việc được giao.</div></Modal>
   }
 
   const save = () => {

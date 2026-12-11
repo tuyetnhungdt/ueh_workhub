@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
-import { useStore, visibleTasks, visibleProjects, projectRole } from '../data/store.jsx'
+import { useStore, visibleTasks, visibleProjects, projectRole, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { ListView, BoardView } from '../components/TaskViews.jsx'
 import WeeklyTimelineView from '../components/WeeklyTimelineView.jsx'
@@ -79,7 +79,7 @@ export default function MyTasks({ initialView, project }) {
             <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}><L.Columns3 size={14} />Kanban</button>
             <button className={view === 'timeline' ? 'on' : ''} onClick={() => setView('timeline')}><L.CalendarRange size={14} />Timeline</button>
           </div>
-          {managed.length > 0 && <button className="btn primary" onClick={() => newTask(project ? { projectId: project.id } : {})}><L.Plus size={16} />Giao việc</button>}
+          {projects.some((p) => canAssign(p, me)) && <button className="btn primary" onClick={() => newTask(project ? { projectId: project.id } : {})}><L.Plus size={16} />Giao việc</button>}
         </div>
       </div>
       <div style={{ borderBottom: '1px solid var(--border)', marginBottom: 14 }} />

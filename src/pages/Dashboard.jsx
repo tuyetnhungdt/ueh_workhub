@@ -1,5 +1,5 @@
 import * as L from 'lucide-react'
-import { useStore, visibleProjects, visibleTasks, projectRole } from '../data/store.jsx'
+import { useStore, visibleProjects, visibleTasks, projectRole, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { Icon, Avatar, AvatarStack, Deadline, PriorityIcon, StatusBadge, Progress, Empty } from '../components/ui.jsx'
 import { JoinProjectModal } from '../components/JoinProject.jsx'
@@ -63,7 +63,7 @@ export default function Dashboard() {
             <h2>{me.name}</h2>
             <p>{overdue.length ? `Có ${overdue.length} công việc quá hạn cần ưu tiên xử lý.` : 'Mọi việc đang đúng tiến độ. Tiếp tục phát huy!'}{toReview.length ? ` ${toReview.length} việc đang chờ bạn duyệt.` : ''}</p>
             <div className="row" style={{ marginTop: 16, gap: 8 }}>
-              {isManager && <button className="btn accent" onClick={() => newTask({})}><L.Plus size={16} />Giao việc mới</button>}
+              {projects.some((p) => canAssign(p, me)) && <button className="btn accent" onClick={() => newTask({})}><L.Plus size={16} />Giao việc mới</button>}
               <button className="btn" style={{ background: 'rgba(255,255,255,.12)', color: '#fff', borderColor: 'rgba(255,255,255,.25)' }} onClick={() => go('/my-tasks')}><L.ListTodo size={16} />Việc của tôi</button>
             </div>
           </div>

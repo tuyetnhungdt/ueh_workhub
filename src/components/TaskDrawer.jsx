@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as L from 'lucide-react'
-import { useStore } from '../data/store.jsx'
+import { useStore, canAssign } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { usePerms, useCycle } from './TaskViews.jsx'
 import { useToast, Avatar, Deadline, Icon, PriorityBadge, StatusCircle, Tags, Modal } from './ui.jsx'
@@ -84,7 +84,7 @@ export default function TaskDrawer({ id, onClose }) {
           <span className="faint small" style={{ fontWeight: 600 }}>{p?.code} · #{t.id.replace(/^t_?/, '').slice(0, 6)}</span>
           <span className="grow" />
           <span className="row small muted" title="Mọi thành viên dự án đều xem được việc này" style={{ gap: 4 }}><L.Eye size={15} />{p?.members?.length || 0}</span>
-          {isMgr && <button className="btn sm" onClick={() => setEdit(true)}><L.Pencil size={14} />Sửa</button>}
+          {(isMgr || (t.createdBy === me.id && canAssign(p, me))) && <button className="btn sm" onClick={() => setEdit(true)}><L.Pencil size={14} />Sửa</button>}
           {isMgr && <button className="iconbtn" title="Xóa công việc" onClick={() => { if (confirm(`Xóa “${t.title}”${subs.length ? ' cùng ' + subs.length + ' việc con' : ''}?`)) { deleteTask(t.id); onClose(); toast('Đã xóa công việc') } }}><L.Trash2 size={17} /></button>}
         </div>
 
