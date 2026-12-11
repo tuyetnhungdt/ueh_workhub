@@ -8,7 +8,6 @@ import { cx, isOverdue, isDueSoon, normalize, timeAgo, deadlineLabel, formatProj
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import MyTasks from './pages/MyTasks.jsx'
-import TodayPage, { useTodayCount } from './pages/TodayPage.jsx'
 import Projects from './pages/Projects.jsx'
 import ProjectDetail from './pages/ProjectDetail.jsx'
 import Lecturers from './pages/Lecturers.jsx'
@@ -62,7 +61,6 @@ export default function App() {
   const seg = path.split('/').filter(Boolean)
   let page
   if (seg[0] === 'my-tasks') page = <MyTasks />
-  else if (seg[0] === 'today') page = <TodayPage />
   else if (seg[0] === 'projects' && seg[1] && seg[2] === 'workflow') page = <ProjectDetail id={seg[1]} tab="progress" sub="workflow" />
   else if (seg[0] === 'projects' && seg[1] && seg[2] === 'lecturers') page = <ProjectDetail id={seg[1]} tab="work" sub="lecturers" />
   else if (seg[0] === 'projects' && seg[1]) page = <ProjectDetail id={seg[1]} tab={seg[2] || 'work'} sub={seg[3]} />
@@ -113,7 +111,6 @@ function Sidebar({ open, mini, onToggle }) {
   const { path, go } = useUI()
   const projects = visibleProjects(state, me)
   const mine = state.tasks.filter((t) => !t.isStream && t.assigneeIds.includes(me.id) && t.status !== 'done')
-  const todayCount = useTodayCount()
   const reviewCount = visibleTasks(state, me).filter((t) => t.status === 'review' && (me.role === 'admin' || state.projects.find((p) => p.id === t.projectId)?.members.some((m) => m.userId === me.id && m.role === 'manager'))).length
   const link = (to, icon, label, count, exact) => {
     const active = exact ? path === to : path.startsWith(to)
@@ -132,7 +129,6 @@ function Sidebar({ open, mini, onToggle }) {
       <div className="sidebar-scroll">
         <nav className="nav">
           {link('/', 'LayoutDashboard', 'Tổng quan', null, true)}
-          {link('/today', 'Sun', 'Hôm nay', todayCount)}
           {link('/my-tasks', 'ListTodo', 'Việc của tôi', mine.length)}
           {link('/projects', 'FolderKanban', 'Dự án', null, true)}
           <div className="nav-label">Dự án của tôi</div>
@@ -158,7 +154,7 @@ function Sidebar({ open, mini, onToggle }) {
   )
 }
 
-const TITLES = { '': 'Tổng quan', today: 'Hôm nay', 'my-tasks': 'Việc của tôi', projects: 'Dự án', calendar: 'Lịch deadline' }
+const TITLES = { '': 'Tổng quan', 'my-tasks': 'Việc của tôi', projects: 'Dự án', calendar: 'Lịch deadline' }
 
 function Topbar({ onMenu, mini, onToggle }) {
   const { state, me } = useStore()

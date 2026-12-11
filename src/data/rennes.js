@@ -103,7 +103,7 @@ export const RENNES_STREAMS = {
   c07: [
     ['Nghĩa vụ học phí', 'term', 'u3', 'tg6',
       ['Thông báo mức thu học phí theo quy định', 'Theo dõi tiến độ đóng của sinh viên', 'Đôn đốc các trường hợp chậm'],
-      [['Thông báo học phí giai đoạn 2 khóa K51', 'u3', 'doing', 5, 'high', 2], ['Tờ trình học phí K52 – hoàn thành trước Tết (nhắc TS. Bảo)', 'u1', 'todo', 43, 'urgent', 0]]],
+      [['Thông báo học phí giai đoạn 2 khóa K51', 'u3', 'doing', 5, 'high', 2], ['Tờ trình học phí K52', 'u1', 'todo', 43, 'urgent', 0]]],
     ['Đối soát sinh viên', 'term', 'u3', 'tg6',
       ['Tổng hợp danh sách SV thực tế nhập học', 'Đối chiếu số lượng & mức thu với Rennes', 'Lập biên bản chốt số liệu'],
       [['Đối soát số lượng SV nộp học phí HK1', 'u3', 'review', 3, 'high', 2]]],

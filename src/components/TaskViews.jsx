@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
@@ -744,14 +744,19 @@ export function TimelineView({ project, tasks }) {
   const { state } = useStore()
   const { openTask } = useUI()
   const [scale, setScale] = useState('week') // week | month
-  const DW = scale === 'week' ? 36 : 14
-  const span = scale === 'week' ? 42 : 120
+  const ganttRef = useRef(null)
+  // Tháng: không cố định px/ngày – luôn co giãn để vừa đúng 1 màn hình (~3 tháng), không hiện số ngày lẻ trên thanh lịch
+  const DW = scale === 'week' ? 36 : null
+  const span = scale === 'week' ? 42 : 92
+  const dayPct = 100 / span
   const [start, setStart] = useState(() => addDays(-10))
   const days = Array.from({ length: span }, (_, i) => addDays(i, new Date(start + 'T00:00:00')))
   const idx = (iso) => daysUntil(iso) - daysUntil(start)
   const shift = (n) => setStart(addDays(n, new Date(start + 'T00:00:00')))
   const dueCount = {}
   tasks.forEach((t) => { if (t.dueDate) dueCount[t.dueDate] = (dueCount[t.dueDate] || 0) + 1 })
+  // Đổi Tuần/Tháng làm đổi hẳn chiều cao nội dung cuộn trong bảng — đưa về đầu để thanh ngày & dòng không bị chồng lệch
+  useEffect(() => { if (ganttRef.current) ganttRef.current.scrollTop = 0 }, [scale])
 
   const rows = []
   const cats = project?.categories || [{ id: '*', name: 'Công việc' }]
@@ -765,12 +770,14 @@ export function TimelineView({ project, tasks }) {
   })
   const todayI = idx(todayStr())
 
+  // Tuần: left/width tính bằng px (số). Tháng: tính bằng % bề rộng cột ngày (chuỗi "12.3%") để luôn vừa khít span ngày hiện có.
   const bar = (s, e) => {
     if (!s && !e) return null
     const a = idx(s || e), b = idx(e || s)
     const l = Math.max(0, Math.min(a, b)), r = Math.min(span - 1, Math.max(a, b))
     if (r < 0 || l > span - 1) return null
-    return { left: l * DW + 2, width: (r - l + 1) * DW - 4, clippedL: Math.min(a, b) < 0, clippedR: Math.max(a, b) > span - 1 }
+    if (scale === 'week') return { left: l * DW + 2, width: (r - l + 1) * DW - 4, clippedL: Math.min(a, b) < 0, clippedR: Math.max(a, b) > span - 1 }
+    return { left: `${l * dayPct}%`, width: `${(r - l + 1) * dayPct}%`, clippedL: Math.min(a, b) < 0, clippedR: Math.max(a, b) > span - 1 }
   }
 
   return (
@@ -787,7 +794,7 @@ export function TimelineView({ project, tasks }) {
           <div className="seg"><button className={scale === 'week' ? 'on' : ''} onClick={() => setScale('week')}>Tuần</button><button className={scale === 'month' ? 'on' : ''} onClick={() => setScale('month')}>Tháng</button></div>
         </div>
       </div>
-      <div className="gantt">
+      <div className="gantt" ref={ganttRef}>
         <div className="g-left">
           <div className="g-head" />
           {rows.map((r, i) => r.type === 'cat'
@@ -795,22 +802,25 @@ export function TimelineView({ project, tasks }) {
             : <div key={i} className="g-name" onClick={() => openTask(r.t.id)}><StatusCircle status={r.t.status} size={15} /><span className="ellipsis" style={{ paddingLeft: r.t.parentId ? 14 : 0 }}>{r.t.title}</span></div>)}
         </div>
         <div className="g-right">
-          <div style={{ width: span * DW, position: 'relative' }}>
+          <div style={scale === 'week' ? { width: span * DW, position: 'relative' } : { width: '100%', position: 'relative' }}>
             <div className="g-head" style={{ display: 'flex' }}>
               {days.map((d) => {
                 const dt = new Date(d + 'T00:00:00')
                 const we = dt.getDay() === 0 || dt.getDay() === 6
+                const isMonthStart = dt.getDate() === 1
                 return (
-                  <div key={d} className={cx('g-day', we && 'we', d === todayStr() && 'today')} style={{ width: DW }} title={`${fmtShort(d)} · ${dueCount[d] || 0} việc đến hạn`}>
-                    {scale === 'week' ? <><span>{['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dt.getDay()]}</span><b>{dt.getDate()}</b></> : (dt.getDate() === 1 || dt.getDay() === 1) && <b style={{ fontSize: 10 }}>{dt.getDate()}</b>}
+                  <div key={d} className={cx('g-day', scale === 'month' && 'month', we && 'we', d === todayStr() && 'today')} style={scale === 'week' ? { width: DW } : { width: `${dayPct}%` }} title={`${fmtShort(d)} · ${dueCount[d] || 0} việc đến hạn`}>
+                    {scale === 'week'
+                      ? <><span>{['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dt.getDay()]}</span><b>{dt.getDate()}</b></>
+                      : isMonthStart && <b className="g-month-label">{dt.toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' })}</b>}
                     {dueCount[d] ? <i className="g-dot" /> : null}
                   </div>
                 )
               })}
             </div>
-            <div className="g-body" style={{ backgroundSize: `${DW}px 100%` }}>
-              {days.map((d, i) => { const w = new Date(d + 'T00:00:00').getDay(); return (w === 0 || w === 6) ? <div key={d} className="g-we" style={{ left: i * DW, width: DW }} /> : null })}
-              {todayI >= 0 && todayI < span && <div className="g-today" style={{ left: todayI * DW + DW / 2 }} />}
+            <div className="g-body">
+              {days.map((d, i) => { const w = new Date(d + 'T00:00:00').getDay(); return (w === 0 || w === 6) ? <div key={d} className="g-we" style={scale === 'week' ? { left: i * DW, width: DW } : { left: `${i * dayPct}%`, width: `${dayPct}%` }} /> : null })}
+              {todayI >= 0 && todayI < span && <div className="g-today" style={scale === 'week' ? { left: todayI * DW + DW / 2 } : { left: `${todayI * dayPct + dayPct / 2}%` }} />}
               {rows.map((r, i) => {
                 if (r.type === 'cat') {
                   const b = bar(r.s, r.e)
@@ -824,7 +834,7 @@ export function TimelineView({ project, tasks }) {
                   <div key={i} className="g-row">
                     {b && (
                       <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${t.title} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
-                        <span className="g-label" style={{ left: b.width + 6 }}>{taskTitle(t)}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
+                        <span className="g-label" style={{ left: typeof b.width === 'number' ? b.width + 6 : `calc(${b.width} + 6px)` }}>{taskTitle(t)}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
                       </div>
                     )}
                   </div>

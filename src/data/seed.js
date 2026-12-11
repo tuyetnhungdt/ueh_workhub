@@ -133,11 +133,11 @@ export function buildSeed() {
   const tasks = []
   const T0 = '2026-11-14T00:00:00.000Z' // ngày xuất gói bàn giao UEH–Rennes v1.0
   const REAL_RUNS = {
-    'Tờ trình học phí K52 – hoàn thành trước Tết (nhắc TS. Bảo)': '2027-02-05',
+    'Tờ trình học phí K52': '2027-02-05',
     'Nộp danh sách & chuyển lệ phí cho Rennes – gộp K50 + K51 (đầu năm 3)': '2027-09-01',
   }
   const REAL_RUN_NOTES = {
-    'Tờ trình học phí K52 – hoàn thành trước Tết (nhắc TS. Bảo)': [
+    'Tờ trình học phí K52': [
       'Nhắc Quản lý TS. Tô Công Nguyên Bảo làm tờ trình học phí K52, hoàn thành trước Tết.',
       '',
       'Kết quả chính:',
