@@ -73,7 +73,7 @@ export default function ZaloApply({ project, item, onDone }) {
         <div className="row wrap" style={{ gap: 8 }}>
           <select className="select sm" style={{ flex: '1 1 200px', minWidth: 0 }} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Hạng mục">
             <option value="">— Chọn hạng mục —</option>
-            {(project.categories || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {(project.categories || []).map((c) => <option key={c.id} value={c.id}>{c.no}. {c.name}</option>)}
           </select>
           <select className="select sm" value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label="Người phụ trách">
             <option value="">— Chưa giao —</option>
