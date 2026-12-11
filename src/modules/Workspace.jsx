@@ -3268,26 +3268,27 @@ function SessionCalendar({ rows, project, onOpen }) {
                 const isCancel = r.status === 'Hủy'
                 const isPostponed = r.status === 'Dời lịch'
                 const sideColor = color(r)
+                const isInactive = isCancel || isPostponed
                 return (
                   <div
                     key={r.id}
-                    className={cx('ev sess', isCancel && 'past')}
+                    className={cx('ev sess', isInactive && 'past')}
                     onClick={() => setQuickSess(r)}
                     style={{
                       borderLeftColor: sideColor,
                       background: sideColor + '14',
-                      textDecoration: isCancel ? 'line-through' : 'none',
-                      opacity: isCancel ? 0.6 : 1,
+                      textDecoration: isInactive ? 'line-through' : 'none',
+                      opacity: isInactive ? 0.6 : 1,
                       cursor: 'pointer',
                     }}
-                    title={`Buổi (${sessNo}): ${r.start || ''}–${r.end || ''} · ${r.course} · ${r.lecturer || ''} · ${isRennes(r) ? 'Đại học Rennes' : 'UEH'} · Bấm để đổi Hoàn thành / Hủy`}
+                    title={`Buổi (${sessNo}): ${r.start || ''}–${r.end || ''} · ${r.course} · ${r.lecturer || ''} · ${isRennes(r) ? 'Đại học Rennes' : 'UEH'} · Bấm để đổi trạng thái`}
                   >
                     <div className="ev-l1"><span className="t">{r.start}</span><span className="c">{r.course} ({sessNo})</span></div>
                     <div className="sess-sub">
                       <span className="r">{[r.room && 'P.' + r.room, shortLecturer(r.lecturer)].filter(Boolean).join(' · ')}</span>
-                      {isDone && <span className="st" style={{ color: '#1e8a4c' }} title="Đã dạy">✓</span>}
-                      {isPostponed && <span className="st" style={{ color: '#b45309' }} title="Dời lịch">⚠ Dời</span>}
-                      {isCancel && <span className="st" style={{ color: '#c62828' }} title="Đã hủy">✕ Hủy</span>}
+                      {isDone && <span className="st" style={{ color: 'var(--teal-700)' }} title="Đã dạy">✓</span>}
+                      {isPostponed && <span className="st" style={{ color: 'var(--muted)' }} title="Dời lịch">⚠ Dời</span>}
+                      {isCancel && <span className="st" style={{ color: 'var(--muted)' }} title="Đã hủy">✕ Hủy</span>}
                     </div>
                   </div>
                 )
