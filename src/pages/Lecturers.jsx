@@ -493,9 +493,11 @@ function Profile({ l, onEdit, onSave, projectId }) {
           <Row k="Ngân hàng" v={l.bankName} />
           <Row k="MST TNCN" v={l.taxCode || (l.side === 'Rennes' ? 'Chưa có MST tại Việt Nam' : '')} stacked={l.side === 'Rennes'} />
         </div>
+      </div>
+      <div className="lec-profile-left">
+        <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
         <PrefsCard l={l} onSave={onSave} />
       </div>
-      <DocsCarousel l={l} docs={allDocs} onEdit={onEdit} uploading={uploading} onUpload={handleUploadFiles} onRemove={handleRemoveFile} />
     </div>
   )
 }
