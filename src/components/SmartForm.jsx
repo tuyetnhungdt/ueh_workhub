@@ -5,7 +5,7 @@ import * as L from 'lucide-react'
 import { cx } from '../lib/utils.js'
 
 const NARROW_TYPES = ['date', 'time', 'number', 'phone', 'money', 'datetime']
-const SHORT_KEY = /(code|^no$|No$|Id$|number|ref|room|term|cohort|count|copies|hours|days|rate|^fx$|gender|version)/i
+const SHORT_KEY = /(code|^no$|No$|Id$|number|ref|room|term|cohort|count|copies|hours|days|rate|^fx$|gender|version|class)/i
 const FULL_KEY = /(address|specializ|purpose|basis|courses|recipients|route)/i
 
 /* Base width (out of 12 columns) a field needs for its content */
