@@ -237,7 +237,7 @@ export function FieldCell({ fd, span, error, hint: rawHint, children, onBlur, id
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
   return (
-    <div className={cx('sf-cell', error && 'has-err')} style={{ '--sp': span, '--sp-md': span <= 4 ? 6 : 12 }} onBlur={onBlur} data-field={fd.k}>
+    <div className={cx('sf-cell', error && 'has-err', span <= 3 && 'sf-narrow')} style={{ '--sp': span, '--sp-md': span <= 4 ? 6 : 12 }} onBlur={onBlur} data-field={fd.k}>
       <label className="sf-label" htmlFor={id}>
         <span>{fd.label}{fd.req && <span className="sf-req">*</span>}</span>
         {hint && <span className="sf-hint">{hint}</span>}
