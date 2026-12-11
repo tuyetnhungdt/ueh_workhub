@@ -16,6 +16,8 @@ export const RENNES_COURSES = [
   ['Thực tập và tốt nghiệp', 'Năm 4', 'S7', 10],
 ]
 const COURSE_NAMES = RENNES_COURSES.map((c) => c[0])
+/* Các lớp/khóa đang có dữ liệu thật — chọn nhanh thay vì gõ tay, tránh lệch chính tả */
+const CLASS_NAMES = ['K50–K51', 'K50 · 01', 'K51 · FBDPF1', 'Khóa 50 (CTT)', 'Khóa 51 (CTT)', 'Song bằng · K50 · 01']
 const eur = (n) => Math.round((+n || 0) * 100) / 100
 /* Chi phí 1 đợt giảng của GV Rennes theo MOA */
 export const tripCalc = (r) => {
@@ -125,7 +127,7 @@ export const MODULES = [
       { k: 'gender', label: 'Giới tính', type: 'select', options: S('Nữ', 'Nam', 'Khác') },
       { k: 'email', label: 'Email', type: 'email' },
       { k: 'phone', label: 'Số điện thoại', type: 'phone' },
-      { k: 'className', label: 'Lớp', type: 'text' },
+      { k: 'className', label: 'Lớp', type: 'select', options: CLASS_NAMES },
       { k: 'cohort', label: 'Khóa', type: 'select', options: S('K50–K51', 'K52') },
       { k: 'yearLevel', label: 'Năm học', type: 'select', options: S('Năm 1', 'Năm 2', 'Năm 3', 'Năm 4') },
       { k: 'dualDegree', label: 'Song bằng', type: 'select', options: S('Có', 'Chờ duyệt song bằng', 'Không') },
@@ -159,7 +161,7 @@ export const MODULES = [
       { k: 'courseCode', label: 'Mã HP', type: 'text' },
       { k: 'lecturer', label: 'Giảng viên', type: 'text' },
       { k: 'side', label: 'Bên giảng', type: 'select', options: S('Rennes', 'UEH') },
-      { k: 'className', label: 'Lớp / khóa', type: 'text' },
+      { k: 'className', label: 'Lớp / khóa', type: 'select', options: CLASS_NAMES },
       { k: 'teachingGroup', label: 'Nhóm lớp', type: 'select', options: S('K50–K51', 'K52', 'Liên kết') },
       { k: 'date', label: 'Ngày', type: 'date', req: true },
       { k: 'start', label: 'Bắt đầu', type: 'time' },
@@ -186,7 +188,7 @@ export const MODULES = [
     fields: [
       { k: 'course', label: 'Học phần', type: 'text', req: true, w: 220 },
       { k: 'examType', label: 'Loại', type: 'select', options: S('Giữa kỳ', 'Cuối kỳ', 'Thi lại', 'Phúc khảo', 'Quy đổi điểm') },
-      { k: 'className', label: 'Lớp / khóa', type: 'text' },
+      { k: 'className', label: 'Lớp / khóa', type: 'select', options: CLASS_NAMES },
       { k: 'term', label: 'Học kỳ', type: 'text', ph: 'Để trống = theo chương trình đào tạo' },
       { k: 'date', label: 'Ngày thi', type: 'date' },
       { k: 'start', label: 'Giờ', type: 'time' },
@@ -266,7 +268,7 @@ export const MODULES = [
     fields: [
       { k: 'lecturer', label: 'Giảng viên', type: 'text', req: true, w: 180 },
       { k: 'course', label: 'Học phần giảng', type: 'select', options: COURSE_NAMES },
-      { k: 'className', label: 'Lớp', type: 'text' },
+      { k: 'className', label: 'Lớp', type: 'select', options: CLASS_NAMES },
       { k: 'teachFrom', label: 'Giảng từ ngày', type: 'date' },
       { k: 'teachTo', label: 'đến ngày', type: 'date' },
       { k: 'teachHours', label: 'Số giờ giảng', type: 'number' },
