@@ -32,6 +32,7 @@ import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
 import { setWhere } from '../lib/where.js'
+import ZaloApply from './ZaloApply.jsx'
 
 /* ---------- định dạng ---------- */
 export const money = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toLocaleString('vi-VN'))
@@ -4103,6 +4104,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
               <div className="row between" style={{ gap: 8 }}><b className="ellipsis small">{mailParties(x).from || 'Chưa ghi người gửi'}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{mailTime(mailParties(x).at)}</span></div>
               <div className="ellipsis small faint">Đến: {mailParties(x).to || 'chưa ghi'}</div>
               <div className="ellipsis small" style={{ fontWeight: 600 }}>{x.subject}</div>
+              {isZalo && (() => { const t = x.taskId && state.tasks.find((y) => y.id === x.taskId); return <div className={cx('ellipsis small', !t && 'faint')}>{t ? `→ ${taskTitle(t)} · ${STATUS[t.status]?.label}` : 'Chưa đưa vào công việc'}</div> })()}
               <div className="row small" style={{ gap: 6, marginTop: 4 }}>
                 <span className="dot-s" style={{ background: statusColor(x.status) }} /><span style={{ color: statusColor(x.status) }}>{x.status}</span>
                 {x.topic && <span className="chip" style={{ fontSize: 11, padding: '1px 6px' }}>{x.topic}</span>}
@@ -4143,6 +4145,7 @@ function Inbox({ project, m, rows, users, box, onDelete }) {
               {r.files.map((x, i) => <button key={i} className="btn sm" onClick={() => openFile(x).catch((e) => toast(e.message))}><L.Paperclip size={13} />{x.name}</button>)}
             </div>
           )}
+          {isZalo && <ZaloApply key={r.id} project={project} item={r} onDone={(taskId, log) => upd({ taskId, status: 'Đã giải quyết' }, log)} />}
           <div className="section-title" style={{ marginTop: 18 }}>Tiến độ xử lý</div>
           <ul className="feed">
             {(r.log || []).map((l, i) => { const u = state.users.find((x) => x.id === l.userId); return <li key={i}><Avatar user={u} size={24} /><div><div className="txt"><b>{u?.name}</b> {l.text}</div><div className="when">{timeAgo(l.at)}</div></div></li> })}
