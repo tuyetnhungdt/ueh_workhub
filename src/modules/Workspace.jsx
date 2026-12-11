@@ -837,7 +837,7 @@ function DocCard({ r, isDone, onOpen }) {
       {r.partner && (
         <div className="wc-line" title={'Đối tác / cơ quan liên quan: ' + r.partner}>
           <L.Building2 size={16} color="var(--orange-600)" />
-          <div className="grow"><b>{r.partner}</b></div>
+          <div className="grow">{r.partner}</div>
         </div>
       )}
 
@@ -856,14 +856,6 @@ function DocCard({ r, isDone, onOpen }) {
           </span>
         </div>
       )}
-
-      {works.map((t) => (
-        <button key={t.id} type="button" className="mytask-row" title="Mở công việc làm ra văn bản này" onClick={(e) => { e.stopPropagation(); openTask(t.id) }}>
-          <StatusCircle status={t.status} size={16} />
-          <span className="grow ellipsis">{taskTitle(t)}</span>
-          <span className="small muted">{STATUS[t.status].label}</span>
-        </button>
-      ))}
 
       <div className="wc-foot">
         {unresolvedComments > 0
