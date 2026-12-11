@@ -724,7 +724,7 @@ export function isItemPending(m, r) {
   }
   if (m?.id === 'docs' || m?.id === 'gl_docs') {
     return (
-      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Hết hiệu lực'].includes(r.status)) ||
+      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) ||
       (r.signers || []).some((c) => !c.done) ||
       (r.docComments || []).some((c) => !c.resolved)
     )
