@@ -1287,12 +1287,71 @@ export function Schedule({ lecs, list, total, title = 'Lịch giảng tổng qua
   )
 }
 
+/* ---------- Giấy tờ dùng chung cho mọi đợt (thư mời/hộ chiếu/visa) – hiển thị 1 lần ở đầu tab ---------- */
+function SharedDocsBox({ l, onPick }) {
+  const ds = docStatus({ files: [] }, l.files || [])
+  const rows = DOC_COLS.filter((c) => ['invite', 'passport', 'visa'].includes(c.k))
+  return (
+    <div className="card card-pad">
+      <h4 className="lec-h"><L.FileCheck2 size={16} />Giấy tờ dùng chung (mọi đợt công tác)</h4>
+      {rows.map((c) => {
+        const d = ds[c.k]
+        return (
+          <div key={c.k} className="row between" style={{ padding: '7px 0', borderBottom: '1px dashed #eef3f3' }}>
+            <span className="row" style={{ gap: 8 }}>
+              {d.state === 'ok' ? <L.FileCheck2 size={16} color="var(--success)" /> : d.state === 'na' ? <L.Minus size={16} className="faint" /> : <L.X size={16} color="#c62828" />}
+              {c.label}
+            </span>
+            {d.state === 'ok'
+              ? <button type="button" className="linkbtn" onClick={() => onPick(d.files[0])} style={{ color: 'var(--success)', fontWeight: 600 }}>{d.files.length > 1 ? `${d.files.length} file` : 'Xem'}</button>
+              : d.state === 'na' ? <span className="faint small">Không cần</span> : <span className="small" style={{ color: '#c62828' }}>Chưa có</span>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ---------- Giấy tờ riêng của 1 đợt công tác: box check-list nhỏ (pdf nếu có, dấu X nếu chưa) ---------- */
+function TripDocsBox({ t, lecFiles, busy, onAddFiles, onPick }) {
+  const ds = docStatus(t, lecFiles)
+  const pay = (t.files || []).filter((f) => PAY_ROW.re.test(nzName(f.name)))
+  const rows = [
+    { k: 'ticket', label: DOC_COLS.find((c) => c.k === 'ticket').label, d: ds.ticket },
+    { k: 'room', label: DOC_COLS.find((c) => c.k === 'room').label, d: ds.room },
+    { k: 'contract', label: DOC_COLS.find((c) => c.k === 'contract').label, d: ds.contract },
+    { k: 'pay', label: PAY_ROW.label, d: { state: pay.length ? 'ok' : 'missing', files: pay } },
+  ]
+  return (
+    <div className="trip-docs-box">
+      <div className="row between" style={{ marginBottom: 6 }}>
+        <b className="small">Giấy tờ đợt này</b>
+        <label className={cx('iconbtn', busy && 'busy')} title="Thêm giấy tờ" style={{ cursor: 'pointer' }}>
+          <L.FilePlus2 size={14} />
+          <input type="file" multiple hidden disabled={busy} onChange={(e) => { onAddFiles(Array.from(e.target.files)); e.target.value = '' }} />
+        </label>
+      </div>
+      {rows.map((r) => (
+        <div key={r.k} className="row between" style={{ padding: '4px 0', gap: 6 }}>
+          <span className="small ellipsis" style={{ minWidth: 0 }}>{r.label}</span>
+          {r.d.state === 'ok'
+            ? <button type="button" className="iconbtn" title={r.d.files.map((f) => f.name).join('\n')} onClick={() => onPick(r.d.files[0])} style={{ color: 'var(--success)' }}>
+                <L.FileCheck2 size={16} />{r.d.files.length > 1 ? r.d.files.length : ''}
+              </button>
+            : r.d.state === 'na' ? <L.Minus size={14} className="faint" />
+            : <L.X size={16} color="#c62828" title="Chưa có tệp" />}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /* ---------- Chuyến công tác ---------- */
 function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
   const toast = useToast()
   const { saveItem } = useStore()
-  const [pv, setPv] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  const pickFile = (f) => openFile(f).catch((e) => toast(e.message))
   // Thêm giấy tờ vào đúng đợt công tác
   const addFiles = async (t, fileList) => {
     if (!fileList.length) return
@@ -1324,6 +1383,7 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
   }
   return (
     <div className="stack" style={{ gap: 12 }}>
+      <SharedDocsBox l={l} onPick={pickFile} />
       {onOpenFlightWorkflow && (
         <div className="row end" style={{ marginBottom: 4 }}>
           <button className="btn sm accent" onClick={onOpenFlightWorkflow}>
@@ -1334,42 +1394,23 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
       {[...trips].sort((a, b) => (b.teachFrom || b.arriveAt || '').localeCompare(a.teachFrom || a.arriveAt || '')).map((t) => {
         const c = tripCalc(t)
         return (
-          <div key={t.id} className="card card-pad">
-            <div className="row between wrap" style={{ gap: 8 }}>
-              <div><b style={{ fontSize: 15 }}>{t.course}</b><div className="small muted">{t.className} · giảng {fmtDate(t.teachFrom)} → {fmtDate(t.teachTo)} · {t.teachHours || 0} giờ</div></div>
-              <div className="row" style={{ gap: 6 }}><Pill v={t.status} /><Pill v={t.payStatus} /><button className="btn sm" onClick={() => goWork(t)}><L.ArrowRight size={13} />Mở chuyến</button></div>
-            </div>
-            <div className="trip-legs">
-              <div><L.PlaneLanding size={16} color="var(--teal-700)" /><div><b>{t.outFlight || '—'}</b><div className="small muted">Khởi hành {fmtDT(t.departAt)} → đến {fmtDT(t.arriveAt)}</div></div></div>
-              <div><L.PlaneTakeoff size={16} color="var(--orange-600)" /><div><b>{t.returnFlight || '—'}</b><div className="small muted">Bay về {fmtDT(t.returnAt)}</div></div></div>
-              <div><L.Hotel size={16} color="var(--teal-700)" /><div><b>{t.hotel || '—'}</b><div className="small muted">{fmtDate(t.checkIn)} → {fmtDate(t.checkOut)} {t.bookingCode ? '· ' + t.bookingCode : ''} · <Pill v={t.hotelStatus} /></div></div></div>
-            </div>
-            <div className="row wrap small" style={{ gap: 16, marginTop: 8 }}>
-              <span>Thù lao thực nhận <b>{eur(c.net)}</b></span><span>Tổng EUR <b>{eur(c.eurTotal)}</b></span><span>Quy VND <b>{money(c.vnd)} ₫</b></span>
-              {t.advanceEur ? <span>Tạm ứng <b>{eur(t.advanceEur)}</b> ({t.advanceStatus})</span> : null}
-            </div>
-            <div className="row between" style={{ marginTop: 10, gap: 8 }}>
-              <b className="small">Giấy tờ ({(t.files || []).length})</b>
-              <label className={cx('btn sm', busyId === t.id && 'busy')} style={{ cursor: 'pointer' }}>
-                <L.FilePlus2 size={13} />{busyId === t.id ? 'Đang tải lên…' : 'Thêm giấy tờ'}
-                <input type="file" multiple hidden disabled={busyId === t.id} onChange={(e) => { addFiles(t, Array.from(e.target.files)); e.target.value = '' }} />
-              </label>
-            </div>
-            {(t.files || []).length > 0 && (
-              <div style={{ marginTop: 8 }}>
-                {t.files.map((f, i) => {
-                  const k = t.id + i
-                  return (
-                    <div key={i} className={cx('fileitem-wrap', pv === k && 'open')} style={{ marginBottom: 6 }}>
-                      <div className="fileitem"><L.Ticket size={16} color="var(--orange-600)" /><span className="grow ellipsis">{f.name}</span>
-                        {isPdf(f) && <button className={cx('btn sm', pv === k ? 'primary' : 'ghost')} onClick={() => setPv(pv === k ? null : k)}>{pv === k ? 'Ẩn' : 'Xem'}</button>}
-                        <button className="iconbtn" onClick={() => openFile(f).catch((e) => toast(e.message))}><L.ExternalLink size={14} /></button></div>
-                      {pv === k && <FilePreview file={f} height={420} />}
-                    </div>
-                  )
-                })}
+          <div key={t.id} className="card card-pad trip-card-2col">
+            <div className="trip-card-main">
+              <div className="row between wrap" style={{ gap: 8 }}>
+                <div><b style={{ fontSize: 15 }}>{t.course}</b><div className="small muted">{t.className} · giảng {fmtDate(t.teachFrom)} → {fmtDate(t.teachTo)} · {t.teachHours || 0} giờ</div></div>
+                <div className="row" style={{ gap: 6 }}><Pill v={t.status} /><Pill v={t.payStatus} /><button className="btn sm" onClick={() => goWork(t)}><L.ArrowRight size={13} />Mở chuyến</button></div>
               </div>
-            )}
+              <div className="trip-legs">
+                <div><L.PlaneLanding size={16} color="var(--teal-700)" /><div><b>{t.outFlight || '—'}</b><div className="small muted">Khởi hành {fmtDT(t.departAt)} → đến {fmtDT(t.arriveAt)}</div></div></div>
+                <div><L.PlaneTakeoff size={16} color="var(--orange-600)" /><div><b>{t.returnFlight || '—'}</b><div className="small muted">Bay về {fmtDT(t.returnAt)}</div></div></div>
+                <div><L.Hotel size={16} color="var(--teal-700)" /><div><b>{t.hotel || '—'}</b><div className="small muted">{fmtDate(t.checkIn)} → {fmtDate(t.checkOut)} {t.bookingCode ? '· ' + t.bookingCode : ''} · <Pill v={t.hotelStatus} /></div></div></div>
+              </div>
+              <div className="row wrap small" style={{ gap: 16, marginTop: 8 }}>
+                <span>Thù lao thực nhận <b>{eur(c.net)}</b></span><span>Tổng EUR <b>{eur(c.eurTotal)}</b></span><span>Quy VND <b>{money(c.vnd)} ₫</b></span>
+                {t.advanceEur ? <span>Tạm ứng <b>{eur(t.advanceEur)}</b> ({t.advanceStatus})</span> : null}
+              </div>
+            </div>
+            <TripDocsBox t={t} lecFiles={l.files || []} busy={busyId === t.id} onAddFiles={(files) => addFiles(t, files)} onPick={pickFile} />
           </div>
         )
       })}
