@@ -11,9 +11,14 @@ const FULL_KEY = /(address|specializ|purpose|basis|courses|recipients|route)/i
 // dùng khi muốn 2 mục cạnh nhau (xem packSectionRows) cao bằng nhau dù trường vẫn còn chỗ trên hàng.
 export const ROW_BREAK = '§break§'
 
-/* Độ rộng tối đa (px) hợp lý cho một ô theo loại/nội dung thực tế — để ô không bao giờ
-   rộng hơn mức cần thiết, kể cả khi được "nở" ra lấp chỗ trống trong hàng. */
+/* Độ rộng (px) hợp lý cho một ô theo loại/nội dung thực tế, dùng để (a) xếp bao nhiêu ô vừa 1 hàng
+   và (b) giới hạn độ rộng hiển thị — ô không bao giờ rộng hơn mức cần thiết cho nội dung của nó.
+   Trả về 'wide' cho các trường luôn chiếm trọn 1 hàng riêng (địa chỉ, ghi chú dài, checklist…). */
 function capPx(fd) {
+  if (fd.span) return fd.span === 12 ? 'wide' : fd.span * 80
+  if (['checklist', 'file', 'long', 'rows'].includes(fd.type)) return 'wide'
+  if (fd.type === 'radio') return 'wide'
+  if (FULL_KEY.test(fd.k)) return 'wide'
   if (fd.type === 'select') {
     const n = Math.max(0, ...(fd.options || []).map((o) => String(o.label ?? o).length))
     return Math.round(Math.max(90, Math.min(300, n * 8 + 64)))
@@ -28,68 +33,43 @@ function capPx(fd) {
     const maxDigits = fd.digits ?? (fd.type === 'money' ? 13 : 9)
     return Math.round(Math.max(85, Math.min(190, maxDigits * 11 + 55)))
   }
-  if (fd.type === 'radio') return null
-  if (FULL_KEY.test(fd.k)) return null
   if (fd.maxLen) return Math.round(Math.max(110, Math.min(320, fd.maxLen * 7 + 50)))
   if (SHORT_KEY.test(fd.k)) return 150
   return 240 // text tự do không giới hạn chiều dài: cho một mức vừa phải, không chiếm cả hàng
 }
 
-/* Base width (out of 12 columns) a field needs for its content */
-export function baseSpan(fd) {
-  if (fd.span) return fd.span
-  switch (fd.type) {
-    case 'checklist': case 'file': case 'long': case 'rows': return 12
-    case 'date': case 'time': case 'phone': return 3
-    case 'number': return fd.cur ? 4 : 3
-    case 'datetime': case 'money': case 'user': return 4
-    case 'radio': return 6
-    case 'email': return 5
-    case 'select': {
-      const n = Math.max(0, ...(fd.options || []).map((o) => String(o.label ?? o).length))
-      return n <= 14 ? 3 : n <= 26 ? 4 : 6
-    }
-    default: {
-      if (FULL_KEY.test(fd.k)) return 12
-      if (fd.w >= 240) return 8
-      if (fd.w >= 180) return 6
-      if (SHORT_KEY.test(fd.k)) return 3
-      if ((fd.ph || '').length > 32) return 6
-      return 4
-    }
-  }
-}
+const ROW_PX = 980 // chiều rộng khả dụng điển hình của 1 hàng (mục rộng = 12/12 cột khi ghép đôi)
+const GAP_PX = 14
 
-/* Pack fields into rows (each returned as its own array) of up to 12 columns, in original order.
-   Mỗi hàng được render trong một flex-container RIÊNG (xem .sf-row trong Workspace.jsx/DocTemplateStudio.jsx)
-   — không dùng chung 1 flex-wrap cho cả mục, vì từ khi mỗi ô bị giới hạn độ rộng theo nội dung (cap),
-   nhiều "hàng logic" sẽ gộp lại trên cùng 1 dòng nếu để flex-wrap tự quyết, làm lệch viền phải giữa các hàng. */
-export function packRows(fields) {
+/* Pack fields into rows (mỗi hàng là 1 mảng), dùng độ rộng PIXEL thực tế của từng ô (không quy về
+   hệ 12 cột trừu tượng) — nhờ vậy số ô vừa 1 hàng khớp với độ rộng thật, và khoảng trống còn thừa lại
+   ở cuối mỗi hàng (để ô cuối "nở" lấp cho viền phải thẳng hàng) luôn nhỏ, không làm ô cuối phình to bất
+   thường. rowWidth truyền vào theo bề rộng thật của mục (xem buildWidthPx trong formLayout.js/Workspace.jsx). */
+export function packRows(fields, rowWidth = ROW_PX) {
   const rows = []
   let row = []
-  let used = 0
+  let usedPx = 0
   const flush = () => {
     if (!row.length) return
-    let left = 12 - used
-    // mỗi ô chỉ nới tối đa gấp đôi độ rộng gốc để ô ngắn không bị kéo dài quá mức
-    let grow = row.filter((c) => c.grow && c.span < c.max)
-    while (left > 0 && grow.length) {
-      for (const c of grow) { if (left <= 0) break; c.span++; left-- }
-      grow = grow.filter((c) => c.span < c.max)
+    const last = row[row.length - 1]
+    if (last.cap != null) {
+      const leftover = Math.max(0, rowWidth - usedPx)
+      // giới hạn mức "nở" của ô cuối: tối đa gấp đôi (+ chút dư) độ rộng cần của chính nó,
+      // để không bị kéo dài quá mức dù hàng còn nhiều chỗ trống (vd hàng chỉ có 1 ô ngắn)
+      last.fillCap = Math.min(last.cap + leftover, last.cap * 2 + 60)
     }
     rows.push(row)
     row = []
-    used = 0
+    usedPx = 0
   }
   for (const fd of fields) {
     if (fd.__break) { flush(); continue } // ép ngắt sang hàng mới dù hàng hiện tại vẫn còn chỗ
-    const s = Math.min(12, baseSpan(fd))
-    if (used + s > 12) flush()
-    // chỉ ô văn bản tự do (gõ dài) mới nên "nở" ra chiếm khoảng trống còn lại; select/ngày/giờ/ô ngắn giữ đúng độ rộng cần thiết
     const cap = capPx(fd)
-    row.push({ fd, span: s, cap, max: Math.min(12, s * 2), grow: fd.type === 'text' && !fd.span && !SHORT_KEY.test(fd.k) })
-    used += s
-    if (used >= 12) flush()
+    if (cap === 'wide') { flush(); rows.push([{ fd, cap: null }]); continue } // luôn chiếm trọn 1 hàng riêng
+    const gap = row.length ? GAP_PX : 0
+    if (row.length && usedPx + gap + cap > rowWidth) flush()
+    row.push({ fd, cap })
+    usedPx += (row.length > 1 ? GAP_PX : 0) + cap
   }
   flush()
   return rows
@@ -281,13 +261,17 @@ export function FormSection({ no, title, desc, children, aside, style }) {
   )
 }
 
-export function FieldCell({ fd, span, grow, fill, cap, error, hint: rawHint, children, onBlur, id }) {
+export function FieldCell({ fd, fill, cap, fillCap, error, hint: rawHint, children, onBlur, id }) {
   // thứ trong tuần hiện dưới ô ngày (không chiếm chỗ nhãn ở ô hẹp)
   const weekday = WEEKDAYS.includes(rawHint) ? rawHint : ''
   const hint = weekday ? '' : rawHint
-  // ô cuối mỗi hàng luôn nở lấp hết chỗ trống (bỏ giới hạn width) để viền phải mọi hàng thẳng hàng nhau;
-  // các ô khác bị giới hạn đúng bằng độ rộng nội dung cần (cap, tính theo loại/giá trị thực tế của trường)
-  const style = { '--sp': span, '--grow': fill || grow ? 1 : 0, maxWidth: fill ? 'none' : cap ? `${cap}px` : undefined }
+  // ô bình thường: rộng cố định đúng bằng độ rộng nội dung cần (cap, theo loại/giá trị thực tế của trường).
+  // ô cuối mỗi hàng (fill): "nở" lấp khoảng trống còn lại của hàng, nhưng tối đa fillCap (xem packRows)
+  // để không bị kéo dài quá mức khi hàng còn nhiều chỗ trống; cap=null (field rộng/tự do) thì không giới hạn.
+  const basis = cap != null ? `${cap}px` : 0
+  const style = fill
+    ? { flex: `1 1 ${basis}`, maxWidth: fillCap != null ? `${fillCap}px` : 'none' }
+    : { flex: `0 0 ${basis}`, maxWidth: cap != null ? `${cap}px` : 'none' }
   return (
     <div className={cx('sf-cell', error && 'has-err')} style={style} onBlur={onBlur} data-field={fd.k}>
       <label className="sf-label" htmlFor={id}>

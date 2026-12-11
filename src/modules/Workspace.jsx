@@ -3422,15 +3422,15 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
   const stage = (r) => [
     { k: 'Đề thi', done: ['Đã duyệt đề', 'Đã in & niêm phong', 'Đã bàn giao'].includes(r.paperStatus), info: r.paperStatus || 'Chưa nhận đề' },
     { k: 'Phòng & coi thi', done: !!r.room && !!r.proctor && r.roomStatus !== 'Chưa đăng ký', info: [r.room && 'P.' + r.room, r.proctor].filter(Boolean).join(' · ') || 'Chưa bố trí' },
-    { k: 'Gửi bài Rennes chấm', done: !!r.scriptsSentAt, info: r.scriptsSentAt ? `${fmtDate(r.scriptsSentAt)} · ${r.scriptsCount || '?'} bài · ${r.sendMethod || ''}` : 'Chưa gửi' },
-    { k: 'Bảng điểm thang 20', done: !!r.gradesReceivedAt, info: r.gradesReceivedAt ? 'Nhận ' + fmtDate(r.gradesReceivedAt) : r.scriptsSentAt ? `Chờ ${Math.max(0, -daysUntil(r.scriptsSentAt))} ngày` : '—' },
+    { k: 'Chấm thi', done: !!r.scriptsSentAt, info: r.scriptsSentAt ? `${fmtDate(r.scriptsSentAt)} · ${r.scriptsCount || '?'} bài · ${r.sendMethod || ''}` : 'Chưa gửi' },
+    { k: 'Điểm thi', done: !!r.gradesReceivedAt, info: r.gradesReceivedAt ? 'Nhận ' + fmtDate(r.gradesReceivedAt) : r.scriptsSentAt ? `Chờ ${Math.max(0, -daysUntil(r.scriptsSentAt))} ngày` : '—' },
     { k: 'HĐ Khảo thí', done: r.councilStatus === 'Đã duyệt', info: r.councilStatus === 'Đã duyệt' ? 'Duyệt ' + fmtDate(r.councilDate) : r.councilStatus || 'Chưa họp' },
   ]
   if (!rows.length) return <div className="card"><Empty icon="ClipboardCheck" text="Chưa có kỳ thi." /></div>
   return (
     <div className="card tbl-wrap">
       <table className="tbl ws-tbl exam-pipe">
-        <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Gửi bài Rennes chấm</th><th>Bảng điểm thang 20</th><th>HĐ Khảo thí</th></tr></thead>
+        <thead><tr><th style={{ width: 34 }}><input type="checkbox" checked={rows.every((r) => sel.includes(r.id))} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th>Kỳ thi</th><th>Đề thi</th><th>Phòng & coi thi</th><th>Chấm thi</th><th>Điểm thi</th><th>HĐ Khảo thí</th></tr></thead>
         <tbody>{examGroups(rows).map((g) => <Fragment key={g.key}>
           <tr className="grp-row"><td colSpan={7} style={{ background: '#eef6f6', fontWeight: 700, color: '#03616a' }}>{g.title} · {g.rows.length} kỳ thi</td></tr>
           {g.rows.map((r) => {
