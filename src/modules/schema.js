@@ -30,7 +30,7 @@ export const tripCalc = (r) => {
 export const STATUS_TONE = {
   // màu cho các giá trị trạng thái phổ biến
   'Đã ký': 'ok', 'Đã gửi': 'ok', 'Đã đóng': 'ok', 'Đã cấp': 'ok', 'Đã kích hoạt': 'ok', 'Đang học': 'ok', 'Đã xác nhận': 'ok', 'Đã dạy': 'ok',
-  'Đã giải quyết': 'ok', 'Đã thanh toán': 'ok', 'Đã chi': 'ok', 'Đã quyết toán': 'ok', 'Rennes đã xác nhận': 'ok', 'Đã cấp visa': 'ok', 'Hoàn tất': 'ok', 'Có': 'ok', 'Đã có kết quả': 'ok', 'Đã ký HĐ': 'ok', 'Đạt': 'ok', 'Dưới 10/20': 'danger', 'Chưa có điểm': 'muted', 'Đã gửi điểm': 'ok', 'Chưa gửi điểm': 'warn', 'Chờ góp ý': 'warn', 'Đã gửi phiếu': 'info', 'Chưa đặt': 'warn', 'Đã hoàn ứng': 'ok', 'Không tạm ứng': 'muted', 'Đủ điều kiện': 'ok', 'Chưa đủ điều kiện': 'danger', 'Đã đăng ký': 'ok', 'Đạt chuẩn': 'ok', 'Đã thi': 'info', 'Chốt lịch': 'info', 'Đã đặt xong': 'info', 'Đang công tác': 'warn', 'Từ chối': 'danger', 'Đã duyệt đề': 'info', 'Đã in & niêm phong': 'ok', 'Chưa nhận đề': 'warn', 'Đã nhận đề': 'info', 'Đã nhận đề từ GV': 'info', 'Đang in đề': 'warn', 'Đang thẩm định': 'warn', 'Đạt B2': 'ok', 'Chưa đạt': 'warn', 'Chờ xét': 'warn',
+  'Đã giải quyết': 'ok', 'Đã thanh toán': 'ok', 'Đã chi': 'ok', 'Đã quyết toán': 'ok', 'Rennes đã xác nhận': 'ok', 'Đã cấp visa': 'ok', 'Hoàn tất': 'ok', 'Có': 'ok', 'Đã có kết quả': 'ok', 'Đã ký HĐ': 'ok', 'Đang có hiệu lực': 'ok', 'Đạt': 'ok', 'Dưới 10/20': 'danger', 'Chưa có điểm': 'muted', 'Đã gửi điểm': 'ok', 'Chưa gửi điểm': 'warn', 'Chờ góp ý': 'warn', 'Đã gửi phiếu': 'info', 'Chưa đặt': 'warn', 'Đã hoàn ứng': 'ok', 'Không tạm ứng': 'muted', 'Đủ điều kiện': 'ok', 'Chưa đủ điều kiện': 'danger', 'Đã đăng ký': 'ok', 'Đạt chuẩn': 'ok', 'Đã thi': 'info', 'Chốt lịch': 'info', 'Đã đặt xong': 'info', 'Đang công tác': 'warn', 'Từ chối': 'danger', 'Đã duyệt đề': 'info', 'Đã in & niêm phong': 'ok', 'Chưa nhận đề': 'warn', 'Đã nhận đề': 'info', 'Đã nhận đề từ GV': 'info', 'Đang in đề': 'warn', 'Đang thẩm định': 'warn', 'Đạt B2': 'ok', 'Chưa đạt': 'warn', 'Chờ xét': 'warn',
   'Dự thảo': 'muted', 'Dự kiến': 'muted', 'Chưa cấp': 'muted', 'Mới': 'info', 'Đề nghị': 'muted', 'Chưa đóng': 'warn', 'Nợ một phần': 'warn', 'Chờ duyệt': 'warn', 'Đang trình ký': 'warn',
   'Đang xử lý': 'info', 'Chờ SV phản hồi': 'warn', 'Đã yêu cầu': 'info', 'Đang làm visa': 'warn', 'Đã tạm ứng': 'info', 'Đã duyệt': 'info', 'Đã chuyển': 'info', 'Đang soạn HĐ': 'warn',
   'Hủy': 'danger', 'Dời lịch': 'warn', 'Bảo lưu': 'warn', 'Thôi học': 'danger', 'Hết hiệu lực': 'danger', 'Quá hạn': 'danger', 'Chưa thanh toán': 'warn', 'Tốt nghiệp': 'ok', 'Miễn giảm': 'info', 'Chờ duyệt song bằng': 'warn',
@@ -90,7 +90,7 @@ export function getLegalRank(r) {
 
 export const MODULES = [
   {
-    id: 'docs', newOnNoMatch: true, pending: (r) => (!!r.status && !['Đã ký', 'Đã gửi', 'Hết hiệu lực'].includes(r.status)) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
+    id: 'docs', newOnNoMatch: true, pending: (r) => (!!r.status && !['Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
     desc: 'MOA, phụ lục, công văn đi/đến, biên bản họp, quyết định – lưu file gốc, số hiệu, trạng thái.',
     title: 'title', status: 'status', date: 'date',
     fields: [
@@ -99,7 +99,7 @@ export const MODULES = [
       { k: 'number', label: 'Số hiệu', type: 'text', col: true },
       { k: 'date', label: 'Ngày ban hành', type: 'date', col: true },
       { k: 'partner', label: 'Đối tác / nơi nhận', type: 'text', col: true },
-      { k: 'status', label: 'Trạng thái', type: 'select', options: S('Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi', 'Hết hiệu lực'), col: true },
+      { k: 'status', label: 'Trạng thái', type: 'select', options: S('Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'), col: true },
       { k: 'expiry', label: 'Hiệu lực đến', type: 'date' },
       { k: 'owner', label: 'Người phụ trách', type: 'user', col: true },
       { k: 'signers', label: 'Trình ký / góp ý', type: 'checklist', col: true, ph: 'VD: Thầy Chí ký, GV ký bảng trừ thuế…', defaults: ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức', 'Đại diện Đại học Rennes ký'] },
