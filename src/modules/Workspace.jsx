@@ -1405,7 +1405,16 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     return sortItemsPendingFirst(r, activeM)
   }, [activeItems, q, flt, activeM, pendingOnly, view, fltComments, sortConfig, state.users])
   const allFields = [...activeM.fields, ...Object.entries(activeM.computed || {}).map(([k, c]) => ({ k, ...c }))]
-  const label = (r) => `${activeM.item} “${r[activeM.title] || ''}”`
+  // Ghi rõ kỳ thi/chuyến/buổi nào thay vì chỉ "1 kỳ thi" chung chung: gắn thêm loại, lớp, GV nếu bản ghi có.
+  const label = (r) => {
+    const title = r[activeM.title] || ''
+    const bits = []
+    if (r.examType) bits.push(r.examType)
+    if (r.className) bits.push(r.className)
+    if (r.lecturer) bits.push(`GV ${r.lecturer}`)
+    const extra = bits.length ? ` (${bits.join(' · ')})` : ''
+    return `${activeM.item} “${title}”${extra}`
+  }
 
   const exportCSV = () => {
     const csv = toCSV(rows, allFields.filter((f) => f.type !== 'file').map((f) => ({ label: f.label, get: (r) => (f.type === 'user' ? state.users.find((u) => u.id === r[f.k])?.name || '' : valueOf(activeM, r, f.k)) })))
