@@ -28,6 +28,7 @@
 .sf-cell .input, .sf-cell .select, .sf-cell .textarea { background: #fff; }
 .sf-cell.has-err .input, .sf-cell.has-err .select, .sf-cell.has-err .textarea { border-color: #ef4444; background: #fff8f8; }
 .sf-cell.has-err .input:focus { box-shadow: 0 0 0 3px rgba(239, 68, 68, .14); }
+.sf-cell.need .input, .sf-cell.need .select, .sf-cell.need .textarea, .sf-cell.need .doc-table { border-color: var(--orange-500); }
 .sf-err { display: flex; align-items: center; gap: 5px; color: var(--danger); font-size: 11.5px; font-weight: 500; }
 .sf-help { color: var(--faint); font-size: 11.5px; }
 .sf-num { position: relative; }

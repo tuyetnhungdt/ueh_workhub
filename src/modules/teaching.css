@@ -161,8 +161,8 @@
 .opt-exp .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .opt-exp-trip { max-width: 210px; }
 .opt-exp-trip b, .opt-exp-trip div { display: block; }
-.opt-exp td.over { color: var(--danger); font-weight: 600; }
-.opt-exp td.under { color: var(--success); }
+.opt-exp td.over { color: var(--orange-600); font-weight: 600; }
+.opt-exp td.under { color: var(--teal-800); }
 .opt-exp tr.clickable { cursor: pointer; }
 .opt-exp tr.clickable:hover td { background: var(--teal-50); }
 .opt-exp tr.sub td { background: #fafcfc; }

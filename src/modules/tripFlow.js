@@ -118,6 +118,21 @@ export function stageBlockers(t, i, ctx = {}) {
   return b
 }
 
+// Ô cần viền cam trên form đoàn: thông tin bước tiếp theo còn thiếu / chưa đạt (không tính việc chỉ chờ tới ngày)
+const GROUPED = { teachFrom: ['teachFrom', 'teachTo'], hotel: ['hotel', 'checkIn', 'checkOut'], outFlight: ['outFlight', 'arriveAt'], returnFlight: ['returnFlight', 'returnAt'] }
+export function missingFields(t) {
+  const out = {}
+  if (t.status === 'Hủy') return out
+  const i = tripStageIndex(t)
+  const list = [...(i < TRIP_STAGES.length - 1 ? stageBlockers(t, i + 1) : []), ...(i >= 2 ? [...stayCheck(t).issues, ...staleFiles(t)] : [])]
+  for (const b of list) {
+    if (!b.field) continue
+    if (/^Chưa tới ngày/.test(b.text) && t[b.field]) continue
+    for (const k of GROUPED[b.field] ? GROUPED[b.field].filter((x) => !t[x]) : [b.field]) out[k] = b.text
+  }
+  return out
+}
+
 export function tripStageInfo(t, role, ctx = {}) {
   if (t.status === 'Hủy') return { cancelled: true, index: -1 }
   const index = tripStageIndex(t)
@@ -219,6 +234,8 @@ export const DOC_COLS = [
   { k: 'room', label: 'Đặt phòng', re: HOTEL_RE },
   { k: 'contract', label: 'Hợp đồng', re: /hop dong|hdtg|contract|agreement|thinh giang/ },
 ]
+export const PAY_ROW = { k: 'pay', label: 'Bảng kê thanh toán', re: /bang ke thanh toan|bang ke/ }
+export const docName = (s) => nz(String(s || ''))
 // lecFiles: file trong hồ sơ GV (mục 05); trả về { [k]: { state: 'ok'|'missing'|'stale'|'na', files } }
 export function docStatus(trip, lecFiles = []) {
   const all = [...(trip.files || []).map((f) => ({ ...f, src: 'trip' })), ...lecFiles.map((f) => ({ ...f, src: 'lec' }))]

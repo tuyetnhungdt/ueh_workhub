@@ -211,13 +211,37 @@ export function TripLinkBox({ trip, items, project, onClose }) {
 }
 
 /* ===================== MỤC 08: QUYẾT TOÁN THEO ĐOÀN ===================== */
+const foreignText = (fin) => Object.entries(fin.foreign || {}).map(([c, v]) => `+ ${v.toLocaleString('vi-VN')} ${c}`).join(' ')
+
+// Dải dự toán – thực chi hiện ngay dưới tiêu đề mỗi đợt công tác
+export function TripBudgetStrip({ project, trip, items }) {
+  const { go } = useUI()
+  const fin = tripFinance(trip, items, tripCalc(trip))
+  const diff = fin.actualTotal - fin.budgetTotal
+  const Kv = ({ k, v, strong, color }) => <span className="small muted">{k} <b style={{ color: color || '#10282b', fontWeight: strong ? 800 : 600 }}>{v}</b></span>
+  return (
+    <div className="row wrap" style={{ gap: 16, alignItems: 'center', margin: '0 0 12px', padding: '8px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
+      <Kv k="Dự toán" v={m1(fin.budgetTotal)} />
+      <Kv k="Thực chi" v={m1(fin.actualTotal) + (foreignText(fin) ? ' ' + foreignText(fin) : '')} strong />
+      <Kv k="Chênh" v={m1(diff)} color={diff > 0 ? 'var(--orange-600)' : 'var(--teal-800)'} strong />
+      <span className="small faint">·</span>
+      <Kv k="Vé" v={m1(fin.actual.ticket)} />
+      <Kv k="Khách sạn" v={m1(fin.actual.hotel)} />
+      <Kv k="Thù lao" v={m1(fin.actual.fee)} />
+      <Kv k="Đã quyết toán" v={`${fin.settled}/${fin.expenses.length}`} />
+      <span className="small faint">triệu ₫</span>
+      <span className="grow" />
+      <button type="button" className="btn sm ghost" onClick={() => go(`/projects/${project}/work/trips?item=${trip.id}`)}><L.ArrowUpRight size={13} />Mở đoàn</button>
+      <button type="button" className="btn sm" onClick={() => go(`/projects/${project}/work/expenses?newTrip=${trip.id}`)}><L.Plus size={13} />Khoản chi</button>
+    </div>
+  )
+}
+
 export function ExpensesByTrip({ project, items, onOpenExpense }) {
   const { go } = useUI()
   const [open, setOpen] = useState({})
   const trips = items.filter((x) => x.module === 'trips').sort((a, b) => (a.teachFrom || '').localeCompare(b.teachFrom || ''))
   const rows = useMemo(() => trips.map((t) => ({ t, fin: tripFinance(t, items, tripCalc(t)) })), [items])
-  const used = new Set(rows.flatMap((r) => r.fin.expenses.map((e) => e.id)))
-  const loose = items.filter((x) => x.module === 'expenses' && !used.has(x.id))
   const sumB = rows.reduce((s, r) => s + r.fin.budgetTotal, 0), sumA = rows.reduce((s, r) => s + r.fin.actualTotal, 0)
   return (
     <div className="card card-pad">
@@ -234,7 +258,7 @@ export function ExpensesByTrip({ project, items, onOpenExpense }) {
                 <tr className="clickable" onClick={() => setOpen({ ...open, [t.id]: !open[t.id] })}>
                   <td className="opt-exp-trip"><b className="ellipsis">{t.lecturer}</b><div className="small muted ellipsis">{fmtD(t.teachFrom)}–{fmtDY(t.teachTo)} · {t.course}</div></td>
                   <td className="num" data-l="Dự toán">{m1(fin.budgetTotal)}</td><td className="num" data-l="Vé">{m1(fin.actual.ticket)}</td><td className="num" data-l="KS">{m1(fin.actual.hotel)}</td><td className="num" data-l="Thù lao">{m1(fin.actual.fee)}</td>
-                  <td className="num" data-l="Thực chi"><b>{m1(fin.actualTotal)}</b></td>
+                  <td className="num" data-l="Thực chi"><b>{m1(fin.actualTotal)}</b>{foreignText(fin) && <div className="small muted">{foreignText(fin)}</div>}</td>
                   <td data-l="Chênh" className={'num ' + (fin.actualTotal > fin.budgetTotal ? 'over' : 'under')}>{m1(fin.actualTotal - fin.budgetTotal)}</td>
                   <td className="num" data-l="Đã QT">{fin.settled}/{fin.expenses.length}</td>
                   <td className="nowrap">
@@ -253,9 +277,6 @@ export function ExpensesByTrip({ project, items, onOpenExpense }) {
                 )}
               </Fragment>
             ))}
-            {loose.length > 0 && (
-              <tr className="sub"><td colSpan={9}><span className="small muted">Không thuộc đoàn ({loose.length}): </span>{loose.slice(0, 12).map((e) => <button key={e.id} type="button" className="rel-chip" onClick={() => onOpenExpense(e)}><span className="ellipsis">{e.item}</span></button>)}</td></tr>
-            )}
           </tbody>
         </table>
       </div>

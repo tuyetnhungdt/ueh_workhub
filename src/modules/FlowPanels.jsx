@@ -3,7 +3,7 @@ import './flow.css'
 import * as L from 'lucide-react'
 import { cx } from '../lib/utils.js'
 import { Icon } from '../components/ui.jsx'
-import { TRIP_STAGES, tripStageInfo, tripFinance, stayCheck, staleFiles, EXP_STEPS, expenseFlow, transferRecon, COHORT_SCOPES, ROLE_LABEL, roleGroup, ddmm, todayISO } from './tripFlow.js'
+import { TRIP_STAGES, tripStageInfo, tripFinance, EXP_STEPS, expenseFlow, transferRecon, COHORT_SCOPES, ROLE_LABEL, roleGroup, ddmm, todayISO } from './tripFlow.js'
 
 const eur = (n) => '€ ' + (Math.round((+n || 0) * 100) / 100).toLocaleString('vi-VN')
 const vnd = (n) => Math.round(+n || 0).toLocaleString('vi-VN')
@@ -56,7 +56,6 @@ function NextBox({ next, blockers, canClick, whoNext, roleName, onGo, goLabel, e
 /* ---------- Đoàn công tác: 6 bước có điều kiện ---------- */
 export function TripStagePanel({ f, role, me, expenses = [], onApply }) {
   const info = tripStageInfo(f, role, { expenses })
-  const issues = [...stayCheck(f).issues, ...staleFiles(f)]
   if (info.cancelled) return <div className="fp-box fp-compact"><div className="fp-head"><L.Ban size={15} />Đoàn đã hủy</div></div>
   const go = () => {
     const patch = { status: info.next.key }
@@ -71,12 +70,14 @@ export function TripStagePanel({ f, role, me, expenses = [], onApply }) {
         {done ? <span>Đoàn đã hoàn tất</span> : <span>Bước {info.index + 1}/6 · <b>{info.stage.key}</b></span>}
         <span className="grow" />
         <span className="fp-dots" title={TRIP_STAGES.map((s) => s.key).join(' → ')}>{TRIP_STAGES.map((s, i) => <i key={s.key} className={i < info.index || done ? 'on' : i === info.index ? 'cur' : ''} />)}</span>
+        {!done && (
+          <span title={!info.canClick ? `Chỉ ${info.whoNext} được bấm (bạn: ${ROLE_LABEL[roleGroup(role)]})` : info.blockers.length ? 'Còn thiếu:\n' + info.blockers.map((x) => '• ' + x.text).join('\n') : ''}>
+            <button type="button" className="btn sm primary" disabled={!!info.blockers.length || !info.canClick} onClick={go}>
+              {info.next.key === 'Đã duyệt' ? 'Duyệt đoàn' : `Chuyển sang "${info.next.key}"`}<L.ArrowRight size={13} />
+            </button>
+          </span>
+        )}
       </div>
-      {!done && <NextBox {...info} roleName={ROLE_LABEL[roleGroup(role)]} onGo={go} goLabel={info.next?.key === 'Đã duyệt' ? 'Duyệt đoàn' : undefined} />}
-      {/* chỉ hiện cảnh báo chưa có trong danh sách "còn vướng" ở trên */}
-      {issues.filter((x) => !info.blockers?.some((bk) => bk.text === x.text)).length > 0 && info.index >= 2 && (
-        <ul className="fp-block warn">{issues.filter((x) => !info.blockers?.some((bk) => bk.text === x.text)).map((x, i) => <li key={i}><L.TriangleAlert size={13} /><span className="grow">{x.text}</span><button type="button" className="linkbtn" onClick={() => jump(x.field)}>Sửa</button></li>)}</ul>
-      )}
     </div>
   )
 }
