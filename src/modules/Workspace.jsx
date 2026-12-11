@@ -3063,17 +3063,17 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
     onClose()
   }
 
-  const confirmCancel = () => setStatus('Hủy', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} bị hủy`)
+  const confirmCancel = () => setStatus('Hủy', {}, `đã hủy buổi học môn “${session.course}” (buổi ${sessNo}) ${when}`)
 
   const fillMakeupNow = () => {
     if (!mk.makeupDate) { toast('Chọn ngày dạy bù trước đã'); return }
-    setStatus('Dời lịch', mk, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} được dời sang ${fmtDate(mk.makeupDate)}${mk.makeupStart ? ` lúc ${mk.makeupStart}` : ''}`)
+    setStatus('Dời lịch', mk, `đã dời buổi học môn “${session.course}” (buổi ${sessNo}) ${when} sang ${fmtDate(mk.makeupDate)}${mk.makeupStart ? ` lúc ${mk.makeupStart}` : ''}`)
   }
 
   const fillMakeupLater = () => {
     saveItem(
       project?.id || 'p1', 'sessions', { ...session, status: 'Dời lịch' }, null,
-      { activityText: `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} bị dời lịch — chưa có lịch dạy bù` }
+      { activityText: `đã dời buổi học môn “${session.course}” (buổi ${sessNo}) ${when} — chưa có lịch dạy bù` }
     )
     createTask({
       title: `Điền lịch dạy bù: ${session.course} (buổi ${sessNo}, ${when})`,
@@ -3140,7 +3140,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
                   padding: '10px 14px',
                   gap: 6,
                 }}
-                onClick={() => setStatus('Đã dạy', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} đã hoàn thành`)}
+                onClick={() => setStatus('Đã dạy', {}, `đã hoàn thành buổi học môn “${session.course}” (buổi ${sessNo}) ${when}`)}
               >
                 <L.CheckCircle2 size={16} />
                 Hoàn thành (Đã dạy)
@@ -3178,7 +3178,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
                 type="button"
                 className="btn sm"
                 style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setStatus('Đã xác nhận', {}, `Buổi học môn “${session.course}” (buổi ${sessNo}) ${when} đã được xác nhận`)}
+                onClick={() => setStatus('Đã xác nhận', {}, `đã xác nhận buổi học môn “${session.course}” (buổi ${sessNo}) ${when}`)}
               >
                 <L.Clock size={14} /> Đã xác nhận
               </button>

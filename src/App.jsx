@@ -4,7 +4,7 @@ import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from 
 import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
 import { Avatar, Icon, Modal } from './components/ui.jsx'
 import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
-import { cx, isOverdue, isDueSoon, normalize, timeAgo, deadlineLabel, formatProjectCode } from './lib/utils.js'
+import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode } from './lib/utils.js'
 import Login from './pages/Login.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import MyTasks from './pages/MyTasks.jsx'
