@@ -11,8 +11,6 @@ import './teaching.css'
 const fmtD = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const fmtDY = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '')
 const monday = (iso) => { const d = new Date(iso.slice(0, 10) + 'T00:00:00Z'); const k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10) }
-const LEC_COLORS = ['#0b7480', '#d4712f', '#7c4dbd', '#2f7d32', '#c2185b', '#1565c0', '#8d6e63', '#00897b']
-const MONTHS = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12']
 const SHORT = [
   [/phai sinh|derivative/, 'Phái sinh'], [/tai chinh quoc te|international finance/, 'TC quốc tế'], [/chuoi thoi gian|time series/, 'Chuỗi thời gian'],
   [/vi mo 2|macroeconomic 2/, 'Macro 2'], [/vi mo|macroeconom/, 'Vĩ mô'], [/tien te|money banking/, 'Tiền tệ–NH'], [/du lieu bang|panel/, 'Dữ liệu bảng'],
@@ -93,127 +91,85 @@ export function RelatedPanel({ item, items, projectId }) {
 
 /* ===================== LỊCH ĐOÀN CÔNG TÁC THEO KHÓA ===================== */
 export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
-  const [compact, setCompact] = useState(true)
-  const [hover, setHover] = useState(null)
   const data = useMemo(() => buildBoard(rows, items), [rows, items])
-  const { weeks, blocks, tripWeeks, examWeeks, lecColor, coverage, unplanned } = data
-  const cols = useMemo(() => {
-    if (!compact) return weeks.map((w) => ({ w }))
-    const keep = weeks.filter((w) => tripWeeks[w]?.length || COHORTS.some((c) => blocks[c.id]?.[w]?.length))
-    const out = []
-    keep.forEach((w, i) => {
-      if (i > 0) { const gap = dayDiff(keep[i - 1], w) / 7 - 1; if (gap >= 1) out.push({ gap }) }
-      out.push({ w })
-    })
-    return out
-  }, [compact, weeks, tripWeeks, blocks])
-  // gộp tiêu đề tháng
-  const monthHead = []
-  cols.forEach((c) => {
-    const lbl = c.w ? `${MONTHS[+c.w.slice(5, 7) - 1]}/${c.w.slice(2, 4)}` : ''
-    const last = monthHead[monthHead.length - 1]
-    if (last && last.lbl === lbl) last.span++
-    else monthHead.push({ lbl, span: 1 })
+  const { blocks, examWeeks, coverage, unplanned } = data
+  const today = new Date().toISOString().slice(0, 10)
+  const list = coverage.map(({ trip: t, cov }) => {
+    const w = cov.window
+    const weeks = []
+    if (w.from) for (let d = monday(w.from); d <= w.to; d = addDays(d, 7)) weeks.push(d)
+    const cells = Object.fromEntries(COHORTS.map((co) => {
+      const have = cov.cohorts.find((c) => c.cohort === co.id)
+      const exam = weeks.some((d) => examWeeks[co.id]?.[d])
+      if (have) return [co.id, { kind: have.src === 'session' ? 'session' : 'plan', tw: have.tw, courses: have.courses, exam }]
+      // ghép thêm được: đợt cùng giảng viên sát chuyến (≤ 10 ngày), hoặc gợi ý cho K52 trong cùng đợt
+      const near = cov.near.find((x) => x.plan.cohorts.includes(co.id))
+      if (near) return [co.id, { kind: 'suggest', note: `${near.plan.course} (${fmtD(near.plan.from)}–${fmtD(near.plan.to)}, cách ${near.gap} ngày)`, exam }]
+      const sug = weeks.flatMap((d) => blocks[co.id]?.[d] || []).find((x) => x.src === 'suggest')
+      if (sug) return [co.id, { kind: 'suggest', note: `${sug.course}. ${sug.note}`, exam }]
+      return [co.id, null]
+    }))
+    const state = w.to < today ? 'past' : w.from <= today ? 'now' : 'next'
+    return { t, w, cells, n: cov.cohorts.length, state }
   })
+  const multi = list.filter((x) => x.n >= 2).length
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <div className="card card-pad">
-        <div className="row between wrap" style={{ gap: 10, marginBottom: 10 }}>
+      <div className="card cov">
+        <div className="cov-head">
           <div>
-            <h4 style={{ margin: 0, display: 'flex', gap: 8, alignItems: 'center' }}><L.CalendarRange size={17} color="var(--teal-700)" />Lịch đoàn công tác theo khóa – năm học 2026–2027</h4>
-            <div className="small muted" style={{ marginTop: 3 }}>Cột tô nền: tuần có đoàn tại UEH · T12 = tuần 12 của học kỳ · màu = giảng viên (rê chuột để xem)</div>
+            <h4><L.CalendarRange size={16} />Mỗi đợt giảng viên sang dạy được những khóa nào · 2026–2027</h4>
+            <p>Mỗi hàng là một đợt tại UEH, mỗi cột là một khóa. Đợt dạy càng nhiều khóa càng tiết kiệm chi phí đi lại. Bấm một hàng để mở chuyến.</p>
           </div>
-          <label className="row small" style={{ gap: 6, cursor: 'pointer' }}><input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} />Chỉ hiện tuần có giảng</label>
+          <div className="cov-sum">
+            <span><b>{list.length}</b> đợt</span>
+            <span><b>{multi}</b> đợt dạy từ 2 khóa</span>
+            <span className={unplanned.length ? 'warn' : ''}><b>{unplanned.length}</b> đợt chưa có đoàn</span>
+          </div>
         </div>
-        <div className="ctb-legend">
-          <span><i className="lg-plan" />Theo kế hoạch Rennes (chưa có buổi học)</span>
-          <span><i className="lg-sug" />Đề xuất ghép thêm khóa</span>
-          <span><i className="lg-exam" />Tuần thi của khóa</span>
-        </div>
-        <div className="ctb-scroll">
-          <table className="ctb">
-            <thead>
-              <tr><th className="lbl" />{monthHead.map((m, i) => <th key={i} colSpan={m.span} className="ctb-month">{m.lbl}</th>)}</tr>
-              <tr>
-                <th className="lbl">Tuần bắt đầu</th>
-                {cols.map((c, i) => c.gap ? <th key={'g' + i} className="ctb-gap" title={`${c.gap} tuần không có đợt giảng`}>…</th> : <th key={c.w} className={tripWeeks[c.w]?.length ? 'on' : ''}>{fmtD(c.w)}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="ctb-trips">
-                <td className="lbl"><b>Đoàn công tác</b><small>GV Rennes tại UEH</small></td>
-                {cols.map((c, i) => c.gap ? <td key={'g' + i} className="ctb-gap" /> : (
-                  <td key={c.w} className={tripWeeks[c.w]?.length ? 'band' : ''}>
-                    {(tripWeeks[c.w] || []).map((t) => (
-                      <button key={t.id} type="button" className={'ctb-trip' + (hover === t.id ? ' hl' : '')} style={{ '--c': lecColor[surnameLabel(t.lecturer)] || '#5d7275' }}
-                        onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)} onClick={() => onOpen(t)}
-                        title={`${t.lecturer} · ${t.course}\n${fmtDY(tripWindow(t).from)} → ${fmtDY(tripWindow(t).to)}`}>
-                        {surnameLabel(t.lecturer)}
-                      </button>
-                    ))}
-                  </td>
-                ))}
-              </tr>
-              {COHORTS.map((co) => (
-                <tr key={co.id}>
-                  <td className="lbl"><b>{co.label}</b><small>{co.program}</small></td>
-                  {cols.map((c, i) => {
-                    if (c.gap) return <td key={'g' + i} className="ctb-gap" />
-                    const tw = termWeek(co.id, c.w) || termWeek(co.id, addDays(c.w, 6))
-                    const bl = blocks[co.id]?.[c.w] || []
-                    const exam = examWeeks[co.id]?.[c.w]
+        {list.length ? (
+          <div className="cov-scroll">
+            <div className="cov-grid">
+              <div className="cov-row cov-th">
+                <div>Đợt công tác</div>
+                {COHORTS.map((co) => <div key={co.id} title={co.note}><b>{co.id}</b><small>{co.program}</small></div>)}
+                <div>Số khóa</div>
+              </div>
+              {list.map(({ t, w, cells, n, state }) => (
+                <button key={t.id} type="button" className={'cov-row ' + state} onClick={() => onOpen(t)}>
+                  <div className="cov-trip">
+                    <span><b>{fmtD(w.from)} – {fmtD(w.to)}</b>{state === 'now' && <em>Đang ở UEH</em>}</span>
+                    <span className="cov-lec">{t.lecturer}</span>
+                    <small title={t.course}>{t.course}</small>
+                  </div>
+                  {COHORTS.map((co) => {
+                    const c = cells[co.id]
+                    if (!c) return <div key={co.id} className="cov-cell"><i className="cov-none" /></div>
+                    const tip = c.kind === 'suggest'
+                      ? `Có thể ghép thêm ${co.id}: ${c.note}`
+                      : `${co.id}: ${c.courses.join(', ')}${c.tw ? `\n${c.tw.term} · tuần ${c.tw.week}` : ''}\n${c.kind === 'session' ? 'Đã xếp buổi học' : 'Theo kế hoạch Rennes, chưa xếp buổi'}`
                     return (
-                      <td key={c.w} className={(tripWeeks[c.w]?.length ? 'band' : '') + (exam ? ' exam' : '')} title={tw ? `${co.label} · ${tw.term} · tuần ${tw.week}${exam ? ' · có lịch thi' : ''}` : `${co.label}: ngoài học kỳ`}>
-                        {tw && (bl.length > 0 || tripWeeks[c.w]?.length > 0) && <span className="ctb-tw">T{tw.week}</span>}
-                        {bl.map((b, k) => (
-                          <span key={k} className={'ctb-blk ' + b.src + (b.tripId && hover === b.tripId ? ' hl' : '')}
-                            style={b.src === 'suggest' ? null : { '--c': lecColor[surnameLabel(b.lecturer)] || '#5d7275' }}
-                            title={`${b.src === 'suggest' ? 'ĐỀ XUẤT – ' : ''}${b.course}\nGV: ${b.lecturer || 'chưa phân công'}${b.note ? '\n' + b.note : ''}`}>
-                            {shortCourse(b.course)}
-                          </span>
-                        ))}
-                      </td>
+                      <div key={co.id} className="cov-cell">
+                        <span className={'cov-tag ' + c.kind} title={tip + (c.exam ? '\nTrùng tuần thi của khóa' : '')}>
+                          {c.kind === 'suggest' ? <><L.Plus size={12} />Ghép</> : c.tw ? <>Tuần {c.tw.week}</> : 'Có dạy'}
+                          {c.exam && <i className="cov-exam" />}
+                        </span>
+                      </div>
                     )
                   })}
-                </tr>
+                  <div className="cov-cell"><span className={'cov-n' + (n >= 2 ? '' : n === 1 ? ' warn' : ' danger')}>{n}</span></div>
+                </button>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="ctb-cards">
-        {coverage.map(({ trip: t, cov }) => {
-          const n = cov.cohorts.length
-          const tone = n >= 2 ? 'ok' : n === 1 ? 'warn' : 'danger'
-          return (
-            <div key={t.id} className={'card ctb-card ' + tone} onMouseEnter={() => setHover(t.id)} onMouseLeave={() => setHover(null)}>
-              <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
-                <div>
-                  <b style={{ color: lecColor[surnameLabel(t.lecturer)] }}>{t.lecturer}</b>
-                  <div className="small muted">{fmtDY(cov.window.from)} → {fmtDY(cov.window.to)} · {t.course}</div>
-                </div>
-                <span className={'ctb-n ' + tone}>{n >= 2 ? <L.CheckCircle2 size={13} /> : <L.AlertTriangle size={13} />}{n} khóa</span>
-              </div>
-              <div className="ctb-cov">
-                {cov.cohorts.map((c) => (
-                  <div key={c.cohort} className="ctb-cov-row">
-                    <span className="ctb-co">{c.cohort}</span>
-                    <span className="ctb-week">{c.tw ? `${c.tw.term} · tuần ${c.tw.week}` : 'ngoài học kỳ'}</span>
-                    <span className="grow ellipsis small">{c.courses.join(', ')}</span>
-                    <span className={'ctb-src ' + c.src}>{c.src === 'session' ? 'đã xếp buổi' : 'kế hoạch'}</span>
-                  </div>
-                ))}
-                {!n && <div className="small" style={{ color: 'var(--danger)' }}>Chưa khớp buổi học / kế hoạch giảng nào.</div>}
-              </div>
-              {cov.near.map(({ plan: p, gap }) => (
-                <div key={p.id} className="ctb-tip"><L.Lightbulb size={14} /><span>Gộp được với <b>{p.cohorts.join(' + ')}</b> · {p.course} ({fmtD(p.from)}–{fmtD(p.to)}, cách {gap} ngày)</span></div>
-              ))}
-              
-              <button type="button" className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => onOpen(t)}><L.ArrowRight size={13} />Mở chuyến</button>
             </div>
-          )
-        })}
+          </div>
+        ) : <div className="cov-empty">Chưa có đoàn công tác.</div>}
+        <div className="cov-legend">
+          <span><i className="cov-tag session" />Đã xếp buổi học</span>
+          <span><i className="cov-tag plan" />Theo kế hoạch, chưa xếp buổi</span>
+          <span><i className="cov-tag suggest" />Có thể ghép thêm</span>
+          <span><i className="cov-exam" />Trùng tuần thi</span>
+          <span className="muted">“Tuần 4” là tuần thứ 4 trong học kỳ của khóa đó</span>
+        </div>
       </div>
 
       {unplanned.length > 0 && (
@@ -237,11 +193,11 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
         </div>
       )}
 
-      <div className="card card-pad">
-        <h4 style={{ margin: '0 0 4px', display: 'flex', gap: 8, alignItems: 'center' }}><L.GraduationCap size={16} color="var(--teal-700)" />Khóa K52 – lịch học phần theo CTĐT DHCQK52FBDPS</h4>
-        
-        <div className="small" style={{ marginBottom: 10 }}><b>HK1 – HKC2026 (UEH giảng, {K52_HK1.reduce((s, x) => s + x[2], 0)} TC):</b> {K52_HK1.map((x) => `${x[1]} (${x[0]})`).join(' · ')}</div>
-        <table className="tbl ctb-plan">
+      <details className="card cov-more">
+        <summary><L.GraduationCap size={16} />Khóa K52 · học phần GV Rennes giảng theo CTĐT DHCQK52FBDPS<L.ChevronDown size={16} className="cov-chev" /></summary>
+        <div className="cov-more-body">
+          <div className="small" style={{ marginBottom: 10 }}><b>HK1 – HKC2026 (UEH giảng, {K52_HK1.reduce((s, x) => s + x[2], 0)} TC):</b> {K52_HK1.map((x) => `${x[1]} (${x[0]})`).join(' · ')}</div>
+          <table className="tbl ctb-plan">
           <thead><tr><th>Học kỳ</th><th>Mã HP</th><th>Học phần do GV Rennes giảng</th><th>TC</th><th>Ghép đoàn đề xuất</th></tr></thead>
           <tbody>
             {data.k52.map((r) => (
@@ -255,7 +211,8 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
             ))}
           </tbody>
         </table>
-      </div>
+        </div>
+      </details>
     </div>
   )
 }
@@ -265,9 +222,6 @@ const surnameLabel = (name = '') => { const s = surname(name); return s ? s[0].t
 function buildBoard(trips, items) {
   const sessions = items.filter((x) => x.module === 'sessions' && (x.side === 'Rennes' || /rennes|gs\.|prof/i.test(x.lecturer || '')))
   const exams = items.filter((x) => x.module === 'exams')
-  // màu theo GV
-  const names = [...new Set([...trips.map((t) => surnameLabel(t.lecturer)), ...TEACHING_PLAN.filter((p) => p.lecturer).map((p) => surnameLabel(p.lecturer))])].sort()
-  const lecColor = Object.fromEntries(names.map((n, i) => [n, LEC_COLORS[i % LEC_COLORS.length]]))
   // phạm vi tuần: năm học 2026–2027
   const dates = [
     ...trips.flatMap((t) => { const w = tripWindow(t); return [w.from, w.to] }),
@@ -324,5 +278,5 @@ function buildBoard(trips, items) {
       const same = p.from && trips.find((t) => { const w = tripWindow(t); return w.from && p.from <= w.to && p.to >= w.from })
       return { ...p, pair: near ? `Liền kề đoàn ${near.lecturer} (${fmtD(tripWindow(near).from)}–${fmtD(tripWindow(near).to)}) → gộp 1 chuyến` : same ? `Trùng tuần đoàn ${same.lecturer} (${shortCourse(same.course)}) – dùng chung xe đón, khách sạn` : '' }
     })
-  return { weeks, blocks, tripWeeks, examWeeks, lecColor, coverage, unplanned, k52 }
+  return { blocks, examWeeks, coverage, unplanned, k52 }
 }
