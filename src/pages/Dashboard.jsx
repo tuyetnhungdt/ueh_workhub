@@ -6,7 +6,7 @@ import { JoinProjectModal } from '../components/JoinProject.jsx'
 import { workHref } from '../modules/schema.js'
 import { useState } from 'react'
 import { DeadlineHeatmap } from '../components/Analytics.jsx'
-import { isOverdue, isDueSoon, daysUntil, progressOf, timeAgo, byUrgency } from '../lib/utils.js'
+import { isOverdue, isDueSoon, daysUntil, progressOf, timeAgo, byUrgency, cleanActText } from '../lib/utils.js'
 
 export default function Dashboard() {
   const { state, me } = useStore()
@@ -33,25 +33,22 @@ export default function Dashboard() {
   const h = new Date().getHours()
   const greet = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
   const upcoming = mine.filter((t) => t.status !== 'done').sort(byUrgency).slice(0, 10)
-  const feed = state.activities.filter((a) => projects.some((p) => p.id === a.projectId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 9)
+  const feed = state.activities.filter((a) => projects.some((p) => p.id === a.projectId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60)
   const projName = (id) => state.projects.find((p) => p.id === id)
 
   const kpis = [
-    { lbl: isManager ? 'Việc đang mở' : 'Việc của tôi', val: open.length, sub: `${scope.length} tổng`, ic: 'ListTodo', c: '#03616a', bg: 'var(--teal-100)', to: '/my-tasks' },
-    { lbl: 'Quá hạn', val: overdue.length, sub: overdue.length ? 'Cần xử lý ngay' : 'Không có', ic: 'AlarmClock', c: '#c62828', bg: '#fdecec', to: '/my-tasks?f=overdue' },
-    { lbl: 'Đến hạn 7 ngày', val: soon.length, sub: 'Sắp tới', ic: 'CalendarClock', c: '#b45309', bg: '#fff4e0', to: '/my-tasks?view=timeline' },
+    { lbl: isManager ? 'Việc đang mở' : 'Việc của tôi', val: open.length, ic: 'ListTodo', c: '#03616a', bg: 'var(--teal-100)', to: '/my-tasks' },
+    { lbl: 'Quá hạn', val: overdue.length, ic: 'AlarmClock', c: '#c62828', bg: '#fdecec', to: '/my-tasks?f=overdue' },
+    { lbl: 'Đến hạn 7 ngày', val: soon.length, ic: 'CalendarClock', c: '#b45309', bg: '#fff4e0', to: '/my-tasks?view=timeline' },
     {
       lbl: 'Chờ tôi duyệt',
       val: totalReview,
-      sub: totalReview > 0
-        ? `${toReview.length} việc${pendingReminders.length ? ` · ${pendingReminders.length} email` : ''}${pendingUsers.length ? ` · ${pendingUsers.length} TV` : ''}`
-        : (isManager || isSuper) ? 'Không có mục chờ duyệt' : 'Chỉ dành cho quản lý',
       ic: 'BadgeCheck',
       c: '#d4712f',
       bg: 'var(--orange-100)',
       to: '/my-tasks?f=review',
     },
-    { lbl: 'Hoàn thành 7 ngày', val: doneWeek, sub: `${progressOf(scope)}% tổng tiến độ`, ic: 'Trophy', c: '#1e8a4c', bg: '#e2f4e9', to: '/my-tasks' },
+    { lbl: 'Hoàn thành 7 ngày', val: doneWeek, ic: 'Trophy', c: '#1e8a4c', bg: '#e2f4e9', to: '/my-tasks' },
   ]
 
   return (
@@ -82,7 +79,7 @@ export default function Dashboard() {
         {kpis.map((k) => (
           <div key={k.lbl} className="card kpi" onClick={() => go(k.to)}>
             <div className="ic" style={{ background: k.bg, color: k.c }}><Icon name={k.ic} size={21} /></div>
-            <div><div className="lbl">{k.lbl}</div><div className="val">{k.val}</div><div className="sub" style={{ color: k.c }}>{k.sub}</div></div>
+            <div><div className="lbl">{k.lbl}</div><div className="val">{k.val}</div></div>
           </div>
         ))}
       </div>
@@ -198,13 +195,13 @@ export default function Dashboard() {
           </div>
           <div className="card">
             <div className="card-head"><h3>Cập nhật mới nhất</h3></div>
-            <ul className="feed" style={{ padding: '4px 20px 12px' }}>
+            <ul className="feed" style={{ padding: '4px 20px 12px', maxHeight: 420, overflowY: 'auto', overscrollBehavior: 'contain' }}>
               {feed.map((a) => {
                 const u = state.users.find((x) => x.id === a.userId)
                 return (
                   <li key={a.id} className={a.taskId ? 'click' : ''} onClick={() => a.taskId && state.tasks.some((t) => t.id === a.taskId) && openTask(a.taskId)}>
                     <Avatar user={u} size={30} />
-                    <div><div className="txt"><b>{u?.name}</b> {a.text}</div><div className="when">{projName(a.projectId)?.code} · {timeAgo(a.createdAt)}</div></div>
+                    <div><div className="txt"><b>{u?.name}</b> {cleanActText(a.text)}</div><div className="when">{projName(a.projectId)?.code} · {timeAgo(a.createdAt)}</div></div>
                   </li>
                 )
               })}

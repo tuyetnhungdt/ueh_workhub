@@ -29,7 +29,7 @@ import { expenseTrips } from './links.js'
 import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow.js'
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
-import { parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
+import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
 import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue } from '../lib/utils.js'
 
 /* ---------- định dạng ---------- */
@@ -985,7 +985,26 @@ function TransferCard({ r, isDone, onOpen }) {
   )
 }
 
-function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending }) {
+const mailTime = (s) => (s ? `${fmtDT(s)}` : 'Chưa rõ giờ')
+function MailCard({ r, isDone, onOpen, onDelete }) {
+  const p = mailParties(r)
+  return (
+    <div className="mail-card" onClick={() => onOpen(r)}>
+      <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
+        <b className="mail-subject" title={r.subject}>{r.subject}</b>
+        {onDelete && <button type="button" className="iconbtn mail-del" aria-label="Xóa email" title="Xóa email" onClick={(e) => { e.stopPropagation(); onDelete(r) }}><L.Trash2 size={14} /></button>}
+      </div>
+      <div className="mail-line" title={p.from}><span>Từ</span>{p.from || 'Chưa ghi'}</div>
+      <div className="mail-line" title={p.to}><span>Đến</span>{p.to || 'Chưa ghi'}</div>
+      <div className="row between" style={{ marginTop: 6, gap: 8 }}>
+        <span className="small faint">{mailTime(p.at)}</span>
+        {isDone && !r.status ? null : <Pill v={r.status} />}
+      </div>
+    </div>
+  )
+}
+
+function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending, onDelete }) {
   const { state } = useStore()
   if (!rows || rows.length === 0) {
     return (
@@ -1146,6 +1165,9 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     }
     if (m.id === 'transfers') {
       return <TransferCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
+    }
+    if (m.id === 'tickets') {
+      return <MailCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} onDelete={isMgr ? onDelete : null} />
     }
     return <GenericItemCard key={r.id} r={r} isDone={isDone} m={m} onOpen={onOpen} users={users} />
   }
@@ -1442,7 +1464,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         const p = parseEml(await file.text())
         let att = []
         try { att = [await uploadFile(project.id, file)] } catch (er) { toast(er.message) }
-        list.push({ box: box || mailBoxOf(p, lecturers), subject: p.subject, fromName: p.fromName, fromEmail: p.fromEmail, receivedAt: p.receivedAt, body: p.body + (p.attachments.length ? `\n\n[Đính kèm trong email: ${p.attachments.join(', ')}]` : ''), status: 'Mới', topic: guessTopic(p.subject + ' ' + p.body), due: addD(2), files: att, log: [] })
+        list.push({ box: box || mailBoxOf(p, lecturers), subject: p.subject, fromName: p.fromName, fromEmail: p.fromEmail, to: p.to, receivedAt: p.receivedAt, body: p.body + (p.attachments.length ? `\n\n[Đính kèm trong email: ${p.attachments.join(', ')}]` : ''), status: 'Mới', topic: guessTopic(p.subject + ' ' + p.body), due: addD(2), files: att, log: [] })
       } catch (er) { toast('Không đọc được ' + file.name) }
     }
     if (list.length) { saveItems(project.id, m.id, list, `tải lên ${list.length} email`); toast(`Đã nhập ${list.length} email`) }
@@ -1456,6 +1478,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     saveItems(project.id, m.id, list.map((x) => ({ ...x, yearLevel: next[x.yearLevel], note: [x.note, `${todayStr().split('-').reverse().join('/')}: chuyển ${x.yearLevel} → ${next[x.yearLevel]}`].filter(Boolean).join('\n') })), `chuyển ${list.length} sinh viên lên năm tiếp theo`)
     toast(`Đã chuyển ${list.length} SV lên năm tiếp theo`); setSel([])
   }
+
+  const removeMail = (r) => { if (confirm(`Xóa email “${r.subject}”?`)) { deleteItems(project.id, [r.id], `xóa email “${r.subject}”`); toast('Đã xóa email') } }
 
   const statusField = m.status && fieldOf(m, m.status)
   const sums = (m.sums || []).map((k) => [fieldOf(m, k), rows.reduce((s, r) => s + (+r[k] || 0), 0)])
@@ -1671,7 +1695,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
-        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} />
+        : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr ? removeMail : null} />
         : (m.special === 'trips' || m.special === 'sessions') && view === 'Tối ưu ghép lớp' ? <PairingOptimizer project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenTrip={(t) => (m.special === 'trips' ? setEdit(t) : go(`/projects/${project.id}/work/trips?item=${t.id}`))} onCreateTrip={m.special === 'trips' ? (pre) => setEdit({ ...newItem(m), ...pre }) : undefined} />
         : m.special === 'trips' && view === 'Lịch theo khóa' ? <CohortTripBoard rows={rows} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} onCreateTrip={(p) => setEdit({ ...newItem(m), lecturer: p.lecturer, course: p.course, className: p.cohorts.join(' + '), teachFrom: p.from || '', teachTo: p.to || '', note: `Tạo từ kế hoạch giảng Rennes 2026–2027 (${p.phase})` })} />
         : m.special === 'trips' && view === 'Ai đang ở đâu' ? <WhoWhere rows={rows} onOpen={setEdit} sessions={store.state.items.filter((x) => x.projectId === project.id && x.module === 'sessions')} />
@@ -1692,6 +1716,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
             pendingOnly={pendingOnly}
             totalCount={items.length}
             onClearPending={() => setPendingOnly(false)}
+            onDelete={removeMail}
           />
         ) : (
           <div className="card tbl-wrap">
@@ -3986,7 +4011,7 @@ function mailBoxOf(r, lecturers) {
   const email = (r.fromEmail || '').trim().toLowerCase(), name = normalize(r.fromName || '')
   return lecturers.some((l) => (email && (l.email || '').toLowerCase() === email) || (name && normalize(l.fullName || '') === name)) ? 'Giảng viên' : 'Sinh viên'
 }
-function Inbox({ project, m, rows, users, box }) {
+function Inbox({ project, m, rows, users, box, onDelete }) {
   const isLec = box === 'Giảng viên'
   const { state, me, saveItem, notifyUser } = useStore()
   const toast = useToast()
@@ -4022,7 +4047,8 @@ function Inbox({ project, m, rows, users, box }) {
           const h = state.users.find((u) => u.id === x.handler)
           return (
             <div key={x.id} className={cx('ib-item', r?.id === x.id && 'on', x.status === 'Mới' && 'unread')} onClick={() => setCur(x.id)}>
-              <div className="row between"><b className="ellipsis">{x.fromName || x.fromEmail}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{x.receivedAt ? fmtDT(x.receivedAt).slice(0, 10) : ''}</span></div>
+              <div className="row between" style={{ gap: 8 }}><b className="ellipsis small">{mailParties(x).from || 'Chưa ghi người gửi'}</b><span className="small faint" style={{ whiteSpace: 'nowrap' }}>{mailTime(mailParties(x).at)}</span></div>
+              <div className="ellipsis small faint">Đến: {mailParties(x).to || 'chưa ghi'}</div>
               <div className="ellipsis small" style={{ fontWeight: 600 }}>{x.subject}</div>
               <div className="row small" style={{ gap: 6, marginTop: 4 }}>
                 <span className="dot-s" style={{ background: statusColor(x.status) }} /><span style={{ color: statusColor(x.status) }}>{x.status}</span>
@@ -4036,10 +4062,13 @@ function Inbox({ project, m, rows, users, box }) {
       </div>
       {r && (
         <div className="ib-view">
-          <h3 style={{ fontSize: 18 }}>{r.subject}</h3>
+          <div className="row between" style={{ gap: 10, alignItems: 'flex-start' }}>
+            <h3 style={{ fontSize: 15.5, margin: 0 }}>{r.subject}</h3>
+            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />Xóa email</button>}
+          </div>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
-            <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(r.fromName || '?').split(' ').slice(-1)[0][0]}</span>
-            <div><b>{r.fromName}</b> <span className="muted">&lt;{r.fromEmail}&gt;</span><div className="faint">{fmtDT(r.receivedAt)}</div></div>
+            <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(mailParties(r).from || '?').split(' ').slice(-1)[0][0]}</span>
+            <div><b>{mailParties(r).from || 'Chưa ghi người gửi'}</b>{r.fromEmail && r.fromEmail !== mailParties(r).from && <span className="muted"> &lt;{r.fromEmail}&gt;</span>}<div className="muted">Đến: {mailParties(r).to || 'chưa ghi'}</div><div className="faint">{mailTime(mailParties(r).at)}</div></div>
           </div>
           <div className="ib-ctrl">
             <label>Hộp thư<select className="select sm" value={box} onChange={(e) => upd({ box: e.target.value }, `chuyển sang hộp thư ${e.target.value.toLowerCase()}`)}>{fieldOf(m, 'box').options.map((o) => <option key={o}>{o}</option>)}</select></label>

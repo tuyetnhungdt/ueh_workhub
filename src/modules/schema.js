@@ -417,6 +417,7 @@ export const MODULES = [
       { k: 'box', label: 'Hộp thư', type: 'select', options: S('Giảng viên', 'Sinh viên') },
       { k: 'fromName', label: 'Người gửi', type: 'text' },
       { k: 'fromEmail', label: 'Email người gửi', type: 'email' },
+      { k: 'to', label: 'Người nhận', type: 'text' },
       { k: 'receivedAt', label: 'Nhận lúc', type: 'datetime' },
       { k: 'topic', label: 'Nhóm vấn đề', type: 'select', options: S('Học vụ', 'Học phí', 'Tài khoản Rennes', 'Du học / visa', 'Khảo thí', 'Giấy tờ / chữ ký', 'Lịch giảng dạy', 'Sức khỏe / nghỉ ốm', 'Khác') },
       { k: 'status', label: 'Tiến độ', type: 'select', options: S('Mới', 'Đang xử lý', 'Chờ phản hồi', 'Đã giải quyết') },

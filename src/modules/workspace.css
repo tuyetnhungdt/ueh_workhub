@@ -531,3 +531,11 @@
 .mytask-row:hover { background: var(--teal-50); }
 .mytask-row .grow { min-width: 0; }
 .mytask-row .late { color: var(--danger); font-weight: 600; }
+
+/* thẻ email: chữ gọn, ghi rõ người gửi / người nhận / giờ */
+.mail-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; min-width: 0; }
+.mail-card:hover { border-color: var(--teal-300); box-shadow: 0 8px 18px -6px rgba(3, 97, 106, .14); }
+.mail-subject { font-size: 13px; line-height: 1.4; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mail-line { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-line span { display: inline-block; width: 30px; color: var(--muted); }
+.mail-del { flex-shrink: 0; color: var(--danger); }
