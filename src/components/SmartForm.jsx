@@ -41,6 +41,12 @@ function capPx(fd) {
 const ROW_PX = 980 // chiều rộng khả dụng điển hình của 1 hàng (mục rộng = 12/12 cột khi ghép đôi)
 const GAP_PX = 14
 
+/* Bề rộng (px) ước tính cho 1 hàng của 1 mục, theo tỉ lệ width/12 của mục đó (2 mục ghép đôi
+   5+7, 4+8… thì mục hẹp hơn cũng xếp ít ô hơn trên 1 hàng, tương ứng với bề rộng thật của nó). */
+export function sectionRowWidth(width = 12) {
+  return Math.round((Math.min(12, width) / 12) * ROW_PX) - (width < 12 ? 16 : 0)
+}
+
 /* Pack fields into rows (mỗi hàng là 1 mảng), dùng độ rộng PIXEL thực tế của từng ô (không quy về
    hệ 12 cột trừu tượng) — nhờ vậy số ô vừa 1 hàng khớp với độ rộng thật, và khoảng trống còn thừa lại
    ở cuối mỗi hàng (để ô cuối "nở" lấp cho viền phải thẳng hàng) luôn nhỏ, không làm ô cuối phình to bất

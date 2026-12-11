@@ -18,9 +18,9 @@
 .sf-grid { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
 .sf-row { display: flex; gap: 14px; align-items: flex-start; }
 .sf-grid > .calc-box, .sf-grid > .sf-full { flex-basis: 100% !important; max-width: 100% !important; }
-.sf-cell { flex: var(--grow, 0) 1 calc(var(--sp, 4) / 12 * 100%); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.sf-cell { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .sf-cell > .input, .sf-cell > .select { width: 100%; }
-@media (max-width: 600px) { .sf-row { flex-wrap: wrap; } .sf-cell { flex-basis: 100% !important; max-width: none !important; } }
+@media (max-width: 600px) { .sf-row { flex-wrap: wrap; } .sf-cell { flex: 1 1 100% !important; max-width: none !important; } }
 .sf-label { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .sf-label > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-req { color: var(--danger); margin-left: 2px; }

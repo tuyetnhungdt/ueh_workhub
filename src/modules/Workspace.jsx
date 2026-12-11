@@ -9,7 +9,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import DocComments from '../components/DocComments.jsx'
 import DocTemplateStudio from '../components/DocTemplateStudio.jsx'
-import { FormSection, FieldCell, packRows, packSectionRows, validate, hintOf } from '../components/SmartForm.jsx'
+import { FormSection, FieldCell, packRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
 import { TEMPLATES as STUDIO_TEMPLATES } from './templateEngine.js'
 import FlightLogisticsWorkflow from '../components/FlightLogisticsWorkflow.jsx'
@@ -2154,10 +2154,10 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
               return (
                 <FormSection key={sec.title} no={no} title={sec.title} style={row.length > 1 ? { flex: `${sec.width || 12} 1 0%` } : undefined}
                   aside={no === 1 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
-                  {packRows(sec.fields).map((prow, ri) => (
+                  {packRows(sec.fields, sectionRowWidth(sec.width)).map((prow, ri) => (
                     <div key={ri} className="sf-row">
-                      {prow.map(({ fd, span, grow, cap }, ci) => (
-                        <FieldCell key={fd.k} fd={fd} span={span} grow={grow} fill={ci === prow.length - 1} cap={cap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
+                      {prow.map(({ fd, cap, fillCap }, ci) => (
+                        <FieldCell key={fd.k} fd={fd} fill={ci === prow.length - 1} cap={cap} fillCap={fillCap} error={shownErr(fd.k)} hint={hintOf(fd, f[fd.k])}
                           onBlur={() => !touched[fd.k] && setTouched((t) => ({ ...t, [fd.k]: true }))}>
                           {input(fd)}
                         </FieldCell>

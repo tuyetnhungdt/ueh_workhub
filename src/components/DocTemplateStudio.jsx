@@ -354,14 +354,14 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
               <FormSection key={sec.title} no={si + 1} title={sec.title} desc={sec.desc}>
                 {packRows(sec.fields).map((prow, ri) => (
                   <div key={ri} className="sf-row">
-                    {prow.map(({ fd, span, grow, cap }, ci) => {
+                    {prow.map(({ fd, cap, fillCap }, ci) => {
                       const id = `tf-${fd.k}`
                       const e = errs[fd.k]
                       const isMissing = fd.type === 'rows' ? false : e === MISSING
                       const show = e && (!isMissing || touched[fd.k] || showAll) ? e : (fd.type === 'rows' && showAll && missing.find((x) => x.k === fd.k)?.msg) || ''
                       const onFocus = () => setFocusKey(fd.k)
                       return (
-                        <FieldCell key={fd.k} fd={fd} span={fd.type === 'rows' ? 12 : span} grow={grow} fill={ci === prow.length - 1} cap={cap} id={id} error={show}
+                        <FieldCell key={fd.k} fd={fd} fill={ci === prow.length - 1} cap={fd.type === 'rows' ? null : cap} fillCap={fillCap} id={id} error={show}
                           hint={fd.hintFn ? fd.hintFn(formData) : hintOf(fd, formData[fd.k])}
                           onBlur={() => { setFocusKey((k) => (k === fd.k ? null : k)); if (!touched[fd.k]) setTouched((t) => ({ ...t, [fd.k]: true })) }}>
                           {fd.type === 'rows'
