@@ -2150,7 +2150,6 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       />
       {m.id === 'trips' && <TripFinancePanel f={f} expenses={(allItems || []).filter((x) => x.module === 'expenses' && expenseTrips(x, (allItems || []).filter((y) => y.module === 'trips'))[0]?.id === item.id)} onAddExpense={item.id ? () => { onClose(); window.location.hash = `#/projects/${project.id}/work/expenses?newTrip=${item.id}` } : null} />}
       {m.id === 'transfers' && <TransferPanel f={f} setF={setF} students={(allItems || []).filter((x) => x.module === 'students')} />}
-      {item.id && <RelatedPanel item={{ ...f, id: item.id, module: item.module || m.id, projectId: item.projectId || project.id }} items={allItems || []} projectId={project.id} />}
       {item.id && m.id === 'trips' && <TripLinkBox trip={{ ...item, ...f, id: item.id, projectId: item.projectId || project.id }} items={allItems || []} project={project} onClose={onClose} />}
       {sections.map((sec, si) => (
         <FormSection key={sec.title} no={si + 1} title={sec.title} aside={si === 0 && m.fields.some((x) => x.req) ? <><span className="sf-req">*</span> bắt buộc</> : null}>
