@@ -393,14 +393,14 @@ function Team({ rows, onOpen }) {
 }
 
 /* ---------- Góp ý của sở, ban, ngành ---------- */
-const LVL = (t) => (/giải trình/i.test(t) ? ['#6b7280', 'Giải trình'] : /một phần/i.test(t) ? ['#d97706', 'Tiếp thu một phần'] : /điều chỉnh/i.test(t) ? ['#0e7490', 'Tiếp thu có điều chỉnh'] : ['#16a34a', 'Tiếp thu'])
+const LVL = (t) => (/chờ/i.test(t) ? ['#2563eb', 'Chờ phản hồi'] : /giải trình/i.test(t) ? ['#6b7280', 'Giải trình'] : /một phần/i.test(t) ? ['#d97706', 'Tiếp thu một phần'] : /điều chỉnh/i.test(t) ? ['#0e7490', 'Tiếp thu có điều chỉnh'] : ['#16a34a', 'Tiếp thu'])
 const parsePts = (s) => (s || '').split('\n').map((l) => l.split('‖').map((x) => x.trim())).filter((a) => a[0])
 function Feedback({ rows, onOpen }) {
   const S = ['Có góp ý cụ thể', 'Thống nhất, không góp ý', 'Chưa có văn bản phản hồi']
   const C = { 'Có góp ý cụ thể': '#d97706', 'Thống nhất, không góp ý': '#16a34a', 'Chưa có văn bản phản hồi': '#c62828' }
   const pts = rows.flatMap((r) => parsePts(r.points).map((p) => LVL(p[1] || '')[1]))
-  const lv = ['Tiếp thu', 'Tiếp thu có điều chỉnh', 'Tiếp thu một phần', 'Giải trình']
-  const lc = { 'Tiếp thu': '#16a34a', 'Tiếp thu có điều chỉnh': '#0e7490', 'Tiếp thu một phần': '#d97706', 'Giải trình': '#6b7280' }
+  const lv = ['Chờ phản hồi', 'Tiếp thu', 'Tiếp thu có điều chỉnh', 'Tiếp thu một phần', 'Giải trình']
+  const lc = { 'Chờ phản hồi': '#2563eb', 'Tiếp thu': '#16a34a', 'Tiếp thu có điều chỉnh': '#0e7490', 'Tiếp thu một phần': '#d97706', 'Giải trình': '#6b7280' }
   const [openId, setOpenId] = useState(null)
   return (
     <div>
