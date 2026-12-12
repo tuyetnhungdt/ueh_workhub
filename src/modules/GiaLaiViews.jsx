@@ -11,9 +11,9 @@ const TEAL = '#03616a', ORANGE = '#d4712f'
 
 /** Tên kiểu xem của từng mục (kiểu đầu tiên là mặc định). 'Bảng' = thẻ/bảng chung của hệ thống. */
 export const GL_VIEWS = {
-  gl_drafts: ['Tiến độ biên soạn', 'Bảng'],
-  gl_meetings: ['Timeline', 'Lịch tháng', 'Bảng'],
-  gl_experts: ['Danh bạ', 'Bảng'],
+  gl_drafts: ['Tiến độ biên soạn'],
+  gl_meetings: ['Timeline', 'Lịch tháng'],
+  gl_experts: ['Danh bạ'],
 }
 export const isGlProject = (p) => p?.id === 'p_gialai'
 

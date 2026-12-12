@@ -973,7 +973,7 @@ function GenericItemCard({ r, isDone, m, onOpen, users }) {
         <CardStatus mid={m.id} r={r} isDone={isDone} />
         <div className="grow" style={{ minWidth: 0 }}>
           <b className="wc-title">{titleVal}</b>
-          {m.date && r[m.date] && <div className="wc-sub">{fmtDate(String(r[m.date]))}</div>}
+          {m.date && r[m.date] && <div className="wc-sub">{fmtDate(String(r[m.date]).slice(0, 10))}</div>}
         </div>
         {m.status && r[m.status] && <Pill v={r[m.status]} />}
       </div>
@@ -1707,7 +1707,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
             {fltComments ? 'Đang lọc: có góp ý' : 'Chỉ hiện văn bản có góp ý'}
           </button>
         )}
-        {(views || specials) && (views || specials).length > 1 && <div className="seg">{(views || specials).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'Bảng' ? 'Tất cả' : v}{MAIL_BOXES[v] ? ` (${activeItems.filter((x) => mailBoxOf(x, lecturers) === MAIL_BOXES[v] && x.status !== 'Đã giải quyết').length})` : ''}</button>)}</div>}
+        {(views || specials) && (views || specials).length > 1 && <div className="seg">{(views || specials).map((v) => <button key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v}{MAIL_BOXES[v] ? ` (${activeItems.filter((x) => mailBoxOf(x, lecturers) === MAIL_BOXES[v] && x.status !== 'Đã giải quyết').length})` : ''}</button>)}</div>}
         <div className="search sm"><L.Search size={15} /><input className="input" placeholder={`Tìm ${activeM.item}…`} value={q} onChange={(e) => setQ(e.target.value)} /></div>
         {activeFilterCount > 0 && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, background: '#fff4e0', color: '#b45309', padding: '3px 10px', borderRadius: 99, border: '1px solid #f5d9a8' }}>

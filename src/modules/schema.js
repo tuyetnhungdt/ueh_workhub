@@ -621,9 +621,8 @@ export const MODULES = [
     title: 'docTitle', status: 'docGroup', date: 'yearIssued',
     groupBy: ['docGroup', 'legalScope'],
     views: {
-      'Tất cả': ['number', 'docTitle', 'legalScope', 'issuer', 'yearIssued', 'keyApplication', 'files'],
-      'Văn bản pháp lý': ['number', 'docTitle', 'legalScope', 'issuer', 'yearIssued', 'keyApplication', 'files'],
-      'Tài liệu tham khảo': ['number', 'docTitle', 'legalScope', 'issuer', 'yearIssued', 'keyApplication', 'files'],
+      'Văn bản pháp lý': ['number', 'docTitle', 'yearIssued', 'keyApplication', 'files'],
+      'Tài liệu tham khảo': ['number', 'docTitle', 'yearIssued', 'keyApplication', 'files'],
     },
     fields: [
       { k: 'number', label: 'Số hiệu / Ký hiệu', type: 'text', col: true, w: 160 },
@@ -636,7 +635,7 @@ export const MODULES = [
       { k: 'files', label: 'File tài liệu gốc (PDF)', type: 'file', col: true },
       { k: 'note', label: 'Trích yếu điều khoản mấu chốt', type: 'long' },
     ],
-    cols: ['number', 'docTitle', 'legalScope', 'issuer', 'yearIssued', 'keyApplication', 'files'],
+    cols: ['number', 'docTitle', 'yearIssued', 'keyApplication', 'files'],
     sort: (a, b) => {
       const ra = getLegalRank(a)
       const rb = getLegalRank(b)
