@@ -300,7 +300,7 @@ function Team({ rows, onOpen }) {
   const isAsst = (r) => /Trợ lý/.test(r.role || '')
   const groups = [
     { title: 'Nhóm tư vấn UEH', Icon: L.Users, color: TEAL, list: rows.filter((r) => !isAsst(r)) },
-    { title: 'Trợ lý khoa học', Icon: L.UserCheck, color: ORANGE, list: rows.filter(isAsst) },
+    { title: 'Trợ lý khoa học', Icon: L.UserCheck, color: TEAL, list: rows.filter(isAsst) },
   ]
   return (
     <div className="ws-card-view">
