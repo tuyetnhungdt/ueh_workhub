@@ -152,12 +152,13 @@ add('gl_meetings', { meetingTitle: 'Hội thảo lấy ý kiến Dự thảo Đ�
 
 // ---- NHÓM CHUYÊN GIA (theo "Đề xuất cung cấp dữ liệu – bản rút gọn" và slide hội thảo) ----
 ;[
-  ['PGS.TS. Phan Thị Bích Nguyệt', 'PGS.TS.', 'Nhóm chuyên môn UEH – trình bày Đề án', 'Chủ tịch Ban Điều hành UEH Alumni'],
-  ['TS. Tô Công Nguyên Bảo', 'TS.', 'Nhóm chuyên môn UEH – trình bày Đề án', 'Giám đốc Chương trình song bằng quốc tế (Đề án đào tạo nguồn nhân lực trình độ quốc tế ngành Tài chính – Ngân hàng cho TP.HCM)'],
-  ['TS. Nguyễn Lê Ngân Trang', 'TS.', 'Nhóm chuyên môn UEH', 'Giảng viên, Khoa Tài chính, Trường Kinh doanh UEH'],
-  ['Bùi Lệ Vi', '', 'Nhóm chuyên môn UEH', 'Giảng viên, Khoa Tài chính – Kế toán, UEH Mekong'],
-  ['Đào Thị Tuyết Nhung', '', 'Trợ lý chuyên môn', ''],
+  ['PGS.TS. Phan Thị Bích Nguyệt', 'PGS.TS.', 'Nhóm tư vấn UEH – trình bày Đề án', 'Chủ tịch Ban Điều hành UEH Alumni'],
+  ['TS. Tô Công Nguyên Bảo', 'TS.', 'Nhóm tư vấn UEH – trình bày Đề án', 'Giám đốc Chương trình song bằng quốc tế (Đề án đào tạo nguồn nhân lực trình độ quốc tế ngành Tài chính – Ngân hàng cho TP.HCM)'],
+  ['TS. Nguyễn Lê Ngân Trang', 'TS.', 'Nhóm tư vấn UEH', 'Giảng viên, Khoa Tài chính, Trường Kinh doanh UEH'],
   ['ThS. Trần Thị Thảo Quyên', 'ThS.', 'Trợ lý khoa học UEH', ''],
+  ['Bùi Lệ Vi', '', 'Trợ lý khoa học UEH', 'Giảng viên, Khoa Tài chính – Kế toán, UEH Mekong'],
+  ['Đào Thị Tuyết Nhung', '', 'Trợ lý khoa học UEH', ''],
+  ['Lê Thảo Như', '', 'Trợ lý khoa học UEH', ''],
 ].forEach(([fullName, academicTitle, role, note]) => add('gl_experts', { fullName, academicTitle, role, note }))
 
 // ---- THƯ VIỆN PHÁP LÝ & THAM KHẢO ----
@@ -271,7 +272,7 @@ if (e1 || !rp) die('Không đọc được dự án p_rennes để lấy danh s�
 const admin = rp.data.createdBy
 const { data: ex } = await sb.from('records').select('data').eq('kind', 'projects').eq('id', PID).maybeSingle()
 const nowIso = new Date().toISOString()
-const projRec = { ...project, createdBy: admin, createdAt: ex?.data?.createdAt || nowIso, members: ex?.data?.members || rp.data.members, joinCode: ex?.data?.joinCode || (crypto.randomBytes(2).toString('hex') + '-' + crypto.randomBytes(2).toString('hex')).toUpperCase() }
+const projRec = { ...project, createdBy: admin, createdAt: ex?.data?.createdAt || nowIso, members: ex?.data?.members || [{ userId: 'u_92d603a398', role: 'manager' }, { userId: 'u_8c6882834c', role: 'assistant' }], joinCode: ex?.data?.joinCode || (crypto.randomBytes(2).toString('hex') + '-' + crypto.randomBytes(2).toString('hex')).toUpperCase() }
 { const { error } = await sb.from('records').upsert({ kind: 'projects', id: PID, data: projRec, updated_at: nowIso }, { onConflict: 'kind,id' }); if (error) die('Không lưu được dự án: ' + error.message) }
 console.log(`\n✔ Dự án ${PID} (mã tham gia ${projRec.joinCode}), ${projRec.members.length} thành viên.`)
 
