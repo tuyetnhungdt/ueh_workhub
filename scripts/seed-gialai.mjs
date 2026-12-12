@@ -82,13 +82,13 @@ add('docs', { title: 'Công văn UEH gửi Sở KH&CN: gửi dự thảo Đề �
 add('docs', { title: 'Công văn phúc đáp Sở KH&CN Gia Lai: gửi dự thảo Đề án và trao đổi nội dung thành lập Quỹ (bản v2)', docType: 'Công văn đi', partner: KHCN, note: 'Bản v2; số/ngày chưa có trong file.' }, [re('Công văn phúc đáp Sở KHCN Gia Lai v2\\.docx$')])
 // công văn góp ý của sở ngành (kèm Công văn 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 của Sở KH&CN)
 const GY = 'Góp ý Dự thảo Đề án & Điều lệ Quỹ (lần 1), theo CV 5190/SKHCN-TTKPKH&ĐMST của Sở KH&CN'
-add('docs', { title: 'Công văn góp ý – Sở Tài chính', docType: 'Công văn đến', number: '12825/STC-DNKTTT', date: '2026-12-04', partner: 'Sở Tài chính tỉnh Gia Lai', note: GY }, [re('CV-STC Ve viec gop y du thao')])
-add('docs', { title: 'Công văn góp ý – Sở Nội vụ', docType: 'Công văn đến', number: '9542/SNV-TCBC', date: '2026-12-02', partner: 'Sở Nội vụ tỉnh Gia Lai', note: GY }, [re('C-9542_SNV-TCBC')])
-add('docs', { title: 'Công văn góp ý – Sở Tư pháp', docType: 'Công văn đến', number: '4355/STP-NV1', date: '2026-12-02', partner: 'Sở Tư pháp tỉnh Gia Lai', note: GY }, [re('C-4355_STP-NV1')])
-add('docs', { title: 'Công văn góp ý – Thanh tra tỉnh', docType: 'Công văn đến', number: '2787/TTT-VP', date: '2026-12-02', partner: 'Thanh tra tỉnh Gia Lai', note: GY }, [re('C-2787_TTT-VP')])
-add('docs', { title: 'Công văn góp ý – Ban Quản lý Khu kinh tế', docType: 'Công văn đến', number: '5030/BQL-VP', date: '', partner: 'Ban Quản lý Khu kinh tế tỉnh Gia Lai', note: GY + '. Ngày văn bản: bảng tổng hợp ghi 02/10/2026, file ghi "tháng 10 năm 2026" – cần đối chiếu bản gốc.' }, [re('C-5030_BQL-VP')])
-add('docs', { title: 'Công văn góp ý – Ban Quản lý dự án các công trình giao thông và dân dụng', docType: 'Công văn đến', number: '7864/BQLGT-KHTĐ', date: '2026-12-02', partner: 'Ban QLDA các công trình giao thông và dân dụng tỉnh Gia Lai', note: GY + '. File là bản scan, chưa đọc được chữ.' }, [re('C-7864 BQL-KHTD')])
-add('docs', { title: 'Công văn góp ý – Hội Doanh nhân trẻ tỉnh Gia Lai', docType: 'Công văn đến', number: '36/CV-DNTGL', date: '2026-11-23', partner: 'Hội Doanh nhân trẻ tỉnh Gia Lai', note: GY + '. Hội đồng thuận mô hình và cơ cấu vốn đề xuất.' }, [re('GÓP Ý DỰ THẢO CỦA SỞ BAN NGÀNH/C-Hội Doanh nhân trẻ')])
+add('docs', { title: 'Công văn góp ý – Sở Tài chính', docType: 'Công văn đến', number: '12825/STC-DNKTTT', date: '2026-12-04', partner: 'Sở Tài chính tỉnh Gia Lai', note: GY + '. Góp ý nhiều nhất: căn cứ NĐ 366/2025, mô hình công ty cổ phần (bỏ "PPP"), vốn nhà nước 40/60 chưa có cam kết, đại diện vốn trong HĐQT, thời hạn 15 năm, phê duyệt Điều lệ. Chi tiết ở mục "Góp ý của Sở, Ban, Ngành".' }, [re('CV-STC Ve viec gop y du thao')])
+add('docs', { title: 'Công văn góp ý – Sở Nội vụ', docType: 'Công văn đến', number: '9542/SNV-TCBC', date: '2026-12-02', partner: 'Sở Nội vụ tỉnh Gia Lai', note: GY + '. Góp ý: thẩm quyền cử/miễn nhiệm người đại diện vốn nhà nước; thống nhất mô hình có Ban Kiểm soát.' }, [re('C-9542_SNV-TCBC')])
+add('docs', { title: 'Công văn góp ý – Sở Tư pháp', docType: 'Công văn đến', number: '4355/STP-NV1', date: '2026-12-02', partner: 'Sở Tư pháp tỉnh Gia Lai', note: GY + '. Góp ý: bổ sung Luật Đầu tư 143/2025 (nhà đầu tư nước ngoài); thống nhất 07 lĩnh vực và tỷ trọng; vai trò đơn vị quản lý được thuê.' }, [re('C-4355_STP-NV1')])
+add('docs', { title: 'Công văn góp ý – Thanh tra tỉnh', docType: 'Công văn đến', number: '2787/TTT-VP', date: '2026-12-02', partner: 'Thanh tra tỉnh Gia Lai', note: GY + '. Góp ý: bỏ cụm "các hình thức đầu tư khác"; bổ sung kiểm toán nhà nước bên cạnh kiểm toán độc lập.' }, [re('C-2787_TTT-VP')])
+add('docs', { title: 'Công văn góp ý – Ban Quản lý Khu kinh tế', docType: 'Công văn đến', number: '5030/BQL-VP', date: '', partner: 'Ban Quản lý Khu kinh tế tỉnh Gia Lai', note: GY + '. Ngày văn bản: bảng tổng hợp ghi 02/10/2026, file ghi "tháng 10 năm 2026" – cần đối chiếu bản gốc. Góp ý: số thành viên HĐQT giữa Đề án và Điều lệ; cơ chế giải quyết tranh chấp; thời hạn pháp nhân 15 năm so với chu kỳ đầu tư 10 năm.' }, [re('C-5030_BQL-VP')])
+add('docs', { title: 'Công văn góp ý – Ban Quản lý dự án các công trình giao thông và dân dụng', docType: 'Công văn đến', number: '7864/BQLGT-KHTĐ', date: '2026-12-02', partner: 'Ban QLDA các công trình giao thông và dân dụng tỉnh Gia Lai', note: GY + '. File là bản scan, chưa đọc được chữ. Góp ý (theo bảng tổng hợp): bổ sung vật liệu xây dựng xanh, hạ tầng giao thông thông minh, chuyển đổi số xây dựng như ví dụ công nghệ trong các nhóm ưu tiên.' }, [re('C-7864 BQL-KHTD')])
+add('docs', { title: 'Công văn góp ý – Hội Doanh nhân trẻ tỉnh Gia Lai', docType: 'Công văn đến', number: '36/CV-DNTGL', date: '2026-11-23', partner: 'Hội Doanh nhân trẻ tỉnh Gia Lai', note: GY + '. Hội đồng thuận mô hình và cơ cấu vốn đề xuất. Góp ý: cơ chế thoái vốn, quy mô 100 tỷ và hấp thụ vốn, đồng đầu tư giai đoạn sớm, chi phí quản lý, quyền cổ đông nhỏ, nguồn dự án, vai trò của Hội.' }, [re('GÓP Ý DỰ THẢO CỦA SỞ BAN NGÀNH/C-Hội Doanh nhân trẻ')])
 add('docs', { title: 'Bảng tổng hợp ý kiến góp ý của các cơ quan, đơn vị (Phụ lục 1)', docType: 'Khác', date: '2026-12-04', partner: KHCN,
   note: 'Bản ngày 04/12/2026 (17 trang): 25 đơn vị được tổng hợp, 17 có văn bản phản hồi, 8 chưa có (theo "Thống kê ý kiến phản hồi"). Gồm cả bản sao trong thư mục.' },
   [re('GÓP Ý DỰ THẢO CỦA SỞ BAN NGÀNH/2026\\.12\\.4 Bảng tổng hợp góp ý'), re('Bản sao của 2026\\.12\\.4 Bảng tổng hợp góp ý'), re('^2026\\.12\\.4 Bảng tổng hợp góp ý')])
@@ -103,14 +103,20 @@ const DI = 'Thông tin và dữ liệu Gia Lai cung cấp/'
 add('gl_surveys', { code: 'A', dataTitle: 'Danh mục dữ liệu UEH đề nghị cung cấp và cho ý kiến (lần 1)', source: 'UEH gửi Sở KH&CN', dataType: '', status: 'Đã gửi phiếu',
   note: 'Gồm các bản: danh mục đầy đủ (tháng 10/2026), "Đề xuất cung cấp dữ liệu" và bản rút gọn. Nội dung ưu tiên 1 đề nghị trước 15/11/2026, còn lại trước 25/11/2026.' },
   [re(DI + 'UEH - Đề nghị cung cấp dữ liệu'), re(DI + 'Đề xuất cung cấp dữ liệu\\.docx$'), re(DI + 'Đề xuất cung cấp dữ liệu_bản rút gọn')])
-add('gl_surveys', { code: 'B1', dataTitle: 'Dữ liệu Hội Doanh nhân trẻ tỉnh Gia Lai', source: 'Hội Doanh nhân trẻ tỉnh Gia Lai', dataType: 'Nhóm I: Khảo sát Nhu cầu vốn & Thực trạng DN/HTX', status: 'Đã nhận số liệu',
-  note: 'Phúc đáp CV 4638/SKHCN-TTKPKH&ĐMST ngày 03/11/2026.' }, [re(DI + 'Dữ liệu Hội Doanh nhân trẻ')])
-add('gl_surveys', { code: 'B2', dataTitle: 'Dữ liệu Sở Tài chính', source: 'Sở Tài chính tỉnh Gia Lai', dataType: 'Nhóm V: Thuế, Tài chính & Tình hình Doanh nghiệp', status: 'Đã nhận số liệu' }, [re(DI + 'Dữ liệu Sở Tài chính')])
-add('gl_surveys', { code: 'B3', dataTitle: 'Dữ liệu Thuế tỉnh Gia Lai', source: 'Thuế tỉnh Gia Lai', dataType: 'Nhóm V: Thuế, Tài chính & Tình hình Doanh nghiệp', status: 'Đã nhận số liệu' }, [re(DI + 'Dữ liệu Thuế tỉnh')])
-add('gl_surveys', { code: 'B4', dataTitle: 'Dữ liệu Sở Công thương', source: 'Sở Công thương tỉnh Gia Lai', dataType: 'Nhóm VII: Công nghiệp Chế biến, Thương mại & Năng lượng', status: 'Đã nhận số liệu' }, [re(DI + 'Dữ liệu Sở Công thương')])
-add('gl_surveys', { code: 'B5', dataTitle: 'Dữ liệu Sở Nông nghiệp & Môi trường (kèm phụ lục cơ sở chế biến và danh sách doanh nghiệp)', source: 'Sở Nông nghiệp và Môi trường tỉnh Gia Lai', dataType: 'Nhóm IV: Nông nghiệp Công nghệ cao & Nông sản, Dược liệu', status: 'Đã nhận số liệu' },
+add('gl_surveys', { code: 'B1', dataTitle: 'Dữ liệu Hội Doanh nhân trẻ tỉnh Gia Lai', source: 'Hội Doanh nhân trẻ tỉnh Gia Lai', dataType: 'Nhóm I: Khảo sát Nhu cầu vốn & Thực trạng DN/HTX', status: 'Đã nhận số liệu', updatedDate: '2026-11-10', sampleCount: '272 hội viên',
+  reportedContent: 'Hội có 272 hội viên (cập nhật 09/11/2026): 167 phía Đông (Bình Định cũ), 102 phía Tây (Gia Lai cũ), 3 chưa xác định địa bàn. Chưa có hội viên ký cam kết góp vốn. Nhóm quan tâm: chế biến nông sản, năng lượng, công nghệ, bất động sản – hạ tầng (mới ở mức chưa liên hệ hoặc trao đổi sơ bộ). Hội sẽ khảo sát ý định góp vốn trong 30 ngày kể từ khi nhận phương án cấu trúc quỹ. Điểm nghẽn: định giá tài sản trí tuệ, nguồn dự án ít, chi phí thẩm định vùng xa (Pleiku – Quy Nhơn khoảng 170 km), thiếu chuyên gia đầu tư, chưa có thị trường thứ cấp để thoái vốn.',
+  note: 'Công văn số 32/CV-DNT ngày 10/11/2026 của Hội DNT, phúc đáp CV 4638/SKHCN-TTKPKH&ĐMST ngày 03/11/2026.' }, [re(DI + 'Dữ liệu Hội Doanh nhân trẻ')])
+add('gl_surveys', { code: 'B2', dataTitle: 'Dữ liệu Sở Tài chính', source: 'Sở Tài chính tỉnh Gia Lai', dataType: 'Nhóm V: Thuế, Tài chính & Tình hình Doanh nghiệp', status: 'Đã nhận số liệu', updatedDate: '2026-11-06', sampleCount: '2.075 DN mới',
+  reportedContent: 'Quỹ Đầu tư phát triển tỉnh: nguồn vốn 750,816 tỷ đồng đến 30/9/2026 (vốn chủ sở hữu 682,050 tỷ; vốn huy động 68,766 tỷ), cho vay tối thiểu 5,5%/năm. QĐ 122/2026/QĐ-UBND: giảm 100% tiền thuê lại đất trong 5 năm đầu cho DN công nghệ cao tư nhân, DNNVV, DN khởi nghiệp sáng tạo. Đến hết 30/6/2026: 2.075 doanh nghiệp đăng ký mới, tổng vốn đăng ký 29.504 tỷ đồng (bình quân khoảng 14,2 tỷ/DN).',
+  note: 'Công văn số 11578/STC-DNKTTT ngày 06/11/2026 của Sở Tài chính.' }, [re(DI + 'Dữ liệu Sở Tài chính')])
+add('gl_surveys', { code: 'B3', dataTitle: 'Dữ liệu Thuế tỉnh Gia Lai', source: 'Thuế tỉnh Gia Lai', dataType: 'Nhóm V: Thuế, Tài chính & Tình hình Doanh nghiệp', status: 'Đã nhận số liệu', sampleCount: 'Không có dữ liệu',
+  reportedContent: 'Thuế tỉnh không có dữ liệu thuộc phạm vi quản lý để cung cấp (Quỹ hỗ trợ DNNVV, Quỹ Đầu tư phát triển tỉnh, tài trợ – viện trợ, ưu đãi thuế – thuê đất – lãi vay, kinh phí vận hành giai đoạn đầu).' }, [re(DI + 'Dữ liệu Thuế tỉnh')])
+add('gl_surveys', { code: 'B4', dataTitle: 'Dữ liệu Sở Công thương', source: 'Sở Công thương tỉnh Gia Lai', dataType: 'Nhóm VII: Công nghiệp Chế biến, Thương mại & Năng lượng', status: 'Đã nhận số liệu', sampleCount: '175 CCN',
+  reportedContent: 'Quy hoạch 175 cụm công nghiệp (10.373,3 ha); 76/175 CCN đã có quyết định thành lập (3.579,1 ha); 48 CCN đang hoạt động, lấp đầy 81,3%, thu hút 495 dự án thứ cấp với tổng vốn 25.747 tỷ đồng. Chưa có doanh nghiệp đăng ký danh mục khởi nghiệp sáng tạo nên chưa cung cấp được danh sách DN đầu ngành dự kiến góp vốn. Thống nhất danh mục ngành ưu tiên (Phụ lục 2 của CV 4638), đề nghị nêu cơ sở đề xuất tỷ trọng.' }, [re(DI + 'Dữ liệu Sở Công thương')])
+add('gl_surveys', { code: 'B5', dataTitle: 'Dữ liệu Sở Nông nghiệp & Môi trường (kèm phụ lục cơ sở chế biến và danh sách doanh nghiệp)', source: 'Sở Nông nghiệp và Môi trường tỉnh Gia Lai', dataType: 'Nhóm IV: Nông nghiệp Công nghệ cao & Nông sản, Dược liệu', status: 'Đã nhận số liệu', sampleCount: '9 cây chủ lực',
+  reportedContent: 'Diện tích cây chủ lực năm 2025: cà phê 108.987 ha, cao su 86.064 ha, sắn 83.675 ha, mía 51.795 ha, điều 40.226 ha, chuối 9.742 ha, sầu riêng 8.932 ha, hồ tiêu 8.425 ha, chanh dây 4.316 ha. Chế biến: 03 nhà máy cà phê (157.000 tấn/năm), 03 nhà máy chanh dây, 09 cơ sở đóng gói sầu riêng, 38 cơ sở đóng gói chuối. Chăn nuôi chia 5 vùng với 90, 98, 33, 12 và 7 dự án đầu tư. Định hướng 2030 theo QĐ 1877/QĐ-UBND ngày 28/4/2026; phụ lục danh sách doanh nghiệp kèm theo.' },
   [re(DI + 'Dữ liệu_Sở Nông nghiệp & Môi trường/')])
-add('gl_surveys', { code: 'C1', dataTitle: 'Phân tích tỷ trọng ngành – mô hình Portfolio Risk Management', source: 'Nhóm tư vấn UEH', dataType: '', status: 'Đang tổng hợp', note: 'Bảng tính 1 sheet "Portfolio_Risk_Model".' }, [re('Phan_tich_ty_trong_nganh_Portfolio_Risk_Management\\.xlsx$')])
+add('gl_surveys', { code: 'C1', dataTitle: 'Phân tích tỷ trọng ngành – mô hình Portfolio Risk Management', source: 'Nhóm tư vấn UEH', dataType: '', status: 'Đang tổng hợp', note: 'Bảng tính 1 sheet "Portfolio_Risk_Model".', reportedContent: 'Mô hình phân tích tỷ trọng ngành và rủi ro danh mục (bảng tính của nhóm tư vấn).' }, [re('Phan_tich_ty_trong_nganh_Portfolio_Risk_Management\\.xlsx$')])
 
 // ---- SOẠN THẢO & BIÊN TẬP ĐỀ ÁN ----
 add('gl_drafts', { versionCode: 'Đề cương', docTitle: 'Đề cương nội dung Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai', docType: 'Đề cương chi tiết', status: 'Bản thảo' }, [re('Dự thảo Đề án/Đề cương nội dung')], { dateFromFiles: true })
@@ -137,18 +143,21 @@ add('gl_drafts', { versionCode: 'Slide theo góp ý', docTitle: 'Báo cáo chỉ
 add('gl_drafts', { versionCode: 'Ghi chú', docTitle: 'Ghi chú giải trình và điểm nhấn Đề án (chuẩn bị trao đổi với Sở KH&CN ngày 22/11/2026)', docType: 'Tổng hợp góp ý & giải trình', status: 'Bản thảo' }, [re('Ghi chú nội bộ - Đề án')], { dateFromFiles: true })
 
 // ---- LỊCH LÀM VIỆC & HỘI THẢO ----
-add('gl_meetings', { meetingTitle: 'Trao đổi về Đề án Quỹ ĐTMH Gia Lai với HCM VIF', meetingDate: '2026-11-12T10:30', location: 'SIHUB, 123 Trương Định, phường Xuân Hòa, TP.HCM',
+add('gl_meetings', { meetingTitle: 'Trao đổi về Đề án Quỹ ĐTMH Gia Lai với HCM VIF', kind: 'Họp / trao đổi', chair: 'Nhóm tư vấn UEH', meetingDate: '2026-11-12T10:30', location: 'SIHUB, 123 Trương Định, phường Xuân Hòa, TP.HCM',
   participants: 'Nhóm tư vấn UEH; lãnh đạo Sở KH&CN, lãnh đạo và viên chức Trung tâm (Gia Lai); đại diện HCM VIF', status: 'Đã hoàn thành',
   outcomes: 'Ba mục tiêu: (1) tìm hiểu tiến độ giải ngân, số hồ sơ, vướng mắc của HCM VIF; (2) cách TP.HCM vận động cổ đông tư nhân góp vốn; (3) xin tài liệu tham khảo, bộ tiêu chí định lượng. Dự kiến 10h30–11h30; đầu mối phía Gia Lai: bà Lê Uyên Chi.' },
   [re('Chuẩn bị Trao đổi về Đề án Quỹ ĐTMH Gia Lai \\(12\\.11\\.2026\\)')], { fileKey: 'minutesFile' })
-add('gl_meetings', { meetingTitle: 'Hội thảo khoa học "Thúc đẩy đổi mới sáng tạo trong doanh nghiệp Gia Lai: chính sách hỗ trợ, công nghệ chiến lược và chuyển đổi số"', meetingDate: '2026-10-23', location: 'Gia Lai',
+add('gl_meetings', { meetingTitle: 'Hội thảo khoa học "Thúc đẩy đổi mới sáng tạo trong doanh nghiệp Gia Lai: chính sách hỗ trợ, công nghệ chiến lược và chuyển đổi số"', kind: 'Hội thảo', chair: 'Sở KH&CN tỉnh Gia Lai', meetingDate: '2026-10-23', location: 'Gia Lai',
   participants: 'Sở KH&CN tỉnh Gia Lai (chủ trì); UEH – PGS.TS. Phan Thị Bích Nguyệt, TS. Tô Công Nguyên Bảo (tham luận)', status: 'Đã hoàn thành',
   outcomes: 'Tham luận "Từ vốn mồi đến hệ sinh thái đổi mới sáng tạo: định vị các nguyên tắc khi thiết kế Quỹ ĐTMH tại tỉnh Gia Lai". Theo bài phát biểu của UEH, các buổi làm việc ngày 22 và 23/10/2026 UEH đề xuất xây dựng Đề án.' },
   [re('UEH_Slides_Tham luận tại Gia Lai')], { fileKey: 'minutesFile', reuse: true })
-add('gl_meetings', { meetingTitle: 'Hội thảo lấy ý kiến Dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai và Dự thảo Điều lệ (lần 1)', meetingDate: '', location: 'Gia Lai',
-  participants: 'Lãnh đạo UBND tỉnh, các sở, ban, ngành, chuyên gia, doanh nghiệp, nhà đầu tư; UEH', status: 'Có biên bản họp',
-  outcomes: 'Ngày hội thảo chưa ghi trong file (tài liệu hội thảo lập ngày 06/12/2026). Các vấn đề đề nghị hội thảo thống nhất: phương án vốn 100 tỷ đồng làm phương án cơ sở và nguồn chứng cứ về khả năng góp vốn tư nhân – xem "Tổng hợp góp ý trọng tâm".' },
-  [re('^Bài phát biểu hội thảo Quỹ ĐTMH\\.docx$'), re('^UEH_Phát biểu\\.docx$'), re('^Slide đề án Quỹ ĐTMH Gia Lai_góp ý')], { fileKey: 'minutesFile', reuse: true })
+add('gl_meetings', { meetingTitle: 'Hội thảo lấy ý kiến góp ý dự thảo Đề án và Điều lệ Quỹ đầu tư mạo hiểm tỉnh Gia Lai', kind: 'Hội thảo', meetingDate: '2026-12-15T08:00', location: 'Sở KH&CN tỉnh Gia Lai – Phòng họp 1, tầng 3, 38 Trường Chinh, Quy Nhơn, Gia Lai',
+  chair: 'Lãnh đạo Sở KH&CN (ông Nguyễn Hữu Hà – Phó Giám đốc Sở)', online: 'Zoom (đại biểu ngoài tỉnh): ID 985 9745 1188 · mật mã 896131', contact: 'Ông Phan Đỗ Trí – chuyên viên Trung tâm KPKH&ĐMST – 0962.590.070',
+  participants: 'Các sở, ban, ngành; tổ chức tài chính, quỹ đầu tư, doanh nghiệp và các bên liên quan; nhóm tư vấn UEH', status: 'Sắp diễn ra',
+  agenda: ['07:30 – 08:00 | Đón tiếp đại biểu | Ban Tổ chức', '08:00 – 08:05 | Phát biểu khai mạc | Ông Nguyễn Hữu Hà – Phó Giám đốc Sở KH&CN', '08:05 – 08:10 | Phát biểu dẫn đề | TS. Đinh Công Khải – Phó Giám đốc UEH', '08:10 – 08:45 | Trình bày dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai | PGS.TS. Phan Thị Bích Nguyệt; TS. Tô Công Nguyên Bảo', '08:45 – 10:30 | Thảo luận, trao đổi và tham vấn ý kiến: (1) góp ý Đề án và Điều lệ – mô hình tổ chức, quản trị, góp vốn, huy động vốn, hoạt động đầu tư, quản trị rủi ro, tính khả thi; (2) trao đổi với doanh nghiệp và nhà đầu tư tiềm năng | Chủ trì: ông Nguyễn Hữu Hà; nhóm tư vấn UEH phối hợp', '10:30 – 10:45 | Tổng hợp, tiếp thu ý kiến góp ý và định hướng hoàn thiện Đề án, Điều lệ | Sở KH&CN và nhóm tư vấn UEH', '10:45 – 11:00 | Phát biểu kết luận và bế mạc | Ông Nguyễn Hữu Hà – Phó Giám đốc Sở KH&CN'].join('\n'),
+  invitees: ['Văn phòng UBND tỉnh', 'Thanh tra tỉnh', 'Sở Tư pháp', 'Sở Tài chính', 'Sở Nội vụ', 'Sở Ngoại vụ', 'Sở Giáo dục và Đào tạo', 'Sở Nông nghiệp và Môi trường', 'Sở Xây dựng', 'Sở Công Thương', 'Sở Dân tộc và Tôn giáo', 'Ban Quản lý Khu kinh tế tỉnh', 'Ban QLDA các công trình Giao thông và Dân dụng tỉnh', 'Ban Quản lý Vườn quốc gia Kon Ka Kinh', 'Tỉnh đoàn', 'Hội Liên hiệp phụ nữ tỉnh', 'Hội Nông dân', 'Hiệp hội doanh nghiệp tỉnh Gia Lai', 'Hội Doanh nhân trẻ tỉnh', 'Đại học Quy Nhơn', 'Đại học FPT', 'Đại học Quang Trung', 'Cao đẳng Kỹ thuật Công nghệ Quy Nhơn', 'Quỹ Đầu tư phát triển tỉnh', 'Quỹ Phát triển khoa học, Công nghệ và ĐMST tỉnh', 'Công ty CP Quỹ đầu tư mạo hiểm thành phố Hồ Chí Minh', 'Công ty Cổ phần Tư vấn Đổi mới Sáng tạo FINNO', 'Công ty Cổ phần Trung tâm Ươm tạo khởi nghiệp Sông Hàn (Songhan Incubator – SHi)', 'Công ty cổ phần Dược – Trang thiết bị y tế Bình Định (Bidiphar)', 'Công ty cổ phần Becamex Bình Định', 'Công ty cổ phần Phú Tài', 'Công ty TNHH Phát triển Khoa học Quốc tế Trường Sinh', 'Công ty cổ phần Hoàng Anh Gia Lai', 'Công ty TNHH Tư vấn quản lý Tập đoàn HAKUEN', 'Công ty cổ phần Nafoods Gia Lai', 'Công ty CP vật liệu xây dựng Mỹ Quang', 'Công ty TNHH Quản lý du lịch Life', 'Công ty cổ phần phân bón và dịch vụ tổng hợp Bình Định (BIFFA)', 'Đại học Kinh tế TP.HCM: TS. Đinh Công Khải (Phó Giám đốc UEH); PGS.TS. Phan Thị Bích Nguyệt; TS. Tô Công Nguyên Bảo; ThS. Trương Minh Kiệt (Chánh Văn phòng UEH)'].join('\n'),
+  outcomes: 'Giấy mời số 228/GM-SKHCN (ngày 09/12/2026) thay thế giấy mời số 225/GM-SKHCN ngày 06/12/2026; chương trình đã điều chỉnh, bắt đầu 07:30 (khai mạc 08:00). Sáu vấn đề đề nghị hội thảo thống nhất: phương án vốn và nguồn dữ liệu; thẩm quyền và nhân sự quản trị; chu kỳ đầu tư – thu hồi vốn; thuê đơn vị quản lý chuyên nghiệp; nguồn dự án và lĩnh vực ưu tiên; trình tự hoàn thiện hồ sơ để UEH hoàn chỉnh bản lần 2.' },
+  [re('0228_GM-SKHCN_09122026'), re('^Bài phát biểu hội thảo Quỹ ĐTMH\\.docx$'), re('^UEH_Phát biểu\\.docx$'), re('^Slide đề án Quỹ ĐTMH Gia Lai_góp ý')], { fileKey: 'minutesFile', reuse: true })
 
 // ---- NHÓM CHUYÊN GIA (theo "Đề xuất cung cấp dữ liệu – bản rút gọn" và slide hội thảo) ----
 ;[
@@ -192,6 +201,82 @@ lib('Tài liệu quốc tế: Yoma Fund', { number: '', docGroup: OT, legalScope
 lib('Tài liệu tham khảo: HCM VIF', { number: '', docGroup: OT, legalScope: 'Đề án thực tiễn', issuer: '', note: 'Tên theo file vif.pdf (4 trang, scan).' }, TK + 'vif\\.pdf$')
 lib('Tài liệu tham khảo: hn.pdf', { number: '', docGroup: OT, legalScope: 'Đề án thực tiễn', issuer: '', note: 'Tên theo file hn.pdf (5 trang, scan); có thể liên quan Hà Nội – cần xác nhận.' }, TK + 'hn\\.pdf$')
 
+// ================= BỔ SUNG (đọc kỹ hơn các văn bản) — thêm SAU các khai báo cũ để id bản ghi cũ không đổi =================
+const NOFILE = 'Chưa có file trong hồ sơ; thông tin lấy theo văn bản khác viện dẫn.'
+add('docs', { title: 'Giấy mời dự Hội thảo lấy ý kiến góp ý dự thảo Đề án và Điều lệ Quỹ ĐTMH tỉnh Gia Lai (15/12/2026)', docType: 'Công văn đến', number: '228/GM-SKHCN', date: '2026-12-09', partner: KHCN,
+  note: 'Thay thế giấy mời số 225/GM-SKHCN ngày 06/12/2026. Hội thảo 08:00 thứ Ba 15/12/2026 tại Sở KH&CN (Phòng họp 1, tầng 3, 38 Trường Chinh, Quy Nhơn); họp trực tuyến qua Zoom cho đại biểu ngoài tỉnh. Chi tiết chương trình và danh sách mời ở mục "Lịch làm việc & Hội thảo".' }, [re('0228_GM-SKHCN_09122026')])
+add('docs', { title: 'Công văn đề nghị tư vấn xây dựng Đề án triển khai Quỹ ĐTMH tỉnh Gia Lai', docType: 'Công văn đến', number: '3321/SKHCN-TTKPKH&ĐMST', date: '2026-08-25', partner: KHCN, note: NOFILE + ' (Công văn phúc đáp của UEH).' })
+add('docs', { title: 'Công văn Sở Tài chính tham gia ý kiến về nội dung và kinh phí tư vấn xây dựng Đề án', docType: 'Công văn đến', number: '9329/STC-TCHCSN', date: '2026-09-16', partner: 'Sở Tài chính tỉnh Gia Lai', note: NOFILE + ' (CV 4980/ĐHKT-VP của UEH phản hồi).' })
+add('docs', { title: 'Công văn UBND tỉnh về việc thuê đơn vị tư vấn xây dựng Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai', docType: 'Công văn đến', number: '12862/UBND-KGVX', date: '2026-10-18', partner: 'UBND tỉnh Gia Lai', note: NOFILE })
+add('docs', { title: 'Công văn đề nghị góp ý hoàn thiện Đề án và Điều lệ Quỹ (lần 1) gửi các sở, ban, ngành', docType: 'Công văn đi', number: '5190/SKHCN-TTKPKH&ĐMST', date: '2026-11-28', partner: 'Các sở, ban, ngành, đơn vị', note: NOFILE + ' Bảng tổng hợp góp ý là Phụ lục 1 của công văn này. Một số công văn trả lời ghi ngày 29/11/2026.' })
+add('docs', { title: 'Công văn góp ý – Tỉnh đoàn Gia Lai', docType: 'Công văn đến', number: '1459-CV/TĐTN', date: '2026-12-03', partner: 'Tỉnh đoàn Gia Lai', note: NOFILE + ' Ghi nhận dự thảo công phu, căn cứ pháp lý cập nhật; góp ý về đồng đầu tư giai đoạn sớm, nguồn chi hỗ trợ hệ sinh thái (tối đa 5% lợi nhuận sau thuế), chu kỳ đầu tư, chi phí quản lý và các điều khoản Điều lệ.' })
+add('docs', { title: 'Thỏa thuận hợp tác giai đoạn 2025–2030 giữa UBND tỉnh Gia Lai và UEH', docType: 'Khác', date: '2025-11-13', partner: 'UBND tỉnh Gia Lai – UEH', note: NOFILE + ' (nêu trong bài phát biểu của lãnh đạo UEH tại hội thảo).' })
+
+add('gl_meetings', { meetingTitle: 'Ký Thỏa thuận hợp tác giai đoạn 2025–2030 giữa UBND tỉnh Gia Lai và UEH', kind: 'Mốc hợp tác', meetingDate: '2025-11-13', location: 'Gia Lai', participants: 'UBND tỉnh Gia Lai; UEH', status: 'Đã hoàn thành', outcomes: 'Mở ra hợp tác nghiên cứu, tư vấn chính sách, đào tạo nguồn nhân lực và phát triển kinh tế – xã hội địa phương (theo bài phát biểu của lãnh đạo UEH).' })
+add('gl_meetings', { meetingTitle: 'Buổi làm việc UEH – Gia Lai: đề xuất xây dựng Đề án thành lập Quỹ ĐTMH', kind: 'Họp / trao đổi', meetingDate: '2026-10-22', location: 'Gia Lai', participants: 'UEH; lãnh đạo tỉnh và Sở KH&CN', status: 'Đã hoàn thành', outcomes: 'Tại các buổi làm việc ngày 22 và 23/10/2026, UEH đề xuất xây dựng Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai là một trong những nhiệm vụ ưu tiên (theo bài phát biểu của lãnh đạo UEH).  Chi tiết thành phần tham dự chưa có trong file.' })
+
+add('gl_surveys', { code: 'D1', dataTitle: 'Cam kết góp vốn của nhà đầu tư tư nhân', source: 'Hội Doanh nhân trẻ; doanh nghiệp đầu ngành', dataType: 'Nhóm VIII: Cổ đông Tiềm năng & Cam kết góp vốn tư nhân', status: 'Cần thu thập thêm', sampleCount: '0 cam kết',
+  reportedContent: 'Đến 10/11/2026 chưa có hội viên Hội DNT ký văn bản cam kết góp vốn nên phương án vốn điều lệ 100 tỷ đồng chỉ là kịch bản tham chiếu. Hội sẽ khảo sát ý định góp vốn trong 30 ngày sau khi nhận phương án cấu trúc quỹ. Thành viên sáng lập chỉ được chọn sau khi Đề án được thông qua (theo giải trình của UEH).' })
+add('gl_surveys', { code: 'D2', dataTitle: 'Danh sách doanh nghiệp đầu ngành và dự án tiềm năng (Phụ lục 1, 3 của CV 4638)', source: 'Sở Công Thương, Hội DNT, các sở ngành', dataType: 'Nhóm VII: Công nghiệp Chế biến, Thương mại & Năng lượng', status: 'Cần thu thập thêm', sampleCount: 'Chưa có',
+  reportedContent: 'Sở Công Thương chưa có doanh nghiệp đăng ký nên chưa cung cấp được danh sách; Hội DNT chưa nêu tên khi doanh nghiệp chưa đồng ý. Nguồn tiếp cận hiện có trong Đề án: 518 đơn vị, trong đó 272 hội viên Hội DNT.' })
+
+// --- Góp ý của 25 cơ quan, đơn vị (theo "Tổng hợp góp ý trọng tâm và phương án tiếp thu, giải trình" ngày 06/12/2026) ---
+const T = 'Tiếp thu', TD = 'Tiếp thu có điều chỉnh', TP = 'Tiếp thu một phần'
+const pts = (a) => a.map(([x, l, r]) => `${x} ‖ ${l} ‖ ${r}`).join('\n')
+const fb = (agency, stance, docNo, docDate, points, files, note) => add('gl_feedback', { agency, stance, docNo, docDate, ...(points ? { points: pts(points) } : {}), ...(note ? { note } : {}) }, files || [])
+fb('Sở Tài chính', 'Có góp ý cụ thể', '12825/STC-DNKTTT', '2026-12-04', [
+  ['Bổ sung căn cứ Đề án thành lập doanh nghiệp theo Điều 8 NĐ 366/2025, Luật 93/2025, NĐ 264/2025; xác định rõ nội dung cấp có thẩm quyền quyết định', TD, 'Bổ sung bảng đối chiếu NĐ 366/2025; chia nội dung UBND tỉnh quyết định và nội dung thuộc ĐHĐCĐ/HĐQT/thành viên sáng lập (Đề án Mục 1.2, Phần I, III)'],
+  ['Đổi “mô hình PPP” thành công ty cổ phần có vốn nhà nước và vốn ngoài nhà nước', T, 'Sửa Mục 1.1.1 Phần II; so sánh 04 phương án mô hình, đề xuất công ty cổ phần; đổi “dự kiến” thành “đề xuất”'],
+  ['Cơ cấu tổ chức theo điểm a khoản 1 Điều 137 Luật Doanh nghiệp', T, 'Mục 3.1.3; giữ Ban Kiểm soát để giám sát vốn nhà nước; Hội đồng thẩm định là bộ phận tư vấn của HĐQT'],
+  ['Nhà nước có 01 đại diện vốn trong HĐQT “trong suốt quá trình hoạt động”', TP, 'Đổi thành “trong thời gian Nhà nước còn sở hữu vốn tại Quỹ”, vì quy định cứng mâu thuẫn phương án thoái vốn'],
+  ['Xác định ngành, nghề theo QĐ 36/2025/QĐ-TTg', T, 'Bổ sung Phụ lục mã ngành; giới hạn trong khoản 3 Điều 8 NĐ 264/2025'],
+  ['Vốn nhà nước phải phù hợp khả năng ngân sách; chưa có cam kết nên chưa đủ căn cứ cơ cấu 40/60', TP, 'Bổ sung lộ trình cấp vốn một lần, trình tự Luật Đầu tư công, thuyết minh hệ sinh thái làm cơ sở quy mô 100 tỷ; phương án thay thế: vốn nhà nước không quá 40%, giảm theo tỷ lệ nếu vốn ngoài nhà nước dưới 60 tỷ. NĐ 264 không cố định tỷ lệ; 40 tỷ là mức trần đề xuất'],
+  ['Sửa trách nhiệm của UBND tỉnh và 06 nội dung trách nhiệm của Sở Tài chính', T, 'Sửa điểm f khoản 1.2 Phần III; thay toàn bộ phần trách nhiệm Sở Tài chính; thống nhất “góp vốn lần đầu”, “bổ sung vốn”'],
+  ['Bỏ cụm “các hình thức đầu tư khác”; thống nhất 07 lĩnh vực ưu tiên; thống nhất tên gọi Quỹ/Công ty', T, 'Sửa Mục 3.3.1, 2.1.2, 2.2.3; tên pháp lý “Công ty Cổ phần Quỹ đầu tư mạo hiểm tỉnh Gia Lai”, thay cụm “sau hợp nhất/sáp nhập”'],
+  ['Điều lệ: thời hạn hoạt động 15 năm sẽ dẫn đến giải thể khi hết hạn (Điều 1)', TD, 'Nghiên cứu bỏ thời hạn cố định, tách thời hạn pháp nhân khỏi chu kỳ đầu tư'],
+  ['Điều lệ: bổ sung chương đầu tư mạo hiểm, hỗ trợ hệ sinh thái và chương quản lý vốn nhà nước; tách Điều 43; làm rõ phê duyệt Điều lệ (Điều 50, 52)', T, 'Cơ cấu lại theo NĐ 264/2025; Chủ tịch UBND tỉnh phê duyệt Điều lệ lần đầu (khoản 1 Điều 17 NĐ 264), phân biệt với việc cổ đông thông qua'],
+], [re('CV-STC Ve viec gop y du thao')])
+fb('Sở Nội vụ', 'Có góp ý cụ thể', '9542/SNV-TCBC', '2026-12-02', [
+  ['Thẩm quyền cử, cử lại, miễn nhiệm, đánh giá và quản lý người đại diện phần vốn nhà nước', T, 'Làm rõ chức năng tham mưu nhân sự của Sở Nội vụ; người đại diện phải báo cáo/xin ý kiến trước các nội dung biểu quyết thuộc diện phải xin ý kiến'],
+  ['Thống nhất mô hình quản trị có Ban Kiểm soát; đầy đủ nội dung chủ yếu của Điều lệ', T, 'Nhất quán mô hình công ty cổ phần có Ban Kiểm soát; rà toàn bộ Điều lệ theo Luật Doanh nghiệp; cập nhật “Giám đốc hoặc Tổng giám đốc”'],
+], [re('C-9542_SNV-TCBC')])
+fb('Sở Tư pháp', 'Có góp ý cụ thể', '4355/STP-NV1', '2026-12-02', [
+  ['Bổ sung Luật Đầu tư 143/2025 về nhà đầu tư nước ngoài', T, 'Bổ sung căn cứ pháp lý và nguyên tắc tuân thủ điều kiện, thủ tục góp vốn/mua cổ phần của nhà đầu tư nước ngoài nếu phát sinh'],
+  ['Không thống nhất 06 và 07 lĩnh vực; khoảng tỷ trọng 70–100% chưa đối chiếu với 90 tỷ đầu tư', T, 'Thống nhất 07 lĩnh vực theo Bảng 5; thêm kịch bản phân bổ đủ 100% nguồn vốn dự kiến dành cho đầu tư và giải thích phần linh hoạt/dự phòng'],
+  ['Chưa rõ vai trò đơn vị quản lý được thuê so với bộ máy điều hành và Hội đồng thẩm định', T, 'Tách tư vấn/thẩm định/quản lý danh mục theo hợp đồng khỏi thẩm quyền quyết định đầu tư; bổ sung cách chọn, giám sát, chi trả phí'],
+], [re('C-4355_STP-NV1')])
+fb('Thanh tra tỉnh', 'Có góp ý cụ thể', '2787/TTT-VP', '2026-12-02', [
+  ['Cụm “thực hiện các hình thức đầu tư khác” mở rộng quá phạm vi của Quỹ địa phương', T, 'Bỏ diễn đạt mở; mô tả hình thức đầu tư theo NĐ 264/2025 (Đề án 3.3.1; Điều lệ 4, 43)'],
+  ['Bổ sung Kiểm toán nhà nước bên cạnh kiểm toán độc lập', T, 'Ghi “kiểm toán độc lập hằng năm; chịu kiểm toán nhà nước theo quy định pháp luật”, không suy ra bắt buộc hằng năm'],
+], [re('C-2787_TTT-VP')])
+fb('Ban Quản lý Khu kinh tế', 'Có góp ý cụ thể', '5030/BQL-VP', '', [
+  ['Số lượng HĐQT giữa Đề án và Điều lệ chưa thống nhất', T, 'Chốt số thành viên khi thống nhất cổ đông sáng lập (Đề án tối thiểu 03; Điều lệ bản rà soát 03–05)'],
+  ['Cơ chế giải quyết tranh chấp khác nhau: Tòa án / Trọng tài', TD, 'Thương lượng, hòa giải trước; Tòa án hoặc Trọng tài nếu đáp ứng điều kiện và có thỏa thuận hợp lệ'],
+  ['Thời hạn pháp nhân 15 năm và chu kỳ đầu tư 10 năm chưa được phân biệt', T, 'Làm rõ tuổi thọ pháp nhân khác chu kỳ đầu tư; cân nhắc bỏ thời hạn cố định'],
+], [re('C-5030_BQL-VP')], 'Bảng tổng hợp ghi công văn ngày 02/10/2026, cần đối chiếu bản gốc.')
+fb('Ban QLDA các công trình Giao thông và Dân dụng', 'Có góp ý cụ thể', '7864/BQLGT-KHTĐ', '2026-12-02', [
+  ['Bổ sung vật liệu xây dựng xanh, công nghệ thi công, hạ tầng giao thông thông minh, chuyển đổi số xây dựng', T, 'Thêm làm ví dụ công nghệ trong các nhóm ưu tiên hiện có, với điều kiện chủ thể nhận đầu tư đạt tiêu chí khởi nghiệp sáng tạo; không đầu tư trực tiếp công trình hạ tầng'],
+], [re('C-7864 BQL-KHTD')])
+fb('Hội Doanh nhân trẻ tỉnh Gia Lai', 'Có góp ý cụ thể', '36/CV-DNTGL', '2026-11-23', [
+  ['Cổ đông tư nhân chưa rõ cơ chế thoái vốn, chuyển nhượng và thu hồi vốn', TD, 'Bổ sung 02 giai đoạn trong chu kỳ 1 (05 năm đầu tư mới; từ năm 6 quản lý, thoái vốn), ưu tiên hoàn trả vốn gốc qua giảm vốn điều lệ; không quy định sẵn quyền ưu tiên mua phần vốn nhà nước'],
+  ['100 tỷ đồng có thể lớn so với nguồn dự án và giải ngân 2–3 năm đầu; góp đủ cổ phần trong 90 ngày', TD, 'Giữ phương án 100 tỷ và thời hạn góp 90 ngày; bổ sung thuyết minh hấp thụ vốn, phương án giảm nếu vốn ngoài nhà nước dưới 60 tỷ, mốc tăng vốn theo sơ kết 03 năm'],
+  ['Đồng đầu tư giai đoạn sớm, hạn mức sở hữu 30%, thẩm định với nhà đầu tư dẫn dắt', TD, 'Bổ sung đồng đầu tư giai đoạn sớm, liên kết Quỹ ĐTMH quốc gia, ngoại lệ trần 30% theo Quy chế đầu tư; không chuyển giao toàn bộ trách nhiệm thẩm định chính (Điều 14 NĐ 264)'],
+  ['Chi phí vận hành mới tính 05 năm; phí quản lý gắn hiệu quả, trần chi phí, đánh giá độc lập', TP, 'Tiếp thu nguyên tắc thù lao gắn lợi nhuận thoái vốn, tiêu chí đánh giá, thẩm định độc lập deal lớn; điều chỉnh dự toán chu kỳ 1; không dùng thẩm định dẫn dắt thay thẩm định nội bộ deal nhỏ'],
+  ['Quyền cổ đông nhỏ, báo cáo định kỳ, giao dịch liên quan, HĐQT độc lập', TP, 'Mở rộng kê khai, bầu dồn phiếu, đề xuất hạ ngưỡng đề cử 5%; không bắt buộc HĐQT độc lập (mô hình có Ban Kiểm soát), không nâng ngưỡng biểu quyết >65%'],
+  ['07 nhóm ưu tiên nhưng nguồn dự án chưa chắc chắn; hội viên chủ yếu là nhà đầu tư', TP, 'Thống nhất 07 lĩnh vực (Bảng 5); tính lại chỉ tiêu 100–125 hồ sơ theo nguồn dự án thực tế, tách 272 hội viên sang nhóm nhà đầu tư, đối tác'],
+  ['Vai trò của Hội và đối tượng nhận đầu tư; điều kiện nhà đầu tư/ngân hàng', TP, 'Sửa vai trò Hội tự nguyện, không giao chỉ tiêu; chuẩn hóa đối tượng đầu tư theo Điều 35 NĐ 268; lưu ý điều kiện NHTM góp vốn (Luật TCTD 32/2024)'],
+], [re('GÓP Ý DỰ THẢO CỦA SỞ BAN NGÀNH/C-Hội Doanh nhân trẻ')], 'Hội đồng thuận mô hình và cơ cấu vốn đề xuất. Bản đối chiếu nội bộ của nhóm tư vấn: Doi_chieu_gop_y_Hoi_Doanh_nhan_tre_Gia_Lai.pdf.')
+fb('Tỉnh đoàn Gia Lai', 'Có góp ý cụ thể', '1459-CV/TĐTN', '2026-12-03', [
+  ['Đầu tư giai đoạn sớm: đồng đầu tư do nhà đầu tư tư nhân dẫn dắt, tránh vượt hạn mức sở hữu 30%', TD, 'Cho phép góp vốn cùng quỹ khác theo điểm b khoản 3 Điều 8 NĐ 264/2025; bổ sung dưới Bảng 10; Quỹ vẫn tự thẩm định và xin phê duyệt đầu tư'],
+  ['Nguồn chi hỗ trợ hệ sinh thái (tối đa 5% lợi nhuận sau thuế) chưa tương xứng mục tiêu hỗ trợ 20–25 doanh nghiệp', T, 'Đổi thành “đồng hành, kết nối hỗ trợ 20–25 doanh nghiệp, dự án”; nguồn lực chủ yếu từ chương trình của tỉnh và đối tác; Quỹ chủ động vận động tài trợ'],
+  ['Xác định chu kỳ đầu tư thứ nhất (mốc cam kết, giải ngân, quản lý, thoái vốn)', T, 'Bổ sung Mục 4.1: tính từ khi góp đủ vốn; 05 năm đầu đầu tư mới; từ năm 6 quản lý và thoái vốn; chu kỳ không quá 10 năm trong thời hạn hoạt động 15 năm'],
+  ['Chi phí vận hành, thù lao quản lý: dự toán toàn thời hạn, khảo sát báo giá đơn vị quản lý', TD, 'Bổ sung dự toán chu kỳ đầu tư thứ nhất; khảo sát báo giá; thù lao gồm phí cố định và thưởng theo lợi nhuận thực hiện khi thoái vốn'],
+  ['Điều lệ: loại cổ phần (Điều 13, 14, 15)', T, 'Khi thành lập chỉ phát hành cổ phần phổ thông; bỏ cổ phần ưu đãi biểu quyết; cổ phần ưu đãi khác chỉ khi ĐHĐCĐ quyết định'],
+  ['Điều lệ: quyền cổ đông nhỏ, giới hạn đầu tư (Điều 43), biểu quyết (Điều 38), chi phí quản lý (Điều 45)', TP, 'Hướng dẫn cử đại diện chung, hạ ngưỡng đề cử 5%; thống nhất hạn mức kiểm soát rủi ro; danh mục xin ý kiến người đại diện vốn; nguyên tắc thù lao đơn vị quản lý'],
+], [], 'Công văn chưa có trong thư mục hồ sơ; nội dung theo bảng tổng hợp của nhóm tư vấn ngày 06/12/2026.')
+;['Sở Xây dựng', 'Sở Giáo dục và Đào tạo', 'Sở Dân tộc và Tôn giáo', 'Hội Nông dân tỉnh', 'Quỹ Đầu tư phát triển tỉnh', 'Ban Quản lý Vườn quốc gia Kon Ka Kinh', 'Sở Công Thương', 'Hội Liên hiệp Phụ nữ tỉnh Gia Lai', 'Sở Ngoại vụ'].forEach((a) => fb(a, 'Thống nhất, không góp ý', '', '', null, [], 'Thống nhất với nội dung dự thảo. Việc thống nhất không thay thế quyết định phê duyệt, xác nhận số liệu hoặc cam kết góp vốn.'))
+;['Sở Nông nghiệp và Môi trường', 'Sở Văn hóa, Thể thao và Du lịch', 'Sở Y tế', 'Quỹ Phát triển khoa học, công nghệ và đổi mới sáng tạo', 'Đại học Quy Nhơn', 'Đại học FPT', 'Đại học Quang Trung', 'Cao đẳng Kỹ thuật Công nghệ Quy Nhơn'].forEach((a) => fb(a, 'Chưa có văn bản phản hồi', '', '', null, [], 'Theo bảng tổng hợp ngày 04/12/2026 chưa có văn bản phản hồi; đề nghị Sở KH&CN tiếp tục theo dõi.'))
+
 /* ---------- 3. Gắn file vào bản ghi (mỗi file gốc chỉ xuất hiện 1 lần trong kho) ---------- */
 const matched = new Set()
 const records = []
@@ -210,7 +295,7 @@ for (const e of E) {
   }
   const mk = (c) => ({ name: path.posix.basename(c.rel), rel: c.rel, type: mimeOf(path.posix.basename(c.rel), fs.readFileSync(c.full).slice(0, 2)), size: c.size, at: new Date(c.mtime).toISOString() })
   const data = { ...e.data }
-  const key = e.fileKey || (e.module === 'gl_experts' ? null : e.module === 'gl_surveys' || e.module === 'gl_legal_lib' || e.module === 'gl_drafts' || e.module === 'docs' ? 'files' : null)
+  const key = e.fileKey || (e.module === 'gl_experts' ? null : ['gl_surveys', 'gl_legal_lib', 'gl_drafts', 'docs', 'gl_feedback'].includes(e.module) ? 'files' : null)
   if (key && files.length) data[key] = files.map(mk)
   if (e.dateFromFiles && files.length) data.updatedAt = new Date(Math.max(...files.map((f) => +f.mtime))).toISOString().slice(0, 10)
   const id = `${PID}_${e.module}_${String(++n).padStart(3, '0')}`
@@ -228,6 +313,7 @@ const MODS = [
   ['gl_surveys', 'Khảo sát & Dữ liệu Đầu vào', 'Database', 'Danh mục dữ liệu UEH đề nghị và số liệu các sở ngành, Hội Doanh nhân trẻ gửi lại Sở KH&CN.'],
   ['gl_drafts', 'Soạn thảo & Biên tập Đề án', 'BookOpenCheck', 'Đề cương, Dự thảo Đề án, Dự thảo Điều lệ, slide hội thảo và tổng hợp góp ý – giải trình.'],
   ['gl_meetings', 'Lịch làm việc & Hội thảo', 'CalendarClock', 'Buổi làm việc, trao đổi và hội thảo của dự án.'],
+  ['gl_feedback', 'Góp ý của Sở, Ban, Ngành', 'MessagesSquare', 'Theo dõi 25 cơ quan, đơn vị được lấy ý kiến dự thảo Đề án và Điều lệ: văn bản góp ý, mức tiếp thu và giải trình.'],
   ['gl_experts', 'Nhóm Chuyên gia', 'UsersRound', 'Nhóm tư vấn UEH và trợ lý.'],
   ['expenses', 'Chi phí & quyết toán', 'Calculator', 'Từng khoản chi, chứng từ, trạng thái thanh toán và tổng hợp theo loại (chưa có số liệu trong hồ sơ).'],
 ]
@@ -243,12 +329,34 @@ const project = {
     { id: 'gl02', no: '03', name: 'Khảo sát & Dữ liệu Đầu vào', icon: 'Database' },
     { id: 'gl03', no: '04', name: 'Soạn thảo & Biên tập Đề án', icon: 'BookOpenCheck' },
     { id: 'gl04', no: '05', name: 'Lịch làm việc & Hội thảo', icon: 'CalendarClock' },
-    { id: 'gl05', no: '06', name: 'Nhóm Chuyên gia', icon: 'UsersRound' },
-    { id: 'c08', no: '07', name: 'Chi phí & quyết toán', icon: 'Calculator' },
+    { id: 'gl06', no: '06', name: 'Góp ý của Sở, Ban, Ngành', icon: 'MessagesSquare' },
+    { id: 'gl05', no: '07', name: 'Nhóm Chuyên gia', icon: 'UsersRound' },
+    { id: 'c08', no: '08', name: 'Chi phí & quyết toán', icon: 'Calculator' },
   ],
   tags: [{ id: 'glt1', name: 'Pháp lý', color: '#0284c7' }, { id: 'glt2', name: 'Vốn mồi', color: '#d97706' }, { id: 'glt3', name: 'Góp ý sở ngành', color: '#059669' }, { id: 'glt4', name: 'Dữ liệu đầu vào', color: '#7c3aed' }],
   modulesConfig: MODS.map(([moduleKey, customTitle, customIcon, customDesc], i) => ({ moduleKey, isEnabled: true, customTitle, customDesc, customIcon, sortOrder: i + 1 })),
 }
+
+
+const F = (group, label, value, note) => ({ group, label, value, ...(note ? { note } : {}) })
+project.factsSource = 'Dự thảo Đề án Quỹ ĐTMH tỉnh Gia Lai (Lần 1) và Tổng hợp góp ý – giải trình 06/12/2026'
+project.facts = [
+  F('Quy mô & cơ cấu vốn', 'Vốn điều lệ ban đầu', '100 tỷ đồng', 'Kịch bản tham chiếu; chưa có cam kết góp vốn'),
+  F('Quy mô & cơ cấu vốn', 'Vốn nhà nước', 'tối đa 40 tỷ (≤ 40%)', 'Mức trần đề xuất; NĐ 264/2025 không cố định tỷ lệ'),
+  F('Quy mô & cơ cấu vốn', 'Vốn ngoài nhà nước', 'tối thiểu 60 tỷ (≥ 60%)'),
+  F('Quy mô & cơ cấu vốn', 'Mô hình', 'Công ty cổ phần', 'Có Ban Kiểm soát; thời hạn pháp nhân dự kiến 15 năm'),
+  F('Giới hạn đầu tư & rủi ro', 'Đầu tư tối đa vào 1 doanh nghiệp', '≤ 20% vốn điều lệ'),
+  F('Giới hạn đầu tư & rủi ro', 'Ngưỡng tổn thất tối đa', '≤ 50% vốn điều lệ'),
+  F('Giới hạn đầu tư & rủi ro', 'Hạn mức đầu tư tối đa', '90 tỷ đồng', 'Phần còn lại cho vận hành, dự phòng'),
+  F('Giới hạn đầu tư & rủi ro', 'Chu kỳ đầu tư', '≤ 10 năm', '05 năm đầu đầu tư mới; từ năm 6 quản lý và thoái vốn'),
+  F('Mục tiêu', 'Hồ sơ tiếp nhận', '100–125 hồ sơ', '20–25 hồ sơ mỗi năm'),
+  F('Mục tiêu', 'Doanh nghiệp/dự án được hỗ trợ', '20–25'),
+  F('Mục tiêu', 'Doanh nghiệp được đầu tư trực tiếp', '8–12', 'Sớm 3–4 DN × 1–3 tỷ; tăng trưởng 4–6 × 3–8 tỷ; mở rộng 1–2 × 8–12 tỷ'),
+  F('Mục tiêu', 'Tỷ trọng giai đoạn', 'Sớm 10–20% · Tăng trưởng 40–50%', 'Định hướng, không phải hạn ngạch'),
+  F('Cơ sở dữ liệu', 'Nguồn tiếp cận', '518 đơn vị', 'Gồm 272 hội viên Hội Doanh nhân trẻ'),
+  F('Cơ sở dữ liệu', 'Doanh nghiệp đăng ký mới đến 30/6/2026', '2.075 DN', 'Vốn đăng ký 29.504 tỷ đồng (bình quân khoảng 14,2 tỷ/DN)'),
+  F('Cơ sở pháp lý chính', 'Văn bản chủ đạo', 'NĐ 264/2025/NĐ-CP', 'NĐ 366/2025; Luật Khoa học, công nghệ và ĐMST 93/2025/QH15; Luật Doanh nghiệp'),
+]
 
 /* ---------- 5. Báo cáo / ghi ---------- */
 const fmt = (b) => (b / 1048576).toFixed(1) + ' MB'

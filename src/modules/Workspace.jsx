@@ -23,6 +23,7 @@ import { ThuChiView } from './PlanViews.jsx'
 import ExcelColumnHeader from '../components/ExcelColumnHeader.jsx'
 import AnnualAdministrativeReport from '../components/AnnualAdministrativeReport.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import GiaLaiView, { GL_VIEWS, isGlProject } from './GiaLaiViews.jsx'
 import { RelatedPanel, CohortTripBoard } from './TeachingViews.jsx'
 import { PairingOptimizer, TripLinkBox, ExpensesByTrip, TripBudgetStrip } from './OptimizerViews.jsx'
 import { expenseTrips } from './links.js'
@@ -1260,8 +1261,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const toast = useToast()
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
-  const views = m.views ? Object.keys(m.views) : null
-  const specials = m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const glExtra = isGlProject(project) ? GL_VIEWS[m.id] || null : null
+  const views = m.views ? (glExtra ? [...glExtra, ...Object.keys(m.views)] : Object.keys(m.views)) : null
+  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1282,7 +1284,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips'
+  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips' && !(glExtra && glExtra.includes(view) && view !== 'Bảng')
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1736,7 +1738,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         </>
       )}
 
-      {m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
+      {glExtra && glExtra.includes(view) && view !== 'Bảng' ? <GiaLaiView name={view} m={m} rows={rows} project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} />
+        : m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
         : box ? <Inbox project={project} m={m} rows={rows} users={users} box={box} onDelete={isMgr || box === 'Zalo nhóm' ? removeMail : null} />

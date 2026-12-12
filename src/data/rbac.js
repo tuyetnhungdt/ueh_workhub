@@ -174,7 +174,7 @@ export function getDefaultRolePermissions(project) {
   const baseMods = [
     'docs', 'students', 'sessions', 'exams', 'lecturers', 'trips',
     'transfers', 'expenses', 'grades', 'tickets', 'report',
-    'gl_docs', 'gl_surveys', 'gl_drafts', 'gl_meetings', 'gl_trips', 'gl_experts', 'gl_legal_lib', 'gl_finance'
+    'gl_docs', 'gl_surveys', 'gl_drafts', 'gl_meetings', 'gl_trips', 'gl_experts', 'gl_legal_lib', 'gl_finance', 'gl_feedback'
   ]
   const projMods = project?.modulesConfig?.filter((m) => m.isEnabled !== false).map((m) => m.moduleKey) || baseMods
 
@@ -190,7 +190,7 @@ export function getDefaultRolePermissions(project) {
       roleId: 'academic_admin',
       name: 'Nhân sự chính',
       tabs: ['work', 'list', 'board', 'timeline', 'progress', 'activity'],
-      modules: isRennes ? ['*'] : projMods.filter((k) => ['docs', 'students', 'sessions', 'exams', 'lecturers', 'grades', 'report', 'gl_docs', 'gl_surveys', 'gl_drafts', 'gl_meetings', 'gl_experts', 'gl_legal_lib'].includes(k)),
+      modules: isRennes ? ['*'] : projMods.filter((k) => ['docs', 'students', 'sessions', 'exams', 'lecturers', 'grades', 'report', 'gl_docs', 'gl_surveys', 'gl_drafts', 'gl_meetings', 'gl_experts', 'gl_legal_lib', 'gl_feedback'].includes(k)),
       isManager: false,
     },
     program_officer: {
@@ -294,6 +294,7 @@ export function canAccessModule(user, moduleId, project = null) {
     gl_meetings: 'sessions',
     gl_trips: 'trips',
     gl_experts: 'lecturers',
+    gl_feedback: 'docs',
     gl_legal_lib: 'docs',
     gl_finance: 'expenses',
   }
