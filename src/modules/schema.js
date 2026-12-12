@@ -5,6 +5,17 @@ import { TITLE_OPTIONS, personName } from '../lib/utils.js'
 const S = (...o) => o
 
 /* Quy định từ MOA UEH – Rennes (Phụ lục 1, 2 & Thỏa thuận điều chỉnh 03/2026) */
+/* Trạng thái văn bản theo loại: văn bản mình nhận và văn bản mình soạn đi theo hai luồng khác nhau */
+const DOC_STATUS = {
+  'Công văn đến': ['Mới nhận', 'Đang xử lý', 'Cần phúc đáp', 'Đã phúc đáp', 'Đã lưu'],
+  'Công văn đi': ['Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi'],
+  'MOA': ['Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đang có hiệu lực', 'Hết hiệu lực'],
+  'Phụ lục hợp tác': ['Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đang có hiệu lực', 'Hết hiệu lực'],
+  'Quyết định': ['Dự thảo', 'Đang trình ký', 'Đang có hiệu lực', 'Hết hiệu lực'],
+  'Biên bản họp': ['Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi'],
+  'Kế hoạch': ['Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đang có hiệu lực'],
+}
+
 export const MOA = { rateEur: 104, hoursPerCourse: 36, daysPerCourse: 6, perDiemEur: 120, perDiemDays: 7, tgvMaxEur: 150, feePerStudentEur: 900, taxRate: 20, fx: 28000, passMark20: 10 }
 export const RENNES_COURSES = [
   ['Tiền tệ, Ngân hàng và Thị trường tài chính', 'Năm 2', 'S3', 3],
@@ -32,7 +43,7 @@ export const tripCalc = (r) => {
 }
 export const STATUS_TONE = {
   // màu cho các giá trị trạng thái phổ biến
-  'Đã ký': 'ok', 'Đã gửi': 'ok', 'Đã đóng': 'ok', 'Đã cấp': 'ok', 'Đã kích hoạt': 'ok', 'Đang học': 'ok', 'Đã xác nhận': 'ok', 'Đã dạy': 'ok',
+  'Đã ký': 'ok', 'Đã gửi': 'ok', 'Đã phúc đáp': 'ok', 'Đã lưu': 'ok', 'Mới nhận': 'info', 'Cần phúc đáp': 'warn', 'Đã đóng': 'ok', 'Đã cấp': 'ok', 'Đã kích hoạt': 'ok', 'Đang học': 'ok', 'Đã xác nhận': 'ok', 'Đã dạy': 'ok',
   'Đã giải quyết': 'ok', 'Đã thanh toán': 'ok', 'Đã chi': 'ok', 'Đã quyết toán': 'ok', 'Rennes đã xác nhận': 'ok', 'Đã cấp visa': 'ok', 'Hoàn tất': 'ok', 'Có': 'ok', 'Đã có kết quả': 'ok', 'Đã ký HĐ': 'ok', 'Đang có hiệu lực': 'ok', 'Đạt': 'ok', 'Dưới 10/20': 'danger', 'Chưa có điểm': 'muted', 'Đã gửi điểm': 'ok', 'Chưa gửi điểm': 'warn', 'Chờ góp ý': 'warn', 'Đã gửi phiếu': 'info', 'Chưa đặt': 'warn', 'Đã hoàn ứng': 'ok', 'Không tạm ứng': 'muted', 'Đủ điều kiện': 'ok', 'Chưa đủ điều kiện': 'danger', 'Đã đăng ký': 'ok', 'Đạt chuẩn': 'ok', 'Đã thi': 'info', 'Chốt lịch': 'info', 'Đã đặt xong': 'info', 'Đang công tác': 'warn', 'Từ chối': 'danger', 'Đã duyệt đề': 'info', 'Đã in & niêm phong': 'ok', 'Chưa nhận đề': 'warn', 'Đã nhận đề': 'info', 'Đã nhận đề từ GV': 'info', 'Đang in đề': 'warn', 'Đang thẩm định': 'warn', 'Đạt B2': 'ok', 'Chưa đạt': 'warn', 'Chờ xét': 'warn',
   'Dự thảo': 'muted', 'Dự kiến': 'muted', 'Chưa cấp': 'muted', 'Mới': 'info', 'Đề nghị': 'muted', 'Chưa đóng': 'warn', 'Nợ một phần': 'warn', 'Chờ duyệt': 'warn', 'Đang trình ký': 'warn', 'Chưa có': 'danger',
   'Đang xử lý': 'info', 'Chờ phản hồi': 'warn', 'Đã yêu cầu': 'info', 'Đang làm visa': 'warn', 'Đã tạm ứng': 'info', 'Đã duyệt': 'info', 'Đã chuyển': 'info', 'Đang soạn HĐ': 'warn',
@@ -94,7 +105,7 @@ export function getLegalRank(r) {
 
 export const MODULES = [
   {
-    id: 'docs', newOnNoMatch: true, pending: (r) => (!!r.status && !['Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
+    id: 'docs', newOnNoMatch: true, pending: (r) => (!!r.status && !['Đã ký', 'Đã gửi', 'Đã phúc đáp', 'Đã lưu', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) || (r.signers || []).some((c) => !c.done), recordWork: true, cat: 'c01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
     desc: 'MOA, phụ lục, công văn đi/đến, biên bản họp, quyết định – lưu file gốc, số hiệu, trạng thái.',
     title: 'title', status: 'status', date: 'date',
     fields: [
@@ -103,7 +114,7 @@ export const MODULES = [
       { k: 'number', label: 'Số hiệu', type: 'text', col: true },
       { k: 'date', label: 'Ngày ban hành', type: 'date', col: true },
       { k: 'partner', label: 'Đối tác / nơi nhận', type: 'text', col: true },
-      { k: 'status', label: 'Trạng thái', type: 'select', options: S('Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'), col: true },
+      { k: 'status', label: 'Trạng thái', type: 'select', options: S('Mới nhận', 'Đang xử lý', 'Cần phúc đáp', 'Đã phúc đáp', 'Đã lưu', 'Dự thảo', 'Chờ góp ý', 'Đang trình ký', 'Đã ký', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'), optionsBy: (r) => DOC_STATUS[r?.docType], col: true },
       { k: 'expiry', label: 'Hiệu lực đến', type: 'date' },
       { k: 'owner', label: 'Người phụ trách', type: 'user', col: true },
       { k: 'signers', label: 'Trình ký / góp ý', type: 'checklist', col: true, ph: 'VD: Thầy Chí ký, GV ký bảng trừ thuế…',

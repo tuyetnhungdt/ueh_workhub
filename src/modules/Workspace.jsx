@@ -764,7 +764,7 @@ export function isItemPending(m, r) {
   }
   if (m?.id === 'docs' || m?.id === 'gl_docs') {
     return (
-      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) ||
+      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Đã phúc đáp', 'Đã lưu', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) ||
       (r.signers || []).some((c) => !c.done) ||
       (r.docComments || []).some((c) => !c.resolved)
     )
@@ -2243,7 +2243,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
           )
         }
         return <textarea className="textarea" rows={fd.k === 'body' ? 9 : fd.k === 'reportedContent' ? 5 : 3} value={v} onChange={(e) => set(fd.k, e.target.value)} />
-      case 'select': return withStatusDot(fd, v, <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !fd.options.includes(v) && <option value={v}>{v}</option>}{fd.options.map((o) => <option key={o}>{o}</option>)}</select>)
+      case 'select': return withStatusDot(fd, v, <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !(fd.optionsBy?.(f) || fd.options).includes(v) && <option value={v}>{v}</option>}{(fd.optionsBy?.(f) || fd.options).map((o) => <option key={o}>{o}</option>)}</select>)
       case 'ref': {
         const opts = (allItems || []).filter((x) => x.module === fd.ref).sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
         const lbl = (t) => `${titled(t.lecturer) || t.title || t.id} · ${(t.teachFrom || '').slice(8, 10)}/${(t.teachFrom || '').slice(5, 7)}–${(t.teachTo || '').slice(8, 10)}/${(t.teachTo || '').slice(5, 7)}/${(t.teachTo || '').slice(0, 4)} · ${t.course || ''}`
