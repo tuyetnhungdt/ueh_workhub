@@ -1648,25 +1648,25 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           {['lecturers', 'gl_docs', 'gl_drafts'].includes(m.id) && (
             <button
               type="button"
-              className="btn accent"
+              className="btn primary ws-act"
               onClick={() => onOpenDocStudio && onOpenDocStudio({
                 template: ['docs', 'gl_docs'].includes(m.id) ? 'missionOrder' : 'flightReq',
                 item: items[0] || null
               })}
               title="Mẫu biểu & Xuất Word/PDF" aria-label="Mẫu biểu & Xuất Word/PDF"
             >
-              <L.FileSignature size={15} />
+              <L.FileSignature size={20} />
             </button>
           )}
           {m.id === 'tickets' && <input ref={emlRef} type="file" accept=".eml,message/rfc822" multiple hidden onChange={onEml} />}
           {/* Một nút "Nhập" gộp mọi cách đưa dữ liệu vào mục này (thêm tay, tải file, dán, Excel/CSV) */}
           {importOptions.length > 0 && (
-          <button type="button" className="btn primary" aria-label="Thêm / Nhập" onClick={() => (importOptions.length === 1 ? importOptions[0][3]() : setImportMenu(true))} title={'Thêm / Nhập: ' + importOptions.map((o) => o[1]).join(' · ')} style={{ width: 40, minWidth: 40, flex: '0 0 40px', padding: 0, justifyContent: 'center' }}>
+          <button type="button" className="btn primary ws-act" aria-label="Thêm / Nhập" onClick={() => (importOptions.length === 1 ? importOptions[0][3]() : setImportMenu(true))} title={'Thêm / Nhập: ' + importOptions.map((o) => o[1]).join(' · ')}>
             <L.Plus size={20} />
           </button>
           )}
           {!['trips', 'gl_trips', 'docs'].includes(m.id) && (
-            <button className="btn" onClick={exportCSV} title="Xuất Excel (CSV)"><L.Download size={15} /><span className="hide-sm">Xuất</span></button>
+            <button type="button" className="btn primary ws-act" onClick={exportCSV} title="Xuất Excel (CSV)" aria-label="Xuất Excel (CSV)"><L.Download size={20} /></button>
           )}
         </div>
       </div>

@@ -352,7 +352,7 @@ export default function CurriculumView({
             title="Xuất CSV"
             style={{ fontSize: 12 }}
           >
-            <L.Download size={13} /> Xuất
+            <L.Download size={15} />
           </button>
         </div>
       </div>
