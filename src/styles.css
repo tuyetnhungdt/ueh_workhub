@@ -72,6 +72,13 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; }
 .nav a.active .count { background: var(--orange-100); color: var(--orange-700); }
 .nav .proj-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
 .nav .proj-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-proj { position: relative; display: flex; flex-direction: column; }
+.nav-gear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: #fff; cursor: pointer; opacity: 0; }
+.nav-gear.on-active { color: var(--teal-800); }
+.nav-gear:hover { background: rgba(127,127,127,.22); }
+.nav-proj:hover .nav-gear, .nav-gear:focus-visible { opacity: 1; }
+.nav-proj.has-gear:hover a, .nav-proj.has-gear:focus-within a { padding-right: 38px; }
+@media (hover: none) { .nav-gear { opacity: 1; } .nav-proj.has-gear a { padding-right: 38px; } }
 .sidebar-foot { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; font-size: 12px; color: #9fcbcf; }
 .sidebar-foot .mode { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); padding: 6px 10px; border-radius: 8px; }
 .sidebar-scroll { overflow-y: auto; flex: 1; margin: 0 -6px; padding: 0 6px; }

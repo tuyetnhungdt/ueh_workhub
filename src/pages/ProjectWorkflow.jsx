@@ -14,7 +14,7 @@ import { sameData, isOverdue, taskTitle } from '../lib/utils.js'
  * QUẢN LÝ ➔ NHÂN SỰ CẤP 1 (CHUYÊN VIÊN CHÍNH) ➔ CÁC ĐẦU MỤC CÔNG VIỆC ➔ TRỢ LÝ DỰ ÁN
  * Tự động đồng bộ hai chiều (2-way sync) với vai trò và quyền hạn của dự án.
  */
-export default function ProjectWorkflow({ projectId, project: propProject, isEmbedded = false, onOpenSettings }) {
+export default function ProjectWorkflow({ projectId, project: propProject, isEmbedded = false }) {
   const [diagramOpen, setDiagramOpen] = useState(!isEmbedded) // trong tab Tiến độ: thu gọn mặc định
   const { state, me, setMember, removeMember, updateProject, saveCategories } = useStore()
   const { go, openTask } = useUI()
@@ -321,7 +321,6 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
             <div className="small muted" style={{ marginTop: 2 }}>Ai phụ trách hạng mục nào · kéo thả hạng mục sang người khác để giao lại</div>
           </div>
           <div className="row wrap" style={{ gap: 8 }}>
-            {onOpenSettings && <button type="button" className="btn sm ghost" onClick={onOpenSettings}><L.Settings2 size={14} />Cài đặt dự án</button>}
             {isEmbedded && <button type="button" className="btn sm" onClick={() => setDiagramOpen(!diagramOpen)}>{diagramOpen ? <><L.ChevronUp size={14} />Thu gọn</> : <><L.ChevronDown size={14} />Mở sơ đồ</>}</button>}
             {!isEmbedded && <button type="button" className="btn sm ghost" onClick={() => go(`/projects/${projId}`)}><L.ArrowLeft size={14} />Về Bàn làm việc</button>}
           </div>

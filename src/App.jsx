@@ -18,6 +18,7 @@ import PendingApprovalView from './components/PendingApprovalView.jsx'
 import EmailReviewModal from './components/EmailReviewModal.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Presence from './components/Presence.jsx'
+import ProjectForm from './components/ProjectForm.jsx'
 import { setWhere } from './lib/where.js'
 
 const UICtx = createContext(null)
@@ -119,6 +120,9 @@ function Sidebar({ open, mini, onToggle }) {
   const { state, me, mode } = useStore()
   const { path, go } = useUI()
   const projects = visibleProjects(state, me)
+  const [settingsId, setSettingsId] = useState(null)
+  const settingsProject = settingsId && state.projects.find((p) => p.id === settingsId)
+  const canSettings = (p) => me.role === 'admin' || me.role === 'super_admin' || p.members.some((m) => m.userId === me.id && m.role === 'manager')
   const mine = state.tasks.filter((t) => !t.isStream && t.assigneeIds.includes(me.id) && t.status !== 'done')
   const reviewCount = visibleTasks(state, me).filter((t) => t.status === 'review' && (me.role === 'admin' || state.projects.find((p) => p.id === t.projectId)?.members.some((m) => m.userId === me.id && m.role === 'manager'))).length
   const link = (to, icon, label, count, exact) => {
@@ -130,6 +134,7 @@ function Sidebar({ open, mini, onToggle }) {
     )
   }
   return (
+    <>
     <aside className={cx('sidebar', open && 'open')}>
       <div className="brand">
         <div className="brand-logo"><img src="/ueh-logo.png" alt="UEH University" /></div>
@@ -142,8 +147,8 @@ function Sidebar({ open, mini, onToggle }) {
           {link('/projects', 'FolderKanban', 'Dự án', null, true)}
           <div className="nav-label">Dự án của tôi</div>
           {projects.map((p) => (
+            <div key={p.id} className={cx('nav-proj', canSettings(p) && 'has-gear')}>
             <a
-              key={p.id}
               title={p.name}
               href={'#/projects/' + p.id}
               className={cx(path.startsWith('/projects/' + p.id) && 'active')}
@@ -152,6 +157,12 @@ function Sidebar({ open, mini, onToggle }) {
               <span className="proj-dot" style={{ background: p.color || '#d4712f' }} />
               <span className="proj-name">{p.name}</span>
             </a>
+            {canSettings(p) && (
+              <button type="button" className={cx('nav-gear', path.startsWith('/projects/' + p.id) && 'on-active')} title="Cài đặt dự án" aria-label={'Cài đặt dự án ' + p.name} onClick={() => setSettingsId(p.id)}>
+                <L.Settings size={15} />
+              </button>
+            )}
+            </div>
           ))}
         </nav>
       </div>
@@ -160,6 +171,8 @@ function Sidebar({ open, mini, onToggle }) {
         <span className="mode"><L.Database size={13} /><span className="lbl">{mode === 'demo' ? 'Bản local · lưu trên trình duyệt' : 'Đồng bộ thời gian thực'}</span></span>
       </div>
     </aside>
+    {settingsProject && <ProjectForm project={settingsProject} onClose={() => setSettingsId(null)} />}
+    </>
   )
 }
 

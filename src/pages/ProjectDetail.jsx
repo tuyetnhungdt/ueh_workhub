@@ -7,7 +7,6 @@ import { BoardView, TimelineView } from '../components/TaskViews.jsx'
 import { CreatedCompleted, WorkloadTable, StatusDonut } from '../components/Analytics.jsx'
 import { useToast, Avatar, AvatarStack, Empty, Icon, Progress } from '../components/ui.jsx'
 import { cx, daysUntil, fmtDate, isOverdue, isDueSoon, normalize, progressOf, cleanActText, TAG_COLORS, uid, formatProjectCode, taskTitle } from '../lib/utils.js'
-import ProjectForm from '../components/ProjectForm.jsx'
 import Workspace, { ModuleBoard } from '../modules/Workspace.jsx'
 import WorkflowsView from '../components/WorkflowsView.jsx'
 import CurriculumView from '../components/CurriculumView.jsx'
@@ -83,8 +82,6 @@ export default function ProjectDetail({ id, tab, sub }) {
   const { state, me } = useStore()
   const { go, newTask } = useUI()
   const [f, setF] = useState(emptyFilter)
-  const [editing, setEditing] = useState(false)
-  const [editTab, setEditTab] = useState('info')
   const p = state.projects.find((x) => x.id === id)
   const userRole = getUserProjectRole(p, me)
   if (!p) return <Empty icon="FolderX" text="Không tìm thấy dự án." />
@@ -144,22 +141,16 @@ export default function ProjectDetail({ id, tab, sub }) {
               members={members}
               isMgr={isMgr}
               initialSubView={sub || (tab === 'workflow' ? 'workflow' : null)}
-              onOpenSettings={isMgr || me.role === 'admin' || me.role === 'super_admin' ? () => { setEditTab('info'); setEditing(true); } : null}
             />
           )}
           {activeTab === 'activity' && <ActivityTab p={p} />}
-        </ErrorBoundary>
-      )}
-      {editing && (
-        <ErrorBoundary>
-          <ProjectForm project={p} onClose={() => setEditing(false)} initialTab={editTab} />
         </ErrorBoundary>
       )}
     </>
   )
 }
 
-function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpenSettings }) {
+function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView }) {
   const { openTask } = useUI()
   const risks = tasks.filter((t) => isOverdue(t) || (isDueSoon(t, 3) && t.status === 'todo')).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
 
@@ -219,7 +210,7 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView, onOpen
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
           </div>
 
-          <ProjectWorkflow projectId={p.id} project={p} isEmbedded onOpenSettings={onOpenSettings} />
+          <ProjectWorkflow projectId={p.id} project={p} isEmbedded />
         </>
       </div>
   )
