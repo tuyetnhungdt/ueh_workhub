@@ -123,7 +123,7 @@ add('gl_surveys', { code: 'C1', dataTitle: 'Phân tích tỷ trọng ngành – 
 // ---- SOẠN THẢO & BIÊN TẬP ĐỀ ÁN ----
 // Mỗi sản phẩm chính = 1 bản ghi (đặt tên theo file cuối); các bản nháp, bước trung gian chỉ là file đính kèm trong bản ghi đó.
 add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Đề án', status: 'Đang phản biện',
-  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 và trình bày tại hội thảo 15/12/2026. Nội dung góp ý xem ở ghi chú từng công văn trong mục "Văn bản & hồ sơ". Các bước soạn trước đó (đề cương nội dung, bản draft) lưu kèm ở file đính kèm.' },
+  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 và trình bày tại hội thảo 15/12/2026. Nội dung góp ý xem trong file công văn tại mục "Văn bản & hồ sơ". Các bước soạn trước đó (đề cương nội dung, bản draft) lưu kèm ở file đính kèm.' },
   [re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.docx$'), re('Văn bản trao đổi UEH - Gia Lai/Dự thảo_Đề án'), re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$'), re('Lần 1\\) \\(1\\)\\.pdf$'), re('Dự thảo Đề án/Đề cương nội dung'), re('Dự thảo Đề án/Draft_Đề án')], { dateFromFiles: true })
 add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Điều lệ Công ty cổ phần Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Đang phản biện',
   reviewFeedback: 'Gửi cùng Đề án để các sở, ngành góp ý. Các bước soạn trước đó (khung chuyển từ Điều lệ TP.HCM V11, bản hoàn chỉnh sạch/highlight) lưu kèm ở file đính kèm.' },
@@ -313,12 +313,11 @@ add('docs', { title: 'Công văn góp ý – Hội Nông dân tỉnh', docType: 
 add('docs', { title: 'Công văn góp ý – Hội Liên hiệp Phụ nữ tỉnh', docType: 'Công văn đến', number: '673/BTV-BCTPN', date: '2026-12-02', partner: 'Hội Liên hiệp Phụ nữ tỉnh', note: GY }, [re('drive-download[^/]*/T12 CV')])
 add('docs', { title: 'Công văn góp ý – Đại học Quy Nhơn', docType: 'Công văn đến', number: '4153/ĐHQN-KHTC', date: '2026-12-02', partner: 'Đại học Quy Nhơn', note: GY }, [re('drive-download[^/]*/.{1,4}ại học Quy Nhơn')])
 
-// Nội dung góp ý nằm ngay trong công văn (mục Văn bản & hồ sơ): ghép theo số công văn.
+// Công văn góp ý: chỉ ghi một dòng lập trường, nội dung cụ thể xem trong file đính kèm.
+const LACK = { '5030/BQL-VP': ' Bản gốc ghi ngày 02/10/2026 (nhiều khả năng ghi nhầm 02/12/2026), nên để trống ngày.', '4153/ĐHQN-KHTC': ' Bản scan thiếu trang 3.' }
 for (const f of E.filter((e) => e.module === 'gl_feedback' && e.data.docNo)) {
   const doc = E.find((e) => e.module === 'docs' && e.data.number === f.data.docNo)
-  if (!doc) continue
-  const pts = (f.data.points || '').split('\n').filter(Boolean).map((l) => { const [t, lv, res] = l.split('‖').map((x) => x.trim()); return `• ${t}\n   → ${lv}${res ? ': ' + res : ''}` })
-  doc.data.note = [pts.length ? `${f.data.stance}:\n${pts.join('\n')}` : `${f.data.stance}.`, f.data.note].filter(Boolean).join('\n\n')
+  if (doc) doc.data.note = (f.data.stance.startsWith('Có') ? 'Có góp ý – xem file đính kèm.' : 'Thống nhất, không góp ý.') + (LACK[f.data.docNo] || '')
 }
 
 /* ---------- 3. Gắn file vào bản ghi (mỗi file gốc chỉ xuất hiện 1 lần trong kho) ---------- */

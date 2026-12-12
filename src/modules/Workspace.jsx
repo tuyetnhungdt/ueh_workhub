@@ -41,8 +41,57 @@ const fmtDT = (s) => (s ? `${fmtDate(s.slice(0, 10))} ${s.slice(11, 16)}` : '')
 const TONE = { ok: ['#1e8a4c', '#e2f4e9'], warn: ['#b45309', '#fff4e0'], danger: ['#c62828', '#fdecec'], info: ['#03616a', '#e1f1f2'], muted: ['#5d7275', '#eef3f3'] }
 export const Pill = ({ v }) => { if (!v) return null; const [c, b] = TONE[STATUS_TONE[v] || 'muted']; return <span className="badge" style={{ color: c, background: b }}>{v}</span> }
 
+/* Chia độ rộng cột theo độ dài nội dung: chữ ngắn thì hẹp, chữ dài thì rộng; cột trống ở mọi dòng thì ẩn
+   để bảng nằm gọn trong một màn hình. `min` là bề rộng tối thiểu, chỉ khi tổng vượt khung mới phải kéo ngang. */
+function fitColumns(m, cols, items) {
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
+  const out = []
+  for (const f of cols) {
+    const lens = items.map((r) => valueOf(m, r, f.k)).filter((v) => v !== '' && v != null && !(Array.isArray(v) && !v.length)).map((v) => String(v).length).sort((a, b) => a - b)
+    const isTitle = f.k === m.title
+    if (!lens.length && items.length && !isTitle && f.k !== m.status) continue
+    const len = lens[Math.floor((lens.length - 1) * 0.8)] || 0
+    let w, min
+    if (f.type === 'file') { w = 60; min = 56 }
+    else if (f.type === 'date') { w = 90; min = 86 }
+    else if (f.type === 'money' || f.type === 'number') { w = 95; min = 88 }
+    else if (f.type === 'long') { w = len > 80 ? 320 : len > 25 ? 220 : 130; min = len > 25 ? 150 : 84 }
+    else if (f.type === 'select') { w = clamp(40 + len * 6, 112, 170); min = f.k === m.status ? 114 : 96 }
+    else { w = clamp(36 + len * 6, 56, 220); min = clamp(w, 56, 88) }
+    if (isTitle) { w = clamp(60 + len * 4, 160, 300); min = 130 }
+    out.push({ f, w, min })
+  }
+  // chia phần trăm theo bề rộng khung thường gặp; cột nào bị hẹp hơn mức tối thiểu thì giữ tối thiểu, chia lại phần còn lại
+  const room = Math.max(760, (typeof window === 'undefined' ? 1366 : window.innerWidth) - 590) - 34
+  const fixed = new Set()
+  for (;;) {
+    const free = room - out.filter((c) => fixed.has(c)).reduce((n, c) => n + c.min, 0)
+    const sum = out.filter((c) => !fixed.has(c)).reduce((n, c) => n + c.w, 0)
+    out.forEach((c) => { c.px = fixed.has(c) ? c.min : (c.w / sum) * free })
+    const low = out.filter((c) => !fixed.has(c) && c.px < c.min)
+    if (!low.length) break
+    low.forEach((c) => fixed.add(c))
+  }
+  const total = out.reduce((n, c) => n + c.px, 0)
+  out.forEach((c) => { c.pct = (c.px / total) * 100 })
+  return out
+}
+
+/* Dòng tiêu đề nhóm trong bảng: nền nhạt, chữ đậm vừa, số lượng màu xám */
+function GroupRow({ span, title, sub }) {
+  return (
+    <tr className="grp-row ws-grp-row">
+      <td colSpan={span} style={{ background: '#f7fafa', borderBottom: '1px solid var(--border)', padding: '9px 14px', whiteSpace: 'normal' }}>
+        <b style={{ color: '#10282b', fontSize: 13, fontWeight: 600 }}>{title}</b>
+        <span className="small muted" style={{ marginLeft: 8 }}>{sub}</span>
+      </td>
+    </tr>
+  )
+}
+
 function Cell({ m, f, r, users }) {
   const v = valueOf(m, r, f.k)
+  if (v && m?.id === 'gl_legal_lib' && f.type === 'select') return v
   if (v === '' || v == null || (Array.isArray(v) && !v.length)) {
     if (['docs', 'gl_docs', 'gl_drafts'].includes(m?.id) && f.k === 'note' && (r.docComments || []).length > 0) {
       // Cho phép hiển thị badge góp ý
@@ -54,21 +103,7 @@ function Cell({ m, f, r, users }) {
     const isOk = v === true || v === 'Đã xác nhận' || v === 'true'
     return <span className="badge" style={{ background: isOk ? '#e2f4e9' : '#fff4e0', color: isOk ? '#1e8a4c' : '#b45309', fontSize: 11 }}>{isOk ? '✓ Đã xác nhận' : '○ Chờ xác nhận'}</span>
   }
-  if (f.k === 'reportedContent') {
-    return (
-      <div className="reported-box" style={{ whiteSpace: 'normal', minWidth: 260, maxWidth: 440, fontSize: 12.5, lineHeight: 1.45, color: '#10282b', background: '#f7fafa', padding: '6px 10px', borderRadius: 6, borderLeft: '3px solid var(--teal-600)' }}>
-        {v}
-      </div>
-    )
-  }
-  if (f.k === 'source' && m?.id === 'gl_surveys') {
-    const isSo = String(v).startsWith('Sở') || String(v).startsWith('Cục') || String(v).startsWith('UBND')
-    return (
-      <span className="chip" style={{ fontSize: 11.5, fontWeight: 600, background: isSo ? '#e1f1f2' : '#fff4e0', color: isSo ? '#03616a' : '#b45309', border: '1px solid ' + (isSo ? '#b9dde0' : '#f5d9a8'), whiteSpace: 'normal', lineHeight: 1.3 }}>
-        {v}
-      </span>
-    )
-  }
+  if (f.k === 'reportedContent') return <div className="reported-box">{v}</div>
   if (f.k === 'teachingGroup') {
     return <span className="chip" style={{ fontSize: 11, background: v === 'K50–K51' ? 'var(--teal-50)' : 'rgba(212, 113, 47, 0.1)', color: v === 'K50–K51' ? 'var(--teal-800)' : '#b45309' }}>{v}</span>
   }
@@ -282,7 +317,7 @@ export default function Workspace({ project, moduleId }) {
             </button>
           )
         })}
-        {canAccessModule(me, 'report', project) && (
+        {canAccessModule(me, 'report', project) && project.id !== 'p_gialai' && (
           <button className={cx('ws-link', current === 'report' && 'on')} onClick={() => nav('report')}>
             <span className="ws-no">10</span><L.FileBarChart size={16} /><span className="grow">Báo cáo tổng hợp</span><Badge id="report" />
           </button>
@@ -862,7 +897,16 @@ function DocCard({ r, isDone, onOpen }) {
         {unresolvedComments > 0
           ? <span className="badge" style={{ color: '#b45309', background: '#fff4e0' }}><L.MessageSquare size={12} />{unresolvedComments} góp ý</span>
           : <span />}
-        {fileCount > 0 && <span className="wc-files"><L.Paperclip size={13} />{fileCount} file</span>}
+        {fileCount > 0 && (
+          <span style={{ display: 'inline-flex', gap: 10 }}>
+            {r.files.slice(0, 3).map((x, i) => (
+              <button key={i} type="button" className="wc-files wc-filelink" title={x.name} onClick={(e) => { e.stopPropagation(); openFile(x).catch(() => alert('Không mở được file')) }}>
+                <L.Paperclip size={13} />{/\.pdf$/i.test(x.name) ? 'PDF' : (x.name.split('.').pop() || 'file').toUpperCase()}
+              </button>
+            ))}
+            {fileCount > 3 && <span className="wc-files">+{fileCount - 3}</span>}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -1384,6 +1428,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   }
 
   // Tính danh sách các giá trị độc nhất kèm đếm số lượng cho từng cột (cho popover lọc Excel)
+  const fit = fitColumns(activeM, cols, items)
   const uniqueValuesMap = useMemo(() => {
     const map = {}
     cols.forEach((col) => {
@@ -1794,22 +1839,20 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         ) : (
           <div className="card tbl-wrap">
             {rows.length ? (
-              <table className="tbl ws-tbl">
+              <table className="tbl ws-tbl ws-tbl-fit" style={{ minWidth: 34 + fit.reduce((n, c) => n + c.min, 0) }}>
+                <colgroup>
+                  <col style={{ width: 34 }} />
+                  {fit.map((c) => <col key={c.f.k} style={{ width: `${c.pct}%` }} />)}
+                </colgroup>
                 <thead><tr>
                   <th style={{ width: 34 }}><input type="checkbox" checked={sel.length === rows.length} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th>
-                  {cols.map((f) => {
+                  {fit.map(({ f }) => {
                     const isTitle = f.k === m.title
-                    const colW = isTitle ? (f.w ? Math.min(f.w, 250) : 240) : f.w
                     return (
                       <th
                         key={f.k}
                         className={isTitle ? 'th-title' : ''}
-                        style={{
-                          width: colW ? `${colW}px` : undefined,
-                          maxWidth: colW ? `${colW}px` : undefined,
-                          minWidth: isTitle ? '160px' : (colW ? `${Math.min(colW, 100)}px` : undefined),
-                          textAlign: ['money', 'number'].includes(f.type) ? 'right' : undefined
-                        }}
+                        style={{ textAlign: ['money', 'number'].includes(f.type) ? 'right' : undefined }}
                       >
                         <ExcelColumnHeader
                           colKey={f.k}
@@ -1846,22 +1889,14 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                       return (
                         <tr key={r.id} className={cx('click', sel.includes(r.id) && 'selrow', isDone && 'done-row')} onClick={() => setEdit(r)}>
                           <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.includes(r.id)} onChange={(e) => setSel(e.target.checked ? [...sel, r.id] : sel.filter((x) => x !== r.id))} /></td>
-                          {cols.map((f) => {
+                          {fit.map(({ f }) => {
                             const isTitle = f.k === m.title
-                            const colW = isTitle ? (f.w ? Math.min(f.w, 250) : 240) : f.w
                             return (
                               <td
                                 key={f.k}
                                 data-l={f.label}
-                                className={cx(isTitle && 'td-title', (isTitle || f.type === 'long') && 'td-wrap')}
-                                style={{
-                                  textAlign: ['money', 'number'].includes(f.type) ? 'right' : undefined,
-                                  fontWeight: isTitle ? 600 : undefined,
-                                  maxWidth: colW ? `${colW}px` : undefined,
-                                  whiteSpace: isTitle || f.type === 'long' ? 'normal' : undefined,
-                                  lineHeight: isTitle ? 1.35 : undefined,
-                                  wordBreak: isTitle || f.type === 'long' ? 'break-word' : undefined,
-                                }}
+                                className={cx(isTitle && 'td-title', (isTitle || f.type === 'long') && 'td-wrap', f.type === 'date' && 'td-date')}
+                                style={{ textAlign: ['money', 'number'].includes(f.type) ? 'right' : undefined, fontWeight: isTitle ? 500 : undefined }}
                               >
                                 <Cell m={m} f={f} r={r} users={state.users} />
                                 {isTitle && !isDone && activeM.recordWork && !activeM.fields.some((x) => x.k === 'owner') && <div><OwnerPick r={r} /></div>}
@@ -1881,7 +1916,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                         return (
                           <Fragment key={g.key}>
                             <tr className="grp-row ws-grp-row">
-                              <td colSpan={cols.length + 1} style={{ background: '#f7fafa', borderTop: gIdx > 0 ? '2px solid #c3cfd0' : 'none', borderBottom: '1px solid #c3cfd0', padding: '10px 14px' }}>
+                              <td colSpan={fit.length + 1} style={{ background: '#f7fafa', borderTop: gIdx > 0 ? '2px solid #c3cfd0' : 'none', borderBottom: '1px solid #c3cfd0', padding: '10px 14px' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                                     <span style={{ fontSize: 16 }}>{g.icon}</span>
@@ -1945,33 +1980,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                       })
 
                       return sortedEntries.map(([gName, gRows], gIdx) => {
-                        const doneCount = gRows.filter((x) => x.status === 'Đã nhận số liệu').length
-                        const parts = gName.split(':')
-                        const prefix = parts.length > 1 ? parts[0].trim() : `Nhóm ${gIdx + 1}`
-                        const title = parts.length > 1 ? parts.slice(1).join(':').trim() : gName
-
                         return (
                           <Fragment key={gName}>
-                            <tr className="grp-row ws-grp-row">
-                              <td colSpan={cols.length + 1} style={{ background: '#f7fafa', borderTop: gIdx > 0 ? '2px solid #c3cfd0' : 'none', borderBottom: '1px solid #c3cfd0', padding: '10px 14px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '2px 9px', borderRadius: 4, background: 'var(--teal-700)', color: '#fff', fontSize: 11.5, fontWeight: 700, letterSpacing: 0.5 }}>
-                                      {prefix}
-                                    </span>
-                                    <b style={{ color: '#10282b', fontSize: 13.5 }}>{title}</b>
-                                    <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11 }}>
-                                      {gRows.length} chỉ tiêu / báo cáo
-                                    </span>
-                                  </div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: '#5d7275' }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                                      Đã nhận: <b style={{ color: doneCount === gRows.length ? '#1e8a4c' : '#b45309' }}>{doneCount}/{gRows.length}</b>
-                                    </span>
-                                  </div>
-                                </div>
-                              </td>
-                            </tr>
+                            <GroupRow span={fit.length + 1} title={gName} sub={`${gRows.length} bộ số liệu`} />
                             {gRows.map(renderRow)}
                           </Fragment>
                         )
@@ -1983,48 +1994,10 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                       const refList = rows.filter((x) => getLegalRank(x) >= 100)
                       return (
                         <>
-                          {legalList.length > 0 && (
-                            <>
-                              <tr className="grp-row ws-grp-row">
-                                <td colSpan={cols.length + 1} style={{ background: '#e2f4e9', borderTop: '2px solid #1e8a4c', borderBottom: '1px solid #bfe3cc', padding: '10px 14px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                                      <span style={{ background: '#1e8a4c', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN I</span>
-                                      <b style={{ color: '#14532d', fontSize: 13.5, textTransform: 'uppercase', letterSpacing: 0.3 }}>Văn bản quy phạm pháp lý các cấp</b>
-                                      <span className="faint small" style={{ color: '#1e8a4c', opacity: 0.9, fontSize: 12 }}>
-                                        · Sắp xếp theo thứ bậc hiệu lực pháp lý (Luật → Nghị định → Nghị quyết cấp tỉnh)
-                                      </span>
-                                    </div>
-                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#1e8a4c', border: '1px solid #bfe3cc', padding: '2px 10px', borderRadius: 99 }}>
-                                      {legalList.length} văn bản
-                                    </span>
-                                  </div>
-                                </td>
-                              </tr>
-                              {legalList.map(renderRow)}
-                            </>
-                          )}
-                          {refList.length > 0 && (
-                            <>
-                              <tr className="grp-row ws-grp-row">
-                                <td colSpan={cols.length + 1} style={{ background: '#fff4e0', borderTop: legalList.length ? '2px solid #b45309' : 'none', borderBottom: '1px solid #f5d9a8', padding: '10px 14px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                                      <span style={{ background: '#b45309', color: '#fff', fontWeight: 800, fontSize: 11, padding: '2px 8px', borderRadius: 4, letterSpacing: 0.5 }}>PHẦN II</span>
-                                      <b style={{ color: '#713f12', fontSize: 13.5, textTransform: 'uppercase', letterSpacing: 0.3 }}>Các tài liệu tham khảo khác</b>
-                                      <span className="faint small" style={{ color: '#854d0e', opacity: 0.9, fontSize: 12 }}>
-                                        · Đề án thực tiễn địa phương, Báo cáo nghiên cứu & Mô hình quốc tế
-                                      </span>
-                                    </div>
-                                    <span style={{ fontSize: 11.5, fontWeight: 700, background: '#fff', color: '#b45309', border: '1px solid #fde047', padding: '2px 10px', borderRadius: 99 }}>
-                                      {refList.length} tài liệu
-                                    </span>
-                                  </div>
-                                </td>
-                              </tr>
-                              {refList.map(renderRow)}
-                            </>
-                          )}
+                          {legalList.length > 0 && <GroupRow span={fit.length + 1} title="Văn bản quy phạm pháp lý" sub={`${legalList.length} văn bản`} />}
+                          {legalList.map(renderRow)}
+                          {refList.length > 0 && <GroupRow span={fit.length + 1} title="Tài liệu tham khảo" sub={`${refList.length} tài liệu`} />}
+                          {refList.map(renderRow)}
                         </>
                       )
                     }
