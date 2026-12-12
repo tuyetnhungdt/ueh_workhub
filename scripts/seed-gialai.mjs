@@ -119,28 +119,22 @@ add('gl_surveys', { code: 'B5', dataTitle: 'Dữ liệu Sở Nông nghiệp & M�
 add('gl_surveys', { code: 'C1', dataTitle: 'Phân tích tỷ trọng ngành – mô hình Portfolio Risk Management', source: 'Nhóm tư vấn UEH', dataType: '', status: 'Đang tổng hợp', note: 'Bảng tính 1 sheet "Portfolio_Risk_Model".', reportedContent: 'Mô hình phân tích tỷ trọng ngành và rủi ro danh mục (bảng tính của nhóm tư vấn).' }, [re('Phan_tich_ty_trong_nganh_Portfolio_Risk_Management\\.xlsx$')])
 
 // ---- SOẠN THẢO & BIÊN TẬP ĐỀ ÁN ----
-add('gl_drafts', { versionCode: 'Đề cương', docTitle: 'Đề cương nội dung Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai', docType: 'Đề cương chi tiết', status: 'Bản thảo' }, [re('Dự thảo Đề án/Đề cương nội dung')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Draft', docTitle: 'Draft Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai (bản soạn trước Lần 1)', docType: 'Dự thảo Đề án', status: 'Bản thảo' }, [re('Dự thảo Đề án/Draft_Đề án')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo (Lần 1) Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai – tài liệu phục vụ hội thảo và lấy ý kiến', docType: 'Dự thảo Đề án', status: 'Đang phản biện',
-  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026. Xem "Bảng tổng hợp góp ý" và "Tổng hợp góp ý trọng tâm & phương án tiếp thu, giải trình" (06/12/2026).' },
-  [re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.docx$'), re('Văn bản trao đổi UEH - Gia Lai/Dự thảo_Đề án'), re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'V11', docTitle: 'Dự thảo Điều lệ Quỹ ĐTMH tỉnh Gia Lai (khung chuyển từ Điều lệ TP.HCM V11)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Bản thảo' }, [re('Du_thao_Dieu_le_Quy_DTMH_tinh_Gia_Lai_tu_TPHCM_V11')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Hoàn chỉnh', docTitle: 'Dự thảo Điều lệ Quỹ ĐTMH tỉnh Gia Lai – bản hoàn chỉnh (bản sạch và bản highlight)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Bản thảo' }, [re('Du_thao_Dieu_le_Quy_DTMH_tinh_Gia_Lai_Hoan_chinh_')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Điều lệ Công ty cổ phần Quỹ ĐTMH tỉnh Gia Lai (Lần 1, update)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Đang phản biện' },
-  [re('Gia Lai/Dự thảo điều lệ .{3} ĐTMH Gia Lai - update\\.docx$'), re('^Dự thảo_Điều lệ Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Slide', docTitle: 'Báo cáo dự thảo Đề án (Lần 1) – slide trình bày hội thảo', docType: 'Slide & báo cáo hội thảo', status: 'Đang phản biện' },
-  [re('^Báo cáo dự thảo đề án lần 1\\.'), re('Gia Lai/UEH_De_an_Quy_DTMH_Gia_Lai\\.pdf$'), re('^output/UEH_De_an_Quy_DTMH_Gia_Lai\\.'), re('^Slide đề án Quỹ ĐTMH Gia Lai_góp ý')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Tham luận', docTitle: 'Bài tham luận và slide tại Hội thảo khoa học "Thúc đẩy đổi mới sáng tạo trong doanh nghiệp Gia Lai" (23/10/2026)', docType: 'Slide & báo cáo hội thảo', status: 'Bản hoàn thiện' },
+// Mỗi sản phẩm chính = 1 bản ghi (đặt tên theo file cuối); các bản nháp, bước trung gian chỉ là file đính kèm trong bản ghi đó.
+add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Đề án', status: 'Đang phản biện',
+  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 và trình bày tại hội thảo 15/12/2026. Xem mục "Góp ý của Sở, Ban, Ngành". Các bước soạn trước đó (đề cương nội dung, bản draft) lưu kèm ở file đính kèm.' },
+  [re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.docx$'), re('Văn bản trao đổi UEH - Gia Lai/Dự thảo_Đề án'), re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$'), re('Dự thảo Đề án/Đề cương nội dung'), re('Dự thảo Đề án/Draft_Đề án')], { dateFromFiles: true })
+add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Điều lệ Công ty cổ phần Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Đang phản biện',
+  reviewFeedback: 'Gửi cùng Đề án để các sở, ngành góp ý. Các bước soạn trước đó (khung chuyển từ Điều lệ TP.HCM V11, bản hoàn chỉnh sạch/highlight) lưu kèm ở file đính kèm.' },
+  [re('Gia Lai/Dự thảo điều lệ .{3} ĐTMH Gia Lai - update\\.docx$'), re('^Dự thảo_Điều lệ Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$'), re('Du_thao_Dieu_le_Quy_DTMH_tinh_Gia_Lai_tu_TPHCM_V11'), re('Du_thao_Dieu_le_Quy_DTMH_tinh_Gia_Lai_Hoan_chinh_')], { dateFromFiles: true })
+add('gl_drafts', { versionCode: '15/12/2026', docTitle: 'Slide báo cáo Dự thảo Đề án tại Hội thảo lấy ý kiến ngày 15/12/2026', docType: 'Slide & báo cáo hội thảo', status: 'Đang phản biện',
+  reviewFeedback: 'Gồm bộ slide đầy đủ (bản PDF/PowerPoint), bản slide đã chạy thử có góp ý, và báo cáo chỉnh sửa slide theo ý kiến tiếp thu. Các bản slide trước chỉ là bước trung gian.' },
+  [re('^Báo cáo dự thảo đề án lần 1\\.'), re('Gia Lai/UEH_De_an_Quy_DTMH_Gia_Lai\\.pdf$'), re('^output/UEH_De_an_Quy_DTMH_Gia_Lai\\.'), re('^Slide đề án Quỹ ĐTMH Gia Lai_góp ý'), re('^output/Bao_cao_chinh_sua_Slide_theo_gop_y')], { dateFromFiles: true })
+add('gl_drafts', { versionCode: '23/10/2026', docTitle: 'Bài tham luận và slide tại Hội thảo khoa học "Thúc đẩy đổi mới sáng tạo trong doanh nghiệp Gia Lai" (23/10/2026)', docType: 'Slide & báo cáo hội thảo', status: 'Bản hoàn thiện' },
   [re('UEH_Bài tham luận_Quỹ đầu tư mạo hiểm Gia Lai'), re('^UEH_Slides_Tham luận tại Gia Lai')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Phát biểu', docTitle: 'Bài phát biểu của lãnh đạo UEH tại Hội thảo lấy ý kiến Dự thảo Đề án', docType: 'Slide & báo cáo hội thảo', status: 'Bản hoàn thiện' }, [re('^Bài phát biểu hội thảo Quỹ ĐTMH\\.docx$'), re('^UEH_Phát biểu\\.docx$')], { dateFromFiles: true })
+add('gl_drafts', { versionCode: '15/12/2026', docTitle: 'Bài phát biểu của lãnh đạo UEH tại Hội thảo lấy ý kiến Dự thảo Đề án', docType: 'Slide & báo cáo hội thảo', status: 'Bản hoàn thiện' }, [re('^Bài phát biểu hội thảo Quỹ ĐTMH\\.docx$'), re('^UEH_Phát biểu\\.docx$')], { dateFromFiles: true })
 add('gl_drafts', { versionCode: '06/12/2026', docTitle: 'Tổng hợp góp ý trọng tâm và phương án tiếp thu, giải trình', docType: 'Tổng hợp góp ý & giải trình', status: 'Đang phản biện',
-  reviewFeedback: '08 đơn vị có góp ý cụ thể; 09 đơn vị thống nhất với dự thảo; một nhóm đơn vị chưa có văn bản phản hồi. Các kết luận tiếp thu/giải trình là phương án đề xuất để thảo luận tại hội thảo.' },
-  [re('Tóm tắt góp ý cốt lõi và giải trình'), re('Tong_hop_gop_y_cot_loi_va_tiep_thu')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Thống kê', docTitle: 'Thống kê ý kiến phản hồi của các cơ quan, đơn vị (tài liệu thảo luận hội thảo)', docType: 'Tổng hợp góp ý & giải trình', status: 'Bản hoàn thiện' }, [re('Thong_ke_tinh_hinh_gop_y')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Đối chiếu', docTitle: 'Đối chiếu & phản hồi góp ý của Hội Doanh nhân trẻ tỉnh Gia Lai (CV 36/CV-DNTGL)', docType: 'Tổng hợp góp ý & giải trình', status: 'Bản hoàn thiện' }, [re('Doi_chieu_gop_y_Hoi_Doanh_nhan_tre')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Slide theo góp ý', docTitle: 'Báo cáo chỉnh sửa slide theo ý kiến tiếp thu và danh mục tiếp thu chỉnh sửa Đề án, Điều lệ', docType: 'Tổng hợp góp ý & giải trình', status: 'Đang phản biện' },
-  [re('^output/Bao_cao_chinh_sua_Slide_theo_gop_y'), re('^output/Danh_muc_tiep_thu')], { dateFromFiles: true })
-add('gl_drafts', { versionCode: 'Ghi chú', docTitle: 'Ghi chú giải trình và điểm nhấn Đề án (chuẩn bị trao đổi với Sở KH&CN ngày 22/11/2026)', docType: 'Tổng hợp góp ý & giải trình', status: 'Bản thảo' }, [re('Ghi chú nội bộ - Đề án')], { dateFromFiles: true })
+  reviewFeedback: '08 đơn vị có góp ý cụ thể; 09 đơn vị thống nhất với dự thảo; 08 đơn vị chưa có văn bản phản hồi. Các kết luận tiếp thu/giải trình là phương án đề xuất để thảo luận tại hội thảo. File đính kèm gồm bản tổng hợp chính, bảng thống kê phản hồi, đối chiếu góp ý Hội DNT, danh mục tiếp thu chỉnh sửa và ghi chú nội bộ chuẩn bị.' },
+  [re('Tóm tắt góp ý cốt lõi và giải trình'), re('Tong_hop_gop_y_cot_loi_va_tiep_thu'), re('Thong_ke_tinh_hinh_gop_y'), re('Doi_chieu_gop_y_Hoi_Doanh_nhan_tre'), re('^output/Danh_muc_tiep_thu'), re('Ghi chú nội bộ - Đề án')], { dateFromFiles: true })
 
 // ---- LỊCH LÀM VIỆC & HỘI THẢO ----
 add('gl_meetings', { meetingTitle: 'Trao đổi về Đề án Quỹ ĐTMH Gia Lai với HCM VIF', kind: 'Họp / trao đổi', chair: 'Nhóm tư vấn UEH', meetingDate: '2026-11-12T10:30', location: 'SIHUB, 123 Trương Định, phường Xuân Hòa, TP.HCM',
@@ -413,3 +407,9 @@ const rows = records.map((r) => {
 })
 for (let i = 0; i < rows.length; i += 50) { const { error } = await sb.from('records').upsert(rows.slice(i, i + 50), { onConflict: 'kind,id' }); if (error) die('Không lưu được bản ghi: ' + error.message) }
 console.log(`✔ Đã lưu ${rows.length} bản ghi phân hệ.`)
+{ // dọn bản ghi cũ của dự án không còn trong danh sách (do gộp/đổi thứ tự)
+  const keep = new Set(rows.map((r) => r.id))
+  const { data: all2 } = await sb.from('records').select('id').eq('kind', 'items').like('id', PID + '_%')
+  const stale = (all2 || []).map((x) => x.id).filter((id) => !keep.has(id))
+  if (stale.length) { const r = await sb.from('records').delete().eq('kind', 'items').in('id', stale); console.log(r.error ? 'Không dọn được: ' + r.error.message : `✔ Đã dọn ${stale.length} bản ghi cũ.`) }
+}
