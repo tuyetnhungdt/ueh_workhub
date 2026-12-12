@@ -10,7 +10,7 @@ import ProjectMembers from './ProjectMembers.jsx'
 import { PROJECT_TEMPLATES } from '../modules/moduleCatalog.js'
 import { getDefaultRolePermissions } from '../data/rbac.js'
 
-const COLORS = ['#03616a', '#d4712f', '#2563eb', '#7c3aed', '#16a34a', '#db2777', '#0891b2', '#ca8a04']
+const COLORS = ['#03616a', '#d4712f']
 
 export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
   const { state, me, createProject, updateProject, deleteProject, saveCategories } = useStore()
@@ -88,7 +88,7 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
       footer={
         <>
           {project && (
-            <button
+            <button title="Xóa dự án" aria-label="Xóa dự án"
               className="btn danger"
               style={{ marginRight: 'auto' }}
               onClick={() => {
@@ -100,7 +100,6 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
               }}
             >
               <L.Trash2 size={15} />
-              Xóa dự án
             </button>
           )}
           <button className="btn ghost" onClick={onClose}>

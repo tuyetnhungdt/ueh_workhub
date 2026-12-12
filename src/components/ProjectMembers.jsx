@@ -50,7 +50,7 @@ export default function ProjectMembers({ p, isMgr, onOpenPermissions }) {
                       <span className="badge" style={{ background: roleCfg.bg, color: roleCfg.color }}>{roleCfg.viName || roleCfg.name || m.role}</span>
                     )}
                   </td>
-                  {isMgr && <td style={{ textAlign: 'right' }}>{u.id !== me.id && <button type="button" className="btn sm danger" onClick={() => confirm(`Xóa ${u.name} khỏi dự án?`) && removeMember(p.id, u.id)}>Xóa</button>}</td>}
+                  {isMgr && <td style={{ textAlign: 'right' }}>{u.id !== me.id && <button type="button" className="btn sm danger" title="Xóa khỏi dự án" aria-label="Xóa khỏi dự án" onClick={() => confirm(`Xóa ${u.name} khỏi dự án?`) && removeMember(p.id, u.id)}><L.Trash2 size={14} /></button>}</td>}
                 </tr>
               )
             })}
