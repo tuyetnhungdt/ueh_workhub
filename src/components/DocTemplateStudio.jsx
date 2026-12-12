@@ -1,3 +1,4 @@
+import { titled } from '../modules/schema.js'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
@@ -296,7 +297,7 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
             <span className="small faint" style={{ fontWeight: 600 }}>Lấy dữ liệu từ:</span>
             <select className="select sm" style={{ minWidth: 260 }} value={selectedSourceId} onChange={(e) => changeSource(e.target.value)}>
               <optgroup label="Chuyến công tác giảng viên">
-                {trips.map((t) => <option key={t.id} value={t.id}>{t.lecturer} – {t.course} ({t.teachFrom?.slice(5) || 'HK2'})</option>)}
+                {trips.map((t) => <option key={t.id} value={t.id}>{titled(t.lecturer)} – {t.course} ({t.teachFrom?.slice(5) || 'HK2'})</option>)}
               </optgroup>
               <optgroup label="Hồ sơ giảng viên">
                 {lecturers.map((l) => <option key={l.id} value={l.id}>{l.fullName} ({l.side || 'Rennes'})</option>)}

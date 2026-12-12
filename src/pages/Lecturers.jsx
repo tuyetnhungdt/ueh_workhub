@@ -8,7 +8,7 @@ import { ItemForm, FilePreview, Pill, money, newItem } from '../modules/Workspac
 import { openFile, isPdf, isImage, uploadFile, removeFile, fmtSize, docSource, isOffice } from '../modules/io.js'
 import { lecturerDocs, docKind } from '../modules/links.js'
 import { DOC_COLS, docStatus, PAY_ROW } from '../modules/tripFlow.js'
-import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil } from '../lib/utils.js'
+import { cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, personName } from '../lib/utils.js'
 
 const M = MODULE.lecturers
 const COLORS = ['#0b7480', '#d4712f', '#7c3aed', '#2563eb', '#16a34a', '#db2777', '#ca8a04', '#64748b']
@@ -17,19 +17,7 @@ const fmtDT = (s) => (s ? `${fmtDate(s.slice(0, 10))} ${s.slice(11, 16)}` : '—
 const eur = (n) => '€ ' + (+n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
 const hoursOf = (s) => { if (!s.start || !s.end) return 0; const [a, b] = s.start.split(':').map(Number); const [c, d] = s.end.split(':').map(Number); return (c * 60 + d - a * 60 - b) / 60 }
 
-function formatLecturerNameWithTitle(l) {
-  if (!l) return ''
-  const name = (l.fullName || '').trim()
-  if (/^(Prof\.|Dr\.|TS\.|ThS\.|PGS\.|GS\.)/i.test(name)) {
-    return name
-  }
-  const title = (l.academicTitle || l.degree || '').trim()
-  if (title.includes('GS') || title.includes('Giáo sư')) return `GS. ${name}`
-  if (title.includes('PGS') || title.includes('Phó Giáo sư')) return `PGS. ${name}`
-  if (title.includes('Tiến sĩ') || title.includes('TS')) return `TS. ${name}`
-  if (title.includes('Thạc sĩ') || title.includes('ThS')) return `ThS. ${name}`
-  return name
-}
+const formatLecturerNameWithTitle = (l) => personName(l)
 
 /* Bộ lọc & chọn giảng viên trực tiếp tại tiêu đề tên giảng viên */
 function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
@@ -96,7 +84,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
         title="Bấm để tìm kiếm hoặc đổi hồ sơ giảng viên khác (66 GV)"
       >
         <h2 style={{ fontSize: 20, margin: 0, color: '#10282b', fontWeight: 700, letterSpacing: '-0.01em' }}>
-          {curLec?.fullName || 'Chọn giảng viên'}
+          {curLec ? personName(curLec) : 'Chọn giảng viên'}
         </h2>
         <L.ChevronDown
           size={18}
@@ -229,7 +217,7 @@ function LecturerHeaderPicker({ curLec, lecs, onSelect }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="row between" style={{ gap: 4, alignItems: 'center' }}>
                       <b style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {lec.fullName}
+                        {personName(lec)}
                       </b>
                       <span
                         className="badge"

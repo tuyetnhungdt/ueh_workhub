@@ -3,7 +3,7 @@
 // Đọc dữ liệu từ các bản ghi đã nhập; không có số liệu nào được viết cứng trong file này.
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
-import { cx, fmtDate, todayStr, toISODate, daysUntil } from '../lib/utils.js'
+import { cx, fmtDate, todayStr, toISODate, daysUntil, personName } from '../lib/utils.js'
 import { openFile } from './io.js'
 import { Modal, Avatar } from '../components/ui.jsx'
 
@@ -287,7 +287,7 @@ function Team({ rows, onOpen }) {
                 <div className="wc-head">
                   <Avatar user={{ name: (r.fullName || '?').replace(/^(PGS\.TS\.|TS\.|ThS\.|GS\.)\s*/, ''), color: g.color }} size={38} />
                   <div className="grow" style={{ minWidth: 0 }}>
-                    <b className="wc-title">{r.fullName}</b>
+                    <b className="wc-title">{personName(r)}</b>
                     <div className="wc-sub">{r.role}</div>
                   </div>
                 </div>

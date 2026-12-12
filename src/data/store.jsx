@@ -1,3 +1,4 @@
+import { setPeople, titled } from '../modules/schema.js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { buildSeed, SEED_V } from './seed.js'
 import { isRennesProject, applyMerges } from '../modules/ops.js'
@@ -254,6 +255,7 @@ function stampItem(old, rec, at) {
 
 export function StoreProvider({ children }) {
   const [state, setState] = useState(null)
+  useMemo(() => setPeople(state?.items), [state?.items])
   const [error, setError] = useState(null)
   const [meId, setMeId] = useState(() => (MODE === 'demo' ? localStorage.getItem(LS_USER) : null))
   const [authReady, setAuthReady] = useState(MODE === 'demo')
@@ -664,8 +666,8 @@ export function StoreProvider({ children }) {
                 id: rid,
                 projectId,
                 type: 'grade_reminder',
-                title: `Nhắc hạn nộp bảng điểm học phần ${lec.courses || 'chuyên ngành'} - GV ${lec.fullName}`,
-                triggerReason: `Học phần do GV ${lec.fullName} phụ trách hiện ở trạng thái "Chưa gửi điểm". Cần gửi email nhắc nộp điểm chính thức.`,
+                title: `Nhắc hạn nộp bảng điểm học phần ${lec.courses || 'chuyên ngành'} - ${titled(lec.fullName)}`,
+                triggerReason: `Học phần do ${titled(lec.fullName)} phụ trách hiện ở trạng thái "Chưa gửi điểm". Cần gửi email nhắc nộp điểm chính thức.`,
                 targetLecturer: lec.fullName,
                 lecturerEmail: lec.email || 'lecturer@univ-rennes.fr',
                 courseName: lec.courses || 'Học phần Rennes',
@@ -699,8 +701,8 @@ export function StoreProvider({ children }) {
                 id: rid,
                 projectId,
                 type: 'flight_pickup_reminder',
-                title: `Xác nhận chuyến bay & xe đón tiễn GV ${trip.lecturer}`,
-                triggerReason: `Chuyến bay ${trip.outFlight || 'đến TP.HCM'} của GV ${trip.lecturer} sắp diễn ra. Cần gửi email xác nhận xe đón tiễn tại sân bay và khách sạn.`,
+                title: `Xác nhận chuyến bay & xe đón tiễn ${titled(trip.lecturer)}`,
+                triggerReason: `Chuyến bay ${trip.outFlight || 'đến TP.HCM'} của ${titled(trip.lecturer)} sắp diễn ra. Cần gửi email xác nhận xe đón tiễn tại sân bay và khách sạn.`,
                 targetLecturer: trip.lecturer,
                 lecturerEmail: 'franck.martin@univ-rennes.fr',
                 courseName: trip.course || 'Học phần giảng dạy',
@@ -714,7 +716,7 @@ export function StoreProvider({ children }) {
                   to: 'franck.martin@univ-rennes.fr',
                   cc: 'thanhtung@ueh.demo',
                   bcc: '',
-                  subject: `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay Tân Sơn Nhất & Khách sạn - GV ${trip.lecturer}`,
+                  subject: `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay Tân Sơn Nhất & Khách sạn - ${titled(trip.lecturer)}`,
                 },
               },
             })

@@ -1,3 +1,4 @@
+import { titled } from './schema.js'
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
@@ -40,7 +41,7 @@ export function TripCards({ rows, onOpen, project, lecturers = [] }) {
     return (
       <div className="card trip" onClick={() => onOpen(r)}>
         <div className="row between" style={{ alignItems: 'flex-start', gap: 8 }}>
-          <div style={{ minWidth: 0 }}><b style={{ fontSize: 15 }}>{r.lecturer}</b><div className="small muted">{r.course}</div></div>
+          <div style={{ minWidth: 0 }}><b style={{ fontSize: 15 }}>{titled(r.lecturer)}</b><div className="small muted">{r.course}</div></div>
           <Pill v={r.status === 'Đã xác nhận' ? 'Đã đặt xong' : r.status} />
         </div>
         {!info.cancelled && (
@@ -89,7 +90,7 @@ export function TripCards({ rows, onOpen, project, lecturers = [] }) {
               <L.UsersRound size={17} color="var(--orange-600)" />
               <b>{g.title}</b>
               <span className="chip">{g.trips.length} giảng viên</span>
-              <span className="small muted">{g.trips.map((t) => t.lecturer).join(' · ')}</span>
+              <span className="small muted">{g.trips.map((t) => titled(t.lecturer)).join(' · ')}</span>
             </div>
           )}
           <div className="trip-grid">{g.trips.map((r) => <Card key={r.id} r={r} />)}</div>
@@ -146,7 +147,7 @@ export function DocMatrix({ rows, onOpen, lecturers = [] }) {
             const miss = DOC_COLS.filter((c) => ['missing', 'stale'].includes(row.ds[c.k].state)).length
             return (
               <tr key={row.t.id} className={cx(w.to && w.to < today && 'done-row')}>
-                <td><button type="button" className="linkbtn" style={{ fontSize: 13.5, textDecoration: 'none', color: 'var(--text)' }} onClick={() => onOpen(row.t)}>{row.t.lecturer}</button><div className="small muted">{ddmm(w.from)} – {ddmm(w.to)}{soon && miss ? <span style={{ color: 'var(--danger)', fontWeight: 600 }}> · sắp tới, thiếu {miss}</span> : ''}</div></td>
+                <td><button type="button" className="linkbtn" style={{ fontSize: 13.5, textDecoration: 'none', color: 'var(--text)' }} onClick={() => onOpen(row.t)}>{titled(row.t.lecturer)}</button><div className="small muted">{ddmm(w.from)} – {ddmm(w.to)}{soon && miss ? <span style={{ color: 'var(--danger)', fontWeight: 600 }}> · sắp tới, thiếu {miss}</span> : ''}</div></td>
                 {DOC_COLS.map((c) => <td key={c.k} data-l={c.label} onClick={() => onOpen(row.t)} style={{ cursor: 'pointer' }}>{cell(c, row.ds[c.k])}</td>)}
                 <td><button type="button" className="btn sm" disabled={busy === row.t.id} onClick={() => download(row)}>{busy === row.t.id ? <L.Loader2 size={13} className="fp-rot" /> : <L.FileArchive size={13} />}.zip</button></td>
               </tr>
@@ -216,7 +217,7 @@ export function WhoWhere({ rows, onOpen, sessions = [] }) {
           <button type="button" className="iconbtn" onClick={() => setOff(off + 1)} aria-label="Tháng sau"><L.ChevronRight size={16} /></button>
           {off !== 0 && <button type="button" className="btn sm" onClick={() => setOff(0)}>Tháng này</button>}
         </div>
-        <div className="ww-now">{here.length ? <>Hôm nay ở Việt Nam: {here.map((x) => <button key={x.t.id} type="button" onClick={() => onOpen(x.t)}>{x.t.lecturer}</button>)}</> : 'Hôm nay không có giảng viên nào ở Việt Nam'}</div>
+        <div className="ww-now">{here.length ? <>Hôm nay ở Việt Nam: {here.map((x) => <button key={x.t.id} type="button" onClick={() => onOpen(x.t)}>{titled(x.t.lecturer)}</button>)}</> : 'Hôm nay không có giảng viên nào ở Việt Nam'}</div>
       </div>
       {list.length ? (
         <div className="ww-scroll">
@@ -229,7 +230,7 @@ export function WhoWhere({ rows, onOpen, sessions = [] }) {
               const a = from < first ? first : from, b = to > last ? last : to
               return (
                 <button type="button" key={t.id} className="ww-row" onClick={() => onOpen(t)}>
-                  <div className="ww-name"><b>{t.lecturer}</b><small>{ddmm(from)} – {ddmm(to)} · {dayDiff(from, to) + 1} ngày</small></div>
+                  <div className="ww-name"><b>{titled(t.lecturer)}</b><small>{ddmm(from)} – {ddmm(to)} · {dayDiff(from, to) + 1} ngày</small></div>
                   <div className="ww-track">
                     {days.map((d, i) => <span key={d} className={cx('ww-bg', dayCls(d))} style={{ gridColumn: i + 1 }} title={fmtDate(d)} />)}
                     <span className={cx('ww-bar', from < first && 'cutl', to > last && 'cutr', to < today && 'past')} style={{ gridColumn: `${col(a)} / ${col(b) + 1}` }} />

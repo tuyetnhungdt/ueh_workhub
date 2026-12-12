@@ -136,7 +136,7 @@ export default function GiaLaiDashboard({
     {
       id: 'gl_drafts',
       no: 'Card 03',
-      title: 'Soạn thảo & Biên tập Đề án',
+      title: 'Soạn thảo',
       icon: 'BookOpenCheck',
       iconBg: '#e1f1f2',
       iconColor: '#03616a',
@@ -154,7 +154,7 @@ export default function GiaLaiDashboard({
     {
       id: 'gl_meetings',
       no: 'Card 04',
-      title: 'Lịch làm việc & Đoàn công tác',
+      title: 'Lịch làm việc',
       icon: 'CalendarClock',
       iconBg: '#e1f1f2',
       iconColor: '#03616a',
@@ -184,7 +184,7 @@ export default function GiaLaiDashboard({
     {
       id: 'gl_experts',
       no: 'Card 05',
-      title: 'Nhóm Chuyên gia & Phân công Biên soạn',
+      title: 'Nhóm chuyên gia',
       icon: 'UsersRound',
       iconBg: '#fae8ff',
       iconColor: '#c026d3',
@@ -202,7 +202,7 @@ export default function GiaLaiDashboard({
     {
       id: 'gl_finance',
       no: 'Card 06',
-      title: 'Chi phí & Quyết toán Hợp đồng Tư vấn',
+      title: 'Chi phí & Quyết toán',
       icon: 'Calculator',
       iconBg: '#e2f4e9',
       iconColor: '#1e8a4c',
@@ -236,7 +236,7 @@ export default function GiaLaiDashboard({
           gap: 16,
         }}
       >
-        {cards.map((c, index) => {
+        {cards.filter((c) => c.id !== 'gl_surveys').map((c, index) => {
           return (
             <div
               key={c.id}

@@ -133,7 +133,7 @@ export const MODULE_CATALOG = [
     key: 'gl_drafts',
     baseId: 'gl_drafts',
     category: 'venture_fund',
-    defaultTitle: 'Soạn thảo & Biên tập Đề án',
+    defaultTitle: 'Soạn thảo',
     defaultIcon: 'BookOpenCheck',
     defaultDesc: 'Phiên bản đề cương, Dự thảo Đề án v1.0, v6.3, Bản tóm tắt rút gọn, Bản chuẩn format UEH.',
     badgeQuery: 'pendingDrafts',
@@ -142,7 +142,7 @@ export const MODULE_CATALOG = [
     key: 'gl_meetings',
     baseId: 'gl_meetings',
     category: 'venture_fund',
-    defaultTitle: 'Lịch làm việc & Hội thảo Thống nhất',
+    defaultTitle: 'Lịch làm việc',
     defaultIcon: 'CalendarClock',
     defaultDesc: 'Lịch làm việc trực tiếp tại Tỉnh, trao đổi kỹ thuật với Tổ chuyên viên Sở KH&CN, Hội thảo tham vấn chuyên gia.',
     badgeQuery: 'upcomingMeetings',
@@ -160,7 +160,7 @@ export const MODULE_CATALOG = [
     key: 'gl_experts',
     baseId: 'gl_experts',
     category: 'venture_fund',
-    defaultTitle: 'Nhóm Chuyên gia & Phân công Biên soạn',
+    defaultTitle: 'Nhóm chuyên gia',
     defaultIcon: 'UsersRound',
     defaultDesc: 'Danh sách chuyên gia tư vấn UEH, phân công phụ trách phần đề án: Cơ sở pháp lý, Mô hình vận hành quỹ, Cơ chế thoái vốn...',
     badgeQuery: 'pendingExperts',
@@ -178,7 +178,7 @@ export const MODULE_CATALOG = [
     key: 'gl_finance',
     baseId: 'gl_finance',
     category: 'venture_fund',
-    defaultTitle: 'Chi phí & Quyết toán Hợp đồng Tư vấn',
+    defaultTitle: 'Chi phí & Quyết toán',
     defaultIcon: 'Calculator',
     defaultDesc: 'Tạm ứng, thù lao viết chuyên đề, công tác phí khảo sát, hồ sơ thanh quyết toán với Sở KH&CN.',
     badgeQuery: 'pendingExpenses',
@@ -283,7 +283,8 @@ export const PROJECT_TEMPLATES = {
 }
 
 // Tên cũ đã lưu trong cài đặt dự án → coi như chưa đặt tên riêng, dùng tên mặc định mới
-export const savedTitle = (t) => (t === 'Hộp thư sinh viên' ? '' : t)
+const OLD_TITLES = ['Lịch làm việc & Hội thảo', 'Lịch làm việc & Hội thảo Thống nhất', 'Hộp thư sinh viên', 'Văn bản & Thư viện Pháp lý', 'Soạn thảo & Biên tập Đề án', 'Lịch làm việc & Đoàn công tác', 'Nhóm Chuyên gia & Phân công Biên soạn', 'Chi phí & Quyết toán Hợp đồng Tư vấn']
+export const savedTitle = (t) => (OLD_TITLES.includes(t) ? '' : t)
 
 /**
  * Trả về danh sách phân hệ được cấu hình cho một dự án cụ thể.
@@ -310,7 +311,7 @@ export function getProjectConfiguredModules(project) {
   // Lưu ý: module 'grades' đã được tích hợp toàn diện vào mục 04 'exams' (Khảo thí & điểm)
   // nên không hiển thị riêng lẻ trên sidebar của chương trình đào tạo
   const enabledConfigs = configList
-    .filter((c) => c.isEnabled !== false && c.moduleKey !== 'grades' && c.moduleKey !== 'gl_legal_lib') // Thư viện pháp lý đã bỏ (12/2026)
+    .filter((c) => c.isEnabled !== false && c.moduleKey !== 'grades' && c.moduleKey !== 'gl_legal_lib' && c.moduleKey !== 'gl_surveys') // Đã bỏ: Thư viện pháp lý; Khảo sát (chỉ là 1 công việc)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
 
   // Map sang schema module đầy đủ

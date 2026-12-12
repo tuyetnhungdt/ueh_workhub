@@ -1,3 +1,4 @@
+import { titled } from './schema.js'
 /**
  * Thư viện Mẫu Email Thông báo & Nhắc việc Hành chính
  * Chuẩn hóa nhận diện Khoa Tài chính UEH, hỗ trợ song ngữ (Anh - Việt)
@@ -166,7 +167,7 @@ export const EMAIL_TEMPLATES = {
       coordinatorName = 'Võ Thanh Tùng',
       coordinatorPhone = '(+84) 903 123 456',
     }) {
-      const subject = `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay & Khách sạn - GV ${lecturerName}`
+      const subject = `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay & Khách sạn - ${titled(lecturerName)}`
       const html = `
 <!DOCTYPE html>
 <html>

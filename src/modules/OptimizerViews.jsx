@@ -1,3 +1,4 @@
+import { titled } from './schema.js'
 import { Fragment, useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { useUI } from '../App.jsx'
@@ -179,7 +180,7 @@ export function PairingOptimizer({ project, items, onOpenTrip, onCreateTrip }) {
             <div className="opt-slot-head">
               <div style={{ minWidth: 0 }}>
                 <div className="row wrap" style={{ gap: 8 }}>
-                  <b style={{ fontSize: 15 }}>{s.lecturer}</b>
+                  <b style={{ fontSize: 15 }}>{titled(s.lecturer)}</b>
                   <span className={'opt-kind opt-kind-' + s.kind}>{s.kind === 'trip' ? 'Đoàn công tác' : 'Chưa có đoàn'}</span>
                   <span className="small muted">{fmtD(s.from)} – {fmtDY(s.to)}</span>
                 </div>
@@ -292,7 +293,7 @@ export function ExpensesByTrip({ project, items, onOpenExpense }) {
             {rows.map(({ t, fin }) => (
               <Fragment key={t.id}>
                 <tr className="clickable" onClick={() => setOpen({ ...open, [t.id]: !open[t.id] })}>
-                  <td className="opt-exp-trip"><b className="ellipsis">{t.lecturer}</b><div className="small muted ellipsis">{fmtD(t.teachFrom)}–{fmtDY(t.teachTo)} · {t.course}</div></td>
+                  <td className="opt-exp-trip"><b className="ellipsis">{titled(t.lecturer)}</b><div className="small muted ellipsis">{fmtD(t.teachFrom)}–{fmtDY(t.teachTo)} · {t.course}</div></td>
                   <td className="num" data-l="Dự toán">{m1(fin.budgetTotal)}</td><td className="num" data-l="Vé">{m1(fin.actual.ticket)}</td><td className="num" data-l="KS">{m1(fin.actual.hotel)}</td><td className="num" data-l="Thù lao">{m1(fin.actual.fee)}</td>
                   <td className="num" data-l="Thực chi"><b>{m1(fin.actualTotal)}</b>{foreignText(fin) && <div className="small muted">{foreignText(fin)}</div>}</td>
                   <td data-l="Chênh" className={'num ' + (fin.actualTotal > fin.budgetTotal ? 'over' : 'under')}>{m1(fin.actualTotal - fin.budgetTotal)}</td>

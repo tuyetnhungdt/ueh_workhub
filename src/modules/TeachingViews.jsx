@@ -1,3 +1,4 @@
+import { titled } from './schema.js'
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { useUI } from '../App.jsx'
@@ -139,7 +140,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
                 <button key={t.id} type="button" className={'cov-row ' + state} onClick={() => onOpen(t)}>
                   <div className="cov-trip">
                     <span><b>{fmtD(w.from)} – {fmtD(w.to)}</b>{state === 'now' && <em>Đang ở UEH</em>}</span>
-                    <span className="cov-lec">{t.lecturer}</span>
+                    <span className="cov-lec">{titled(t.lecturer)}</span>
                     <small title={t.course}>{t.course}</small>
                   </div>
                   {COHORTS.map((co) => {
@@ -183,7 +184,7 @@ export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
                   <td className="nowrap">{p.from ? `${fmtD(p.from)} – ${fmtDY(p.to)}` : <span className="muted">{p.when}</span>}</td>
                   <td data-l="Học phần">{p.course}</td>
                   <td data-l="Khóa">{p.cohorts.join(', ')}</td>
-                  <td data-l="GV">{p.lecturer || <span className="muted">chưa phân công</span>}</td>
+                  <td data-l="GV">{titled(p.lecturer) || <span className="muted">chưa phân công</span>}</td>
                   <td className={'small' + (p.pair ? '' : ' m-hide')} data-l="Ghép">{p.pair || <span className="faint">—</span>}</td>
                   <td>{onCreateTrip && p.lecturer && <button type="button" className="btn sm" onClick={() => onCreateTrip(p)}><L.Plus size={13} />Tạo đoàn</button>}</td>
                 </tr>

@@ -1,5 +1,6 @@
 // Các bảng tra cứu dựng từ file gốc trong thư mục hồ sơ Rennes (chỉ đọc):
 // kế hoạch giảng dạy 2026–2027, đối chiếu chương trình đào tạo K50–K52, Thu – Chi Đề án.
+import { titled } from './schema.js'
 import { Fragment, useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { TEACHING_PLAN_2627, THU_CHI, CTDT_K50_K52 } from '../data/rennesPlan.js'
@@ -213,7 +214,7 @@ export function ThuChiView() {
           <tbody>
             {teach.map((t, i) => (
               <tr key={i}>
-                <td>{t.course}</td><td>{t.lecturer}</td><td className="small">{t.period}</td>
+                <td>{t.course}</td><td>{titled(t.lecturer)}</td><td className="small">{t.period}</td>
                 <td className="num">{tline(t, 'Thu') ? amt(tline(t, 'Thu')) : <span className="faint">—</span>}</td>
                 <td className="num">{tline(t, 'Chi') ? amt(tline(t, 'Chi')) : <span className="faint">—</span>}</td>
                 <td className="small">{t.fund}</td>

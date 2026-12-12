@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { CURRICULUM_COURSES, LECTURERS_ALL, GRADE_CONVERSION_POLICIES } from '../data/rennesData.js'
-import { normalize, cx } from '../lib/utils.js'
+import { normalize, cx, personName } from '../lib/utils.js'
 import { useToast, Modal } from './ui.jsx'
 import { toCSV, download } from '../modules/io.js'
 import Lecturers, { Schedule } from '../pages/Lecturers.jsx'
@@ -562,7 +562,7 @@ export default function CurriculumView({
                               {l.fullName.trim().split(' ').pop().slice(0, 2).toUpperCase()}
                             </span>
                             <div>
-                              <b style={{ color: '#10282b', fontSize: 13.5 }}>{l.fullName}</b>
+                              <b style={{ color: '#10282b', fontSize: 13.5 }}>{personName(l)}</b>
                               <div className="row" style={{ gap: 6, marginTop: 2, alignItems: 'center' }}>
                                 <span
                                   className="badge"
@@ -689,14 +689,14 @@ export default function CurriculumView({
       {/* ================= MODAL: CHI TIẾT GIẢNG VIÊN & HỢP ĐỒNG ================= */}
       {selectedLecturer && (
         <Modal
-          title={`Hồ sơ giảng viên: ${selectedLecturer.fullName}`}
+          title={`Hồ sơ giảng viên: ${personName(selectedLecturer)}`}
           onClose={() => setSelectedLecturer(null)}
           width={640}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="row between" style={{ background: '#f7fafa', padding: '12px 14px', borderRadius: 10, border: '1px solid var(--border)' }}>
               <div>
-                <b style={{ fontSize: 16 }}>{selectedLecturer.fullName}</b>
+                <b style={{ fontSize: 16 }}>{personName(selectedLecturer)}</b>
                 <div className="small muted">{selectedLecturer.degree} · Đơn vị: {selectedLecturer.side === 'Rennes' ? 'Đại học Rennes (Pháp)' : 'UEH'}</div>
               </div>
               <span

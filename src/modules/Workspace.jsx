@@ -1,3 +1,4 @@
+import { titled } from './schema.js'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
@@ -31,7 +32,7 @@ import { missingFields, docStatus, DOC_COLS, PAY_ROW, docName } from './tripFlow
 import { TripStagePanel, TripFinancePanel, ExpenseFlowPanel, TransferPanel, SessionVersionBox, FormTools } from './FlowPanels.jsx'
 import { TripCards, DocMatrix, WhoWhere } from './TripViews.jsx'
 import { mailParties, parseEml, parsePasted, toCSV, parseCSV, download, normDate, uploadFile, openFile, removeFile, fmtSize, fileUrl, isPdf, isImage } from './io.js'
-import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS } from '../lib/utils.js'
+import { sameData, cx, fmtDate, initials, normalize, toISODate, todayStr, daysUntil, timeAgo, addDays, isOverdue, taskTitle, STATUS, personName } from '../lib/utils.js'
 import { setWhere } from '../lib/where.js'
 import ZaloApply from './ZaloApply.jsx'
 
@@ -90,7 +91,8 @@ function GroupRow({ span, title, sub }) {
 }
 
 function Cell({ m, f, r, users }) {
-  const v = valueOf(m, r, f.k)
+  const raw = valueOf(m, r, f.k)
+  const v = f.k === 'fullName' && r.academicTitle ? personName(r) : ['lecturer', 'grader', 'chair'].includes(f.k) && typeof raw === 'string' ? titled(raw) : raw
   if (v && m?.id === 'gl_legal_lib' && f.type === 'select') return v
   if (v === '' || v == null || (Array.isArray(v) && !v.length)) {
     if (['docs', 'gl_docs', 'gl_drafts'].includes(m?.id) && f.k === 'note' && (r.docComments || []).length > 0) {
@@ -707,7 +709,7 @@ export function expenseTripGroups(rows, items = [], withEmptyTrips = false) {
       const when = t.teachFrom ? `${fmtDate(t.teachFrom).slice(0, 5)} – ${fmtDate(t.teachTo || t.teachFrom)}` : ''
       return {
         key: t.id, kind: 'trip',
-        title: `${t.teachFrom ? `Đợt ${fmtDate(t.teachFrom).slice(3)} · ` : ''}${t.lecturer || 'Giảng viên'}${many ? ` (đợt ${nthOf[t.lecturer]}/${totalOf[t.lecturer]})` : ''}`,
+        title: `${t.teachFrom ? `Đợt ${fmtDate(t.teachFrom).slice(3)} · ` : ''}${titled(t.lecturer) || 'Giảng viên'}${many ? ` (đợt ${nthOf[t.lecturer]}/${totalOf[t.lecturer]})` : ''}`,
         sub: [t.course, when].filter(Boolean).join(' · '),
         rows: rows.filter((r) => r.tripId === t.id),
       }
@@ -964,7 +966,7 @@ function ExamCard({ r, isDone, onOpen }) {
 }
 
 function GenericItemCard({ r, isDone, m, onOpen, users }) {
-  const titleVal = r[m.title] || '(Chưa đặt tên)'
+  const titleVal = (m.title === 'fullName' && r.academicTitle ? personName(r) : r[m.title]) || '(Chưa đặt tên)'
   const fileCount = r.files?.length || 0
 
   return (
@@ -1567,7 +1569,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     const bits = []
     if (r.examType) bits.push(r.examType)
     if (r.className) bits.push(r.className)
-    if (r.lecturer) bits.push(`GV ${r.lecturer}`)
+    if (r.lecturer) bits.push(`${titled(r.lecturer)}`)
     const extra = bits.length ? ` (${bits.join(' · ')})` : ''
     return `${activeM.item} “${title}”${extra}`
   }
@@ -2241,7 +2243,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       case 'select': return withStatusDot(fd, v, <select className="select" value={v} onChange={(e) => set(fd.k, e.target.value)}><option value="">— Chọn —</option>{v && !fd.options.includes(v) && <option value={v}>{v}</option>}{fd.options.map((o) => <option key={o}>{o}</option>)}</select>)
       case 'ref': {
         const opts = (allItems || []).filter((x) => x.module === fd.ref).sort((a, b) => (b.teachFrom || '').localeCompare(a.teachFrom || ''))
-        const lbl = (t) => `${t.lecturer || t.title || t.id} · ${(t.teachFrom || '').slice(8, 10)}/${(t.teachFrom || '').slice(5, 7)}–${(t.teachTo || '').slice(8, 10)}/${(t.teachTo || '').slice(5, 7)}/${(t.teachTo || '').slice(0, 4)} · ${t.course || ''}`
+        const lbl = (t) => `${titled(t.lecturer) || t.title || t.id} · ${(t.teachFrom || '').slice(8, 10)}/${(t.teachFrom || '').slice(5, 7)}–${(t.teachTo || '').slice(8, 10)}/${(t.teachTo || '').slice(5, 7)}/${(t.teachTo || '').slice(0, 4)} · ${t.course || ''}`
         const guess = !v && fd.ref === 'trips' ? expenseTrips(f, opts) : []
         return (
           <>
@@ -2319,7 +2321,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
   }
   const fmtC = (c, v) => (c.type === 'eur' ? '€ ' + (+v || 0).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : c.type === 'money' ? money(v) + ' ₫' : v === '' ? '—' : String(v))
   return (
-    <Modal title={item.id ? `${m.name}: ${item[m.title] || ''}` : `Thêm ${m.item}`} onClose={onClose} width="70vw" className="wide-form"
+    <Modal title={item.id ? `${m.name}: ${(m.title === 'fullName' && item.academicTitle ? personName(item) : item[m.title]) || ''}` : `Thêm ${m.item}`} onClose={onClose} width="70vw" className="wide-form"
       footer={<>
         {item.id && isMgr && <button className="btn danger" style={{ marginRight: 'auto' }} title="Xóa" aria-label="Xóa" onClick={() => confirm('Xóa bản ghi này?') && onDelete()}><L.Trash2 size={15} /></button>}
         {item.updatedAt && <span className="small faint" style={{ marginRight: 'auto' }}>Cập nhật {timeAgo(item.updatedAt)}</span>}
@@ -2664,7 +2666,7 @@ function TicketImport({ project, m, items, onClose, onDone }) {
           <div className="field"><label>Lưu vào</label>
             <select className="select" value={target} onChange={(e) => setTarget(e.target.value)}>
               <option value="new">+ Tạo chuyến công tác mới</option>
-              {items.map((x) => <option key={x.id} value={x.id}>Cập nhật chuyến: {x.lecturer} – {x.course || ''}</option>)}
+              {items.map((x) => <option key={x.id} value={x.id}>Cập nhật chuyến: {titled(x.lecturer)} – {x.course || ''}</option>)}
             </select>
           </div>
           <div className="form-grid">
@@ -3316,7 +3318,7 @@ function SessionQuickModal({ session, project, sessNo, onClose, onEditFull }) {
             <div><span className="muted">Lớp:</span> <b>{cls}</b></div>
             <div><span className="muted">Phòng:</span> <b>{session.room ? `P.${session.room}` : 'Chưa xếp'}</b></div>
             <div style={{ gridColumn: 'span 2' }}>
-              <span className="muted">Giảng viên:</span> <b>{session.lecturer || 'Chưa phân công'} ({session.side || 'UEH'})</b>
+              <span className="muted">Giảng viên:</span> <b>{titled(session.lecturer) || 'Chưa phân công'} ({session.side || 'UEH'})</b>
             </div>
             {isPostponed && session.makeupDate && (
               <div style={{ gridColumn: 'span 2' }}>
@@ -3559,7 +3561,7 @@ function SessionCalendar({ rows, project, onOpen }) {
                       opacity: isInactive ? 0.6 : 1,
                       cursor: 'pointer',
                     }}
-                    title={`Buổi (${sessNo}): ${r.start || ''}–${r.end || ''} · ${r.course} · ${r.lecturer || ''} · ${isRennes(r) ? 'Đại học Rennes' : 'UEH'} · Bấm để đổi trạng thái`}
+                    title={`Buổi (${sessNo}): ${r.start || ''}–${r.end || ''} · ${r.course} · ${titled(r.lecturer)} · ${isRennes(r) ? 'Đại học Rennes' : 'UEH'} · Bấm để đổi trạng thái`}
                   >
                     <div className="ev-l1"><span className="t">{r.start}</span><span className="c">{r.course} ({sessNo})</span></div>
                     <div className="sess-sub">
@@ -3824,7 +3826,7 @@ function ConflictCheck({ rows, onOpen }) {
                 {c.list.map((s) => (
                   <div key={s.id} className="cf-sess click" onClick={() => onOpen(s)}>
                     <b>{s.start}–{s.end}</b> {s.course}
-                    <span className="muted"> · {s.lecturer || '—'} · {s.className || '—'} · P.{s.room || '—'}</span>
+                    <span className="muted"> · {titled(s.lecturer) || '—'} · {s.className || '—'} · P.{s.room || '—'}</span>
                   </div>
                 ))}
               </td>
@@ -4018,7 +4020,7 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
                 <div key={c.course} className="ct-row">
                   <div className="ct-info">
                     <b>{c.course} ({l.length} buổi)</b>
-                    <div className="small muted">{[...new Set(l.map((r) => r.lecturer).filter(Boolean))].join(', ')} · {live.length} buổi · {hours.toFixed(1).replace('.0', '')} giờ</div>
+                    <div className="small muted">{[...new Set(l.map((r) => titled(r.lecturer)).filter(Boolean))].join(', ')} · {live.length} buổi · {hours.toFixed(1).replace('.0', '')} giờ</div>
                     <div className="small faint">{fmtDate(l[0].date)} → {fmtDate(l[l.length - 1].date)} · Phòng {[...new Set(l.map((r) => r.room).filter(Boolean))].join(', ') || '—'}</div>
                   </div>
                   <div className="ct-track">
@@ -4065,7 +4067,7 @@ function CourseTimeline({ rows, project, onOpen, pendingOnly, totalItems, onClea
                             zIndex: 3,
                             borderColor: isInactive ? undefined : (r.side === 'Rennes' || (r.lecturer && ['Franck Martin', 'Fabien Rondeau', 'Jean-Christophe Poutineau', 'Christophe Tavera', 'Cécile Casteuble', 'Tovonony Razafindrabe', 'Tovonony Razafindramary'].some((n) => sameName(r.lecturer, n)))) ? '#d4712f' : '#03616a'
                           }}
-                          title={`Buổi (${sessNo}): ${fmtDate(r.date)} ${r.start || ''} · ${r.lecturer || ''} · ${r.status || 'Dự kiến'} · Bấm để đổi Hoàn thành / Hủy`}
+                          title={`Buổi (${sessNo}): ${fmtDate(r.date)} ${r.start || ''} · ${titled(r.lecturer)} · ${r.status || 'Dự kiến'} · Bấm để đổi Hoàn thành / Hủy`}
                           onClick={() => setQuickSess(r)}
                         />
                       )

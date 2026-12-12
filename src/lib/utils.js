@@ -184,3 +184,33 @@ const canon = (v) => {
   return v
 }
 export const sameData = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b))
+
+/* Học hàm/học vị + họ tên: nơi nào hiện tên chuyên gia/giảng viên đều dùng hàm này. */
+export const TITLE_OPTIONS = ['GS.TS.', 'PGS.TS.', 'TS.', 'ThS.', 'NCS.', 'CN.']
+const TITLE_PREFIX = /^((prof|dr|pgs|gs|t\.?s|th\.?s|ncs|cn)(\.\s*|\s+))+/i
+export function titleAbbr(title) {
+  const t = String(title || '').trim()
+  if (!t) return ''
+  if (TITLE_OPTIONS.includes(t)) return t
+  // Chức danh tiếng Anh/Pháp của giảng viên Rennes
+  if (/Assistant Prof|Maître de conf/i.test(t)) return 'TS.'
+  if (/Associate Prof/i.test(t)) return 'PGS.TS.'
+  if (/Professor|Professeur/i.test(t)) return 'GS.TS.'
+  const pgs = /PGS|Phó Giáo sư/i.test(t)
+  const gs = !pgs && /\bGS\b|Giáo sư/i.test(t)
+  const ncs = /NCS|Nghiên cứu sinh/i.test(t)
+  const ts = /Tiến sĩ|\bTS\b/i.test(t)
+  if (pgs) return ts ? 'PGS.TS.' : 'PGS.'
+  if (gs) return ts ? 'GS.TS.' : 'GS.'
+  if (ts) return 'TS.'
+  if (/Thạc sĩ|\bThS\b/i.test(t)) return 'ThS.'
+  if (ncs) return 'NCS.'
+  if (/Cử nhân|\bCN\b/i.test(t)) return 'CN.'
+  return ''
+}
+export function personName(p) {
+  const name = String(p?.fullName || '').trim()
+  const abbr = titleAbbr(p?.academicTitle || p?.degree)
+  if (!abbr) return name
+  return `${abbr} ${name.replace(TITLE_PREFIX, '')}`
+}

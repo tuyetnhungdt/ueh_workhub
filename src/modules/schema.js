@@ -1,3 +1,4 @@
+import { TITLE_OPTIONS, personName } from '../lib/utils.js'
 // Phân hệ "Bàn làm việc": mỗi phân hệ là một bảng dữ liệu nghiệp vụ gắn với hạng mục.
 // Kiểu trường: text | long | date | time | datetime | number | money | select | user | file | email | phone
 
@@ -240,7 +241,7 @@ export const MODULES = [
     fields: [
       { k: 'fullName', label: 'Họ tên', type: 'text', req: true, w: 190 },
       { k: 'side', label: 'Đơn vị', type: 'select', options: S('Rennes', 'UEH') },
-      { k: 'academicTitle', label: 'Học hàm/vị', type: 'text' },
+      { k: 'academicTitle', label: 'Học hàm/vị', type: 'select', options: TITLE_OPTIONS },
       { k: 'email', label: 'Email', type: 'email' },
       { k: 'phone', label: 'Điện thoại', type: 'phone' },
       { k: 'courses', label: 'Học phần dạy được / phụ trách', type: 'text', ph: 'Ngăn cách bằng dấu ; – dùng để đề xuất ghép lớp' },
@@ -468,7 +469,7 @@ export const MODULES = [
 
   /* ================= DỰ ÁN TƯ VẤN QUỸ ĐẦU TƯ MẠO HIỂM GIA LAI ================= */
   {
-    id: 'gl_docs', cat: 'gl01', name: 'Văn bản & Thư viện Pháp lý', icon: 'FileText', item: 'văn bản',
+    id: 'gl_docs', cat: 'gl01', name: 'Văn bản & hồ sơ', icon: 'FileText', item: 'văn bản',
     desc: 'Công văn đi/đến (Sở KH&CN, Sở Tài chính, Cục Thuế, Sở Công thương), Tờ trình, Quyết định giao nhiệm vụ và Thư viện pháp lý.',
     title: 'title', status: 'status', date: 'issueDate',
     pending: (r) => r.status === 'Chờ ý kiến Sở ngành' || r.status === 'Đang phúc đáp',
@@ -515,7 +516,7 @@ export const MODULES = [
     sort: (a, b) => (b.updatedDate || '').localeCompare(a.updatedDate || ''),
   },
   {
-    id: 'gl_drafts', cat: 'gl03', name: 'Soạn thảo & Biên tập Đề án', icon: 'BookOpenCheck', item: 'bản thảo',
+    id: 'gl_drafts', cat: 'gl03', name: 'Soạn thảo', icon: 'BookOpenCheck', item: 'bản thảo',
     desc: 'Phiên bản đề cương, Dự thảo Đề án v1.0, v6.3, Bản tóm tắt rút gọn, Bản chuẩn format UEH và link Google Docs trực tuyến.',
     title: 'docTitle', status: 'status', date: 'updatedAt',
     pending: (r) => r.status === 'Đang phản biện' || r.status === 'Bản thảo',
@@ -535,7 +536,7 @@ export const MODULES = [
     sort: (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''),
   },
   {
-    id: 'gl_meetings', cat: 'gl04', name: 'Lịch làm việc & Đoàn công tác', icon: 'CalendarClock', item: 'buổi làm việc',
+    id: 'gl_meetings', cat: 'gl04', name: 'Lịch làm việc', icon: 'CalendarClock', item: 'buổi làm việc',
     desc: 'Lịch làm việc trực tiếp tại Tỉnh, trao đổi kỹ thuật với Tổ chuyên viên Sở KH&CN, Hội thảo tham vấn chuyên gia và Đoàn công tác.',
     title: 'meetingTitle', status: 'status', date: 'meetingDate',
     pending: (r) => r.status === 'Sắp diễn ra',
@@ -596,13 +597,13 @@ export const MODULES = [
     sort: (a, b) => ['Có góp ý cụ thể', 'Chưa có văn bản phản hồi', 'Thống nhất, không góp ý'].indexOf(a.stance) - ['Có góp ý cụ thể', 'Chưa có văn bản phản hồi', 'Thống nhất, không góp ý'].indexOf(b.stance) || (a.agency || '').localeCompare(b.agency || ''),
   },
   {
-    id: 'gl_experts', cat: 'gl05', name: 'Nhóm Chuyên gia & Phân công Biên soạn', icon: 'UsersRound', item: 'chuyên gia',
+    id: 'gl_experts', cat: 'gl05', name: 'Nhóm chuyên gia', icon: 'UsersRound', item: 'chuyên gia',
     desc: 'Danh sách chuyên gia tư vấn UEH, phân công phụ trách phần đề án: Cơ sở pháp lý, Mô hình vận hành quỹ, Cơ chế thoái vốn...',
     title: 'fullName', status: 'status', date: 'deadline',
     pending: (r) => r.status === 'Cần đôn đốc',
     fields: [
       { k: 'fullName', label: 'Họ và tên chuyên gia', type: 'text', req: true, col: true, w: 200 },
-      { k: 'academicTitle', label: 'Học hàm / Học vị', type: 'text', col: true, w: 130 },
+      { k: 'academicTitle', label: 'Học hàm / Học vị', type: 'select', options: TITLE_OPTIONS, col: true, w: 130 },
       { k: 'role', label: 'Vai trò dự án', type: 'text', col: true, w: 180 },
       { k: 'topicAssigned', label: 'Phần đề án phụ trách', type: 'text', col: true, w: 280 },
       { k: 'deadline', label: 'Hạn nộp bản thảo', type: 'date', col: true },
@@ -644,7 +645,7 @@ export const MODULES = [
     },
   },
   {
-    id: 'gl_finance', cat: 'gl06', name: 'Chi phí & Quyết toán Hợp đồng Tư vấn', icon: 'Calculator', item: 'khoản thanh toán',
+    id: 'gl_finance', cat: 'gl06', name: 'Chi phí & Quyết toán', icon: 'Calculator', item: 'khoản thanh toán',
     desc: 'Tạm ứng, thù lao viết chuyên đề, công tác phí khảo sát, hồ sơ thanh quyết toán với Sở KH&CN.',
     title: 'title', status: 'status', date: 'requestDate',
     pending: (r) => r.status === 'Chứng từ chờ duyệt',
@@ -732,3 +733,13 @@ export const sameName = (a, b) => {
   const [short, long] = wx.length <= wy.length ? [wx, wy] : [wy, wx]
   return short.length >= 2 && short.every((w) => long.includes(w))
 }
+
+/* Danh bạ người có học vị (giảng viên, chuyên gia) để nơi chỉ lưu tên dạng chữ vẫn hiện kèm học vị. */
+let PEOPLE = []
+export const setPeople = (items) => { PEOPLE = (items || []).filter((x) => (x.module === 'lecturers' || x.module === 'gl_experts') && x.fullName && (x.academicTitle || x.degree)) }
+export const titled = (value) => String(value || '').split(/(\s*[,;]\s*|\s+·\s+)/).map((part, i) => {
+  if (i % 2) return part
+  const name = part.replace(/^GV\.?\s+/, '')
+  const p = name && PEOPLE.find((x) => sameName(x.fullName, name))
+  return p ? personName(p) : name
+}).join('')
