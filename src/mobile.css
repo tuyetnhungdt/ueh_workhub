@@ -79,8 +79,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .ws-stat b { font-size: 15px; }
 
   /* bàn làm việc: menu phân hệ dạng lưới chip */
-  .ws-nav { flex-direction: row; flex-wrap: wrap; overflow: visible; gap: 4px; padding: 6px; }
-  .ws-link { flex: 1 1 46%; padding: 7px 8px; font-size: 12px; align-items: flex-start; }
+  /* 2 cột, đọc từ trên xuống: cột trái Việc của tôi + 01–05, cột phải 06–11 */
+  .ws-nav { display: block; columns: 2; column-gap: 4px; overflow: visible; padding: 6px; }
+  .ws-link { width: 100%; break-inside: avoid; margin-bottom: 4px; padding: 7px 8px; font-size: 12px; align-items: flex-start; }
   .ws-link .ellipsis { white-space: normal; overflow: visible; text-overflow: clip; }
   .ws-nav > .small { display: none; }
   .rec-link, .doc-bar, .bulkbar { font-size: 12.5px; }
