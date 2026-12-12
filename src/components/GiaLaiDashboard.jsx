@@ -90,18 +90,16 @@ export default function GiaLaiDashboard({
     {
       id: 'gl_docs',
       no: 'Card 01',
-      title: 'Văn bản & Thư viện Pháp lý',
+      title: 'Văn bản & hồ sơ',
       icon: 'FileText',
       iconBg: '#e1f1f2',
       iconColor: '#03616a',
-      totalCount: docs.length + legalLib.length,
+      totalCount: docs.length,
       unit: 'văn bản',
-      content: 'Công văn đi/đến (Sở KH&CN, Sở Tài chính), Tờ trình, Quyết định và Thư viện quy phạm pháp lý (Luật, Nghị định, Nghị quyết, tài liệu tham khảo).',
+      content: 'Công văn đi/đến (Sở KH&CN, Sở Tài chính), Tờ trình, Quyết định.',
       attentionBadge: pendingDocsCount > 0 ? { text: `${pendingDocsCount} Chờ ý kiến Sở ngành`, type: 'danger' } : null,
       stats: [
         { label: 'VB sở ngành', count: docs.length, tone: 'info' },
-        { label: 'VB pháp lý', count: legalDocsCount, tone: 'ok' },
-        { label: 'Tài liệu tham khảo', count: refDocsCount, tone: 'muted' },
       ],
       highlights: [
         { label: '0440/QĐ-TTKPKH', sub: 'Quyết định giao nhiệm vụ Đề án', status: 'Đã ký' },

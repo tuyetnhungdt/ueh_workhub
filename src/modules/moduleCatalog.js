@@ -310,7 +310,7 @@ export function getProjectConfiguredModules(project) {
   // Lưu ý: module 'grades' đã được tích hợp toàn diện vào mục 04 'exams' (Khảo thí & điểm)
   // nên không hiển thị riêng lẻ trên sidebar của chương trình đào tạo
   const enabledConfigs = configList
-    .filter((c) => c.isEnabled !== false && c.moduleKey !== 'grades')
+    .filter((c) => c.isEnabled !== false && c.moduleKey !== 'grades' && c.moduleKey !== 'gl_legal_lib') // Thư viện pháp lý đã bỏ (12/2026)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
 
   // Map sang schema module đầy đủ
