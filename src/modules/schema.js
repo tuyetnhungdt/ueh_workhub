@@ -529,6 +529,7 @@ export const MODULES = [
       { k: 'docUrl', label: 'Bản thảo Google Docs', type: 'link', col: true, w: 180 },
       { k: 'files', label: 'File bản thảo (.docx/.pdf)', type: 'file', col: true },
       { k: 'reviewFeedback', label: 'Ý kiến phản biện & tiếp thu', type: 'long' },
+      { k: 'steps', label: 'Quy trình biên soạn (Tên bước: thông tin)', type: 'checklist' },
     ],
     cols: ['versionCode', 'docTitle', 'leadAuthor', 'docType', 'status', 'updatedAt', 'docUrl', 'files'],
     sort: (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''),

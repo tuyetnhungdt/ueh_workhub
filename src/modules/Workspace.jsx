@@ -955,7 +955,6 @@ function ExamCard({ r, isDone, onOpen }) {
         <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
 
-      {!isDone && <OwnerPick r={r} />}
       <div className="wc-foot">
         <span className="small muted">Đề thi</span>
         {r.paperStatus ? <Pill v={r.paperStatus} /> : <span className="small faint">—</span>}
@@ -1806,7 +1805,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         </>
       )}
 
-      {glExtra && glExtra.includes(view) && view !== 'Bảng' ? <GiaLaiView name={view} m={m} rows={rows} project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} />
+      {view === 'Tiến độ biên soạn' && m.id === 'gl_drafts' ? <DraftPipeline rows={rows} onOpen={setEdit} />
+        : glExtra && glExtra.includes(view) && view !== 'Bảng' ? <GiaLaiView name={view} m={m} rows={rows} project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Lịch tháng' ? <SessionCalendar rows={rows} project={project} onOpen={setEdit} />
         : m.special === 'sessions' && view === 'Timeline học phần' ? <CourseTimeline rows={rows} project={project} onOpen={setEdit} pendingOnly={pendingOnly} totalItems={items.length} onClearPending={() => setPendingOnly(false)} />
         : m.special === 'sessions' && view === 'Khung đào tạo FBDPF1' ? <CurriculumCoursesTab />
@@ -3665,6 +3665,22 @@ function examCourseGroups(rows) {
   }))
 }
 
+/* Mẫu "thanh quy trình" dùng chung: mỗi bước gồm dấu tròn, tên bước và thông tin; xanh là đã xong.
+   Dòng quy trình chỉ nói về tiến độ, không hiện người phụ trách. steps = [{ k, info, done, late }] */
+function StepTrack({ steps }) {
+  return (
+    <ol className="exam-steps" style={{ '--steps': steps.length }}>
+      {steps.map((x, i) => (
+        <li key={i} className={cx(x.done && 'ok', x.late && 'late')}>
+          <span className="exam-mark">{x.done ? <L.CheckCircle2 size={16} /> : <L.Circle size={16} />}</span>
+          <small>{x.k}</small>
+          <span>{x.info}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function ExamPipeline({ rows, onOpen, sel, setSel }) {
   const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
   const toggleGroup = (ids, checked) => setSel((s) => (checked ? [...new Set([...s, ...ids])] : s.filter((id) => !ids.includes(id))))
@@ -3701,17 +3717,8 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
                           <b>{r.examType || 'Kỳ thi'}</b>
                           <div className="small muted">{r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'}</div>
                           {r.status && <div className="small faint">{r.status}</div>}
-                          {!['Đã có kết quả', 'Hủy'].includes(r.status) && <div><OwnerPick r={r} /></div>}
                         </div>
-                        <ol className="exam-steps">
-                          {stage(r).map((x, i) => (
-                            <li key={x.k} className={cx(x.done && 'ok', i === 3 && waitLong && 'late')}>
-                              <span className="exam-mark">{x.done ? <L.CheckCircle2 size={16} /> : <L.Circle size={16} />}</span>
-                              <small>{x.k}</small>
-                              <span>{x.info}</span>
-                            </li>
-                          ))}
-                        </ol>
+                        <StepTrack steps={stage(r).map((x, n) => ({ ...x, late: n === 3 && waitLong }))} />
                       </div>
                     )
                   })}
@@ -3722,6 +3729,57 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
         </div>
       ))}
       <div className="small faint" style={{ padding: '0 2px' }}>Ô đỏ: đã gửi bài cho Rennes chấm quá 14 ngày mà chưa nhận bảng điểm. Bấm một dòng để cập nhật.</div>
+    </div>
+  )
+}
+
+/* ---------- Soạn thảo (dự án Gia Lai): quy trình từng sản phẩm, cùng kiểu Tiến độ khảo thí ----------
+   Các bước lấy từ ô "Quy trình biên soạn" của hồ sơ, mỗi dòng ghi "Tên bước: thông tin". */
+const DRAFT_GROUPS = [
+  { title: 'Đề án & Điều lệ Quỹ', Icon: L.Scale, match: (r) => /Đề án|Điều lệ|Đề cương/.test(r.docType || '') },
+  { title: 'Góp ý & giải trình', Icon: L.MessageSquare, match: (r) => /góp ý/i.test(r.docType || '') },
+  { title: 'Tài liệu hội thảo', Icon: L.Presentation, match: () => true },
+]
+function draftSteps(r) {
+  if (r.steps?.length) return r.steps.map((x) => { const [k, ...rest] = String(x.text || '').split(':'); return { k: k.trim(), info: rest.join(':').trim() || '—', done: !!x.done } })
+  return [['Bản thảo', true], ['Phản biện', r.status === 'Đang phản biện' || r.status === 'Bản hoàn thiện'], ['Bản hoàn thiện', r.status === 'Bản hoàn thiện']].map(([k, done]) => ({ k, done, info: done ? 'Đã có' : '—' }))
+}
+function DraftPipeline({ rows, onOpen }) {
+  if (!rows.length) return <div className="card"><Empty icon="BookOpenCheck" text="Chưa có bản thảo." /></div>
+  const left = [...rows]
+  const groups = DRAFT_GROUPS.map((g) => {
+    const list = left.filter(g.match)
+    list.forEach((r) => left.splice(left.indexOf(r), 1))
+    return { ...g, list }
+  }).filter((g) => g.list.length)
+  return (
+    <div className="stack" style={{ gap: 14 }}>
+      {groups.map((g) => (
+        <div key={g.title} className="card exam-list">
+          <div className="tl-group">
+            <g.Icon size={16} />
+            <b>{g.title}</b>
+            <span className="tl-count">{g.list.length} sản phẩm</span>
+          </div>
+          {g.list.map((r) => {
+            const steps = draftSteps(r)
+            return (
+              <div key={r.id} className="exam-course">
+                <div className="exam-course-name">{r.docTitle}</div>
+                <div className="exam-row draft-row" onClick={() => onOpen(r)}>
+                  <div className="tl-info">
+                    <b>{r.versionCode || r.docType}</b>
+                    <div className="small muted">{[r.updatedAt && 'Cập nhật ' + fmtDate(String(r.updatedAt).slice(0, 10)), r.files?.length && r.files.length + ' file'].filter(Boolean).join(' · ')}</div>
+                    {r.status && <div className="small faint">{r.status}</div>}
+                  </div>
+                  <StepTrack steps={steps} />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      ))}
+      <div className="small faint" style={{ padding: '0 2px' }}>Bấm một dòng để xem file và cập nhật các bước.</div>
     </div>
   )
 }

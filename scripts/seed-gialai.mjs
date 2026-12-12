@@ -320,6 +320,21 @@ for (const f of E.filter((e) => e.module === 'gl_feedback' && e.data.docNo)) {
   if (doc) doc.data.note = (f.data.stance.startsWith('Có') ? 'Có góp ý – xem file đính kèm.' : 'Thống nhất, không góp ý.') + (LACK[f.data.docNo] || '')
 }
 
+// Quy trình biên soạn của từng sản phẩm (hiện dạng thanh bước ở mục Soạn thảo).
+const S = (...list) => list.map(([text, done]) => ({ text, done }))
+const PROPOSAL = S(['Soạn thảo: Bản Lần 1', true], ['Gửi lấy ý kiến: 28/11/2026 · CV 5190', true], ['Góp ý & tiếp thu: 10 đơn vị góp ý, 9 thống nhất; NN&MT, ĐH Quy Nhơn chờ phản hồi', false], ['Hội thảo: 15/12/2026', false], ['Bản hoàn chỉnh: Lần 2, sau hội thảo', false])
+const STEPS = [
+  [/^Dự thảo Đề án|^Dự thảo Điều lệ/, PROPOSAL],
+  [/^Tổng hợp góp ý/, S(['Tổng hợp ý kiến: Bảng ngày 04/12/2026', true], ['Phương án tiếp thu: Bản 06/12/2026 (đề xuất)', true], ['Bổ sung góp ý đến sau: NN&MT, ĐH Quy Nhơn', false], ['Thảo luận tại hội thảo: 15/12/2026', false])],
+  [/^Slide báo cáo/, S(['Soạn thảo: Bộ slide Đề án', true], ['Chạy thử & góp ý: Đã có bản góp ý', true], ['Chỉnh sửa: Có báo cáo chỉnh sửa', true], ['Trình bày: 15/12/2026', false])],
+  [/^Bài phát biểu/, S(['Soạn thảo: Bản phát biểu', true], ['Bản hoàn thiện: 06/12/2026', true], ['Trình bày: 15/12/2026', false])],
+  [/^Bài tham luận/, S(['Soạn thảo: Bài tham luận', true], ['Bản hoàn thiện: Slide trình chiếu', true], ['Trình bày: 23/10/2026', true])],
+]
+for (const e of E.filter((x) => x.module === 'gl_drafts')) {
+  const hit = STEPS.find(([rx]) => rx.test(e.data.docTitle))
+  if (hit) e.data.steps = hit[1]
+}
+
 /* ---------- 3. Gắn file vào bản ghi (mỗi file gốc chỉ xuất hiện 1 lần trong kho) ---------- */
 const matched = new Set()
 const records = []

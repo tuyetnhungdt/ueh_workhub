@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
 import { cx, fmtDate, todayStr, toISODate, daysUntil } from '../lib/utils.js'
 import { openFile } from './io.js'
-import { Modal, Avatar, StatusCircle } from '../components/ui.jsx'
+import { Modal, Avatar } from '../components/ui.jsx'
 
 const TEAL = '#03616a', ORANGE = '#d4712f'
 
@@ -264,37 +264,6 @@ function Meetings({ view, rows, onOpen }) {
   )
 }
 
-/* ---------- Soạn thảo: đầu việc sản xuất nội dung theo tiến độ (cùng kiểu bảng Kanban của web) ---------- */
-const DRAFT_COLS = [['Bản thảo', 'todo'], ['Đang phản biện', 'review'], ['Bản hoàn thiện', 'done']]
-function DraftBoard({ rows, onOpen }) {
-  const other = rows.filter((r) => !DRAFT_COLS.some(([s]) => s === r.status))
-  const cols = DRAFT_COLS.map(([label, icon]) => ({ label, icon, list: rows.filter((r) => r.status === label) }))
-  if (other.length) cols.push({ label: 'Chưa ghi trạng thái', icon: 'todo', list: other })
-  return (
-    <div className="board" style={{ gridTemplateColumns: `repeat(${cols.length}, minmax(240px, 1fr))` }}>
-      {cols.map((c) => (
-        <div key={c.label} className="col">
-          <div className="col-head">
-            <StatusCircle status={c.icon} size={17} />
-            {c.label}
-            <span className="n">{c.list.length}</span>
-          </div>
-          {c.list.map((r) => (
-            <div key={r.id} className="tcard" onClick={() => onOpen(r)}>
-              <span className="badge" style={{ background: 'var(--teal-100)', color: TEAL }}>{r.docType || 'Khác'}</span>
-              <div className="t" style={{ fontWeight: 500 }}>{r.docTitle}</div>
-              <div className="foot muted">
-                {r.updatedAt && <span><L.Calendar size={12} style={{ verticalAlign: -2 }} /> {fmtDate(toDay(r.updatedAt))}</span>}
-                {r.files?.length > 0 && <span style={{ marginLeft: 'auto' }}><L.Paperclip size={12} style={{ verticalAlign: -2 }} /> {r.files.length} file</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /* ---------- Nhóm chuyên gia: danh bạ người (cùng kiểu thẻ hồ sơ của web) ---------- */
 function Team({ rows, onOpen }) {
   const isAsst = (r) => /Trợ lý/.test(r.role || '')
@@ -338,7 +307,6 @@ function Team({ rows, onOpen }) {
 export default function GiaLaiView({ name, m, rows, onOpen }) {
   let body = null
   if (m.id === 'gl_meetings') body = <Meetings view={name} rows={rows} onOpen={onOpen} />
-  else if (m.id === 'gl_drafts') body = <DraftBoard rows={rows} onOpen={onOpen} />
   else if (m.id === 'gl_experts') body = <Team rows={rows} onOpen={onOpen} />
   if (!rows.length) body = <Empty2 text="Không có mục nào phù hợp." />
   return <div className="gl"><style>{CSS}</style>{body}</div>
