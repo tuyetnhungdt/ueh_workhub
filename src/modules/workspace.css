@@ -617,5 +617,6 @@
 .wc-filelink:hover { text-decoration: underline; }
 
 /* Ba nút đầu mục (mẫu biểu, thêm, xuất): cùng cỡ, cùng màu, chỉ khác biểu tượng */
-.btn.ws-act { width: 44px; height: 36px; min-height: 0; padding: 0; border-radius: 999px; justify-content: center; flex: none; }
+.btn.ws-act { width: 34px; height: 28px; min-height: 0; padding: 0; border-radius: 999px; justify-content: center; flex: none; }
 .ws-head .row .btn.ws-act { flex: none; }
+.btn.ws-act svg { width: 15px; height: 15px; }
