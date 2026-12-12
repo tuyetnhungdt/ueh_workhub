@@ -1435,6 +1435,18 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const [pasting, setPasting] = useState(false)
   const [ticketImp, setTicketImp] = useState(false)
   const emlRef = useRef()
+  // Các cách "Nhập" của mục đang mở: [icon, tên, mô tả, hành động]
+  const hasFile = (activeM.fields || []).some((f) => f.type === 'file')
+  const importOptions = [
+    ...(m.id === 'tickets' ? [
+      [L.MailPlus, 'Tải email (.eml)', 'Chọn một hoặc nhiều file email lưu từ Outlook/Gmail', () => emlRef.current.click()],
+      [L.ClipboardPaste, 'Dán nội dung email', 'Dán nguyên nội dung email (kể cả phần tiêu đề, người gửi)', () => setPasting(true)],
+    ] : []),
+    ['trips', 'gl_trips'].includes(m.id)
+      ? [L.Plus, `Thêm ${m.item}`, 'Điều phối chuyến, nhập vé máy bay, mẫu biểu hoặc nhập thủ công', () => setTripAddModal(true)]
+      : [L.Plus, `Thêm ${activeM.item} thủ công`, `Tự nhập thông tin${hasFile ? ' và đính kèm file' : ''}`, () => setEdit(box ? { ...newItem(activeM), box } : newItem(activeM))],
+    ...(!['trips', 'gl_trips', 'docs'].includes(m.id) ? [[L.FileSpreadsheet, 'Nhập danh sách từ Excel/CSV', `Nhập nhiều ${activeM.item} cùng lúc từ file bảng tính`, () => setImporting(true)]] : []),
+  ]
   const [fltComments, setFltComments] = useState(false)
 
   const lecturers = useMemo(() => store.state.items.filter((x) => x.projectId === project.id && x.module === 'lecturers'), [store.state.items, project.id])
@@ -1595,28 +1607,13 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
               Mẫu biểu & Xuất Word/PDF
             </button>
           )}
-          {m.id === 'tickets' && <>
-            <input ref={emlRef} type="file" accept=".eml,message/rfc822" multiple hidden onChange={onEml} />
-            <button className="btn accent" onClick={() => emlRef.current.click()}><L.MailPlus size={16} />Tải email (.eml)</button>
-            <button className="btn" onClick={() => setPasting(true)}><L.ClipboardPaste size={16} />Dán nội dung email</button>
-          </>}
-          {['trips', 'gl_trips'].includes(m.id) ? (
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => setTripAddModal(true)}
-              title="Thêm chuyến công tác (Điều phối chuyến, Nhập vé máy bay, Mẫu biểu hoặc Nhập thủ công)"
-            >
-              <L.Plus size={16} />Thêm {m.item}
-            </button>
-          ) : (
-            <button className="btn primary" onClick={() => setEdit(box ? { ...newItem(activeM), box } : newItem(activeM))}><L.Plus size={16} />Thêm {activeM.item}</button>
-          )}
+          {m.id === 'tickets' && <input ref={emlRef} type="file" accept=".eml,message/rfc822" multiple hidden onChange={onEml} />}
+          {/* Một nút "Nhập" gộp mọi cách đưa dữ liệu vào mục này (thêm tay, tải file, dán, Excel/CSV) */}
+          <button type="button" className="btn primary" aria-label="Thêm / Nhập" onClick={() => (importOptions.length === 1 ? importOptions[0][3]() : setImportMenu(true))} title={'Thêm / Nhập: ' + importOptions.map((o) => o[1]).join(' · ')} style={{ width: 40, minWidth: 40, flex: '0 0 40px', padding: 0, justifyContent: 'center' }}>
+            <L.Plus size={20} />
+          </button>
           {!['trips', 'gl_trips', 'docs'].includes(m.id) && (
-            <>
-              <button className="btn" onClick={() => (m.id === 'tickets' ? setImportMenu(true) : setImporting(true))} title={m.id === 'tickets' ? 'Nhập email: tải .eml, dán nội dung, thêm tay hoặc từ Excel/CSV' : 'Nhập từ Excel/CSV'}><L.Upload size={15} /><span className="hide-sm">Nhập</span></button>
-              <button className="btn" onClick={exportCSV} title="Xuất Excel (CSV)"><L.Download size={15} /><span className="hide-sm">Xuất</span></button>
-            </>
+            <button className="btn" onClick={exportCSV} title="Xuất Excel (CSV)"><L.Download size={15} /><span className="hide-sm">Xuất</span></button>
           )}
         </div>
       </div>
@@ -2069,14 +2066,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       )}
       {ticketImp && <TicketImport project={project} m={m} items={items} onClose={() => setTicketImp(false)} onDone={(r) => { setTicketImp(false); setEdit(r) }} />}
       {importMenu && (
-        <Modal title="Nhập email" onClose={() => setImportMenu(false)} width={520} footer={<button className="btn ghost" onClick={() => setImportMenu(false)}>Đóng</button>}>
+        <Modal title={`Nhập ${activeM.name}`} onClose={() => setImportMenu(false)} width={520} footer={<button className="btn ghost" onClick={() => setImportMenu(false)}>Đóng</button>}>
           <div style={{ display: 'grid', gap: 10 }}>
-            {[
-              [L.MailPlus, 'Tải email (.eml)', 'Chọn một hoặc nhiều file email lưu từ Outlook/Gmail', () => emlRef.current.click()],
-              [L.ClipboardPaste, 'Dán nội dung email', 'Dán nguyên nội dung email (kể cả phần tiêu đề, người gửi)', () => setPasting(true)],
-              [L.Plus, 'Thêm email thủ công', 'Tự gõ tiêu đề, người gửi, nội dung', () => setEdit(box ? { ...newItem(activeM), box } : newItem(activeM))],
-              [L.FileSpreadsheet, 'Nhập danh sách từ Excel/CSV', 'Nhập nhiều email cùng lúc từ file bảng tính', () => setImporting(true)],
-            ].map(([Ic, t, d, fn]) => (
+            {importOptions.map(([Ic, t, d, fn]) => (
               <button key={t} type="button" className="btn" style={{ justifyContent: 'flex-start', gap: 12, padding: '12px 14px', height: 'auto', textAlign: 'left' }} onClick={() => { setImportMenu(false); fn() }}>
                 <Ic size={20} color="var(--teal-700)" />
                 <span><b style={{ display: 'block' }}>{t}</b><span className="small muted">{d}</span></span>

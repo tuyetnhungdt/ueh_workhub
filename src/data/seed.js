@@ -11,7 +11,7 @@ export const SEED_USERS = [
   { id: 'u4', name: 'Đào Thị Tuyết Nhung', email: 'tuyetnhungdt@ueh.edu.vn', role: ROLES.ASSISTANT, status: USER_STATUS.ACTIVE, title: 'Trợ lý', color: '#0891b2' },
 ]
 
-export const SEED_V = 53 // 53: thêm 67 sinh viên (44 K50–K51 đã nộp học phí đợt 1 + 23 K52) và file danh sách thu học phí đợt 1; 52: ghi bên chi / người nhận cho khoản chi; 51: thêm 8 đầu việc dự kiến 01–02/2027 từ ghi chú tay Rennes, tên công việc sạch (bỏ 'nhắc ai đó'/deadline khỏi tiêu đề); 50: đề thi giữa kỳ Phái sinh (Martin) + cuối kỳ Chuỗi thời gian (Tavera) từ thư mục cập nhật 10/12; bỏ file syllabus sai của Martin (thực ra là đề thi); 49: khoản chi từ Thu – Chi Đề án vào đúng đoàn và nhóm chi; 48: đặt tên giấy tờ theo Tên GV_Tên giấy tờ_Đợt; 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
+export const SEED_V = 54 // 54: bỏ dự án khung 'Tuyển sinh K53' (K53 là công việc trong dự án Song bằng UEH – Rennes); 53: thêm 67 sinh viên (44 K50–K51 đã nộp học phí đợt 1 + 23 K52) và file danh sách thu học phí đợt 1; 52: ghi bên chi / người nhận cho khoản chi; 51: thêm 8 đầu việc dự kiến 01–02/2027 từ ghi chú tay Rennes, tên công việc sạch (bỏ 'nhắc ai đó'/deadline khỏi tiêu đề); 50: đề thi giữa kỳ Phái sinh (Martin) + cuối kỳ Chuỗi thời gian (Tavera) từ thư mục cập nhật 10/12; bỏ file syllabus sai của Martin (thực ra là đề thi); 49: khoản chi từ Thu – Chi Đề án vào đúng đoàn và nhóm chi; 48: đặt tên giấy tờ theo Tên GV_Tên giấy tờ_Đợt; 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
 
 export function buildSeed() {
   const projects = [
@@ -63,28 +63,6 @@ export function buildSeed() {
       },
       tags: DEFAULT_TAGS.map((t) => ({ ...t })),
       joinCode: 'RNS6-K7QA',
-    },
-    {
-      id: 'p2',
-      name: 'Tuyển sinh K53 – Song bằng',
-      code: 'TS53-2026',
-      description: 'Chiến dịch tuyển sinh khóa K53 chương trình cử nhân song bằng: truyền thông, tư vấn, hồ sơ và nhập học.',
-      color: '#ea580c',
-      startDate: null,
-      endDate: null,
-      createdBy: 'u1',
-      createdAt: '2026-11-14T00:00:00.000Z',
-      members: [
-        { userId: 'u1', role: 'manager' },
-      ],
-      rolePermissions: getDefaultRolePermissions({ id: 'p2' }),
-      categories: [
-        { id: 'k1', no: '01', name: 'Truyền thông tuyển sinh', icon: 'Megaphone' },
-        { id: 'k2', no: '02', name: 'Tư vấn & sự kiện', icon: 'MessagesSquare' },
-        { id: 'k3', no: '03', name: 'Hồ sơ & nhập học', icon: 'FileText' },
-      ],
-      joinCode: 'K53T-2M9X',
-      tags: [{ id: 'tg1', name: 'MKT', color: '#16a34a' }, { id: 'tg2', name: 'Sự kiện', color: '#d4712f' }, { id: 'tg3', name: 'Thiết kế', color: '#ca8a04' }],
     },
     {
       id: 'p3',
@@ -285,6 +263,6 @@ export function buildSeed() {
     notes: '',
   }))
 
-  // p2 (Tuyển sinh K53) và p3 (Gia Lai): giữ khung dự án, chưa có dữ liệu thật → để trống.
+  // p3 (Gia Lai): giữ khung dự án, chưa có dữ liệu thật → để trống. (Không còn dự án riêng 'Tuyển sinh K53'.)
   return { v: SEED_V, users: SEED_USERS, projects, tasks, comments: [], activities: [], notifications: [], items: buildItems('p1'), checklist, emailReminders: [] }
 }
