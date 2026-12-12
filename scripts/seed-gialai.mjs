@@ -37,6 +37,7 @@ const storageKey = (rel) => {
 
 /* ---------- 1. Liệt kê file, bỏ file rác, gộp file trùng nội dung ---------- */
 const SKIP = [/(^|\/)~\$/, /(^|\/)output\/_build\//, / - Copy\./]
+const MTIME = { '2026 Du thao_Dieu le Quy DTMH Gia Lai (Lan 1).pdf': '2026-11-30T00:12:00', 'Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai (Lần 1) (1).pdf': '2026-12-06T16:37:00' }
 const all = []
 ;(function walk(d) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -46,7 +47,8 @@ const all = []
       const rel = nfc(path.relative(ROOT, full).split(path.sep).join('/'))
       if (SKIP.some((re) => re.test(rel))) continue
       const st = fs.statSync(full)
-      all.push({ rel, full, size: st.size, mtime: st.mtime, hash: crypto.createHash('sha1').update(fs.readFileSync(full)).digest('hex') })
+      const fix = Object.entries(MTIME).find(([k]) => rel.endsWith(k))
+      all.push({ rel, full, size: st.size, mtime: fix ? new Date(fix[1]) : st.mtime, hash: crypto.createHash('sha1').update(fs.readFileSync(full)).digest('hex') })
     }
   }
 })(ROOT)
@@ -121,7 +123,7 @@ add('gl_surveys', { code: 'C1', dataTitle: 'Phân tích tỷ trọng ngành – 
 // ---- SOẠN THẢO & BIÊN TẬP ĐỀ ÁN ----
 // Mỗi sản phẩm chính = 1 bản ghi (đặt tên theo file cuối); các bản nháp, bước trung gian chỉ là file đính kèm trong bản ghi đó.
 add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Đề án', status: 'Đang phản biện',
-  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 và trình bày tại hội thảo 15/12/2026. Xem mục "Góp ý của Sở, Ban, Ngành". Các bước soạn trước đó (đề cương nội dung, bản draft) lưu kèm ở file đính kèm.' },
+  reviewFeedback: 'Gửi lấy ý kiến các sở, ngành theo CV 5190/SKHCN-TTKPKH&ĐMST ngày 28/11/2026 và trình bày tại hội thảo 15/12/2026. Nội dung góp ý xem ở ghi chú từng công văn trong mục "Văn bản & hồ sơ". Các bước soạn trước đó (đề cương nội dung, bản draft) lưu kèm ở file đính kèm.' },
   [re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.docx$'), re('Văn bản trao đổi UEH - Gia Lai/Dự thảo_Đề án'), re('Gia Lai/Dự thảo_Đề án Thành lập Quỹ ĐTMH Gia Lai \\(Lần 1\\)\\.pdf$'), re('Lần 1\\) \\(1\\)\\.pdf$'), re('Dự thảo Đề án/Đề cương nội dung'), re('Dự thảo Đề án/Draft_Đề án')], { dateFromFiles: true })
 add('gl_drafts', { versionCode: 'Lần 1', docTitle: 'Dự thảo Điều lệ Công ty cổ phần Quỹ ĐTMH tỉnh Gia Lai (Lần 1)', docType: 'Dự thảo Điều lệ Quỹ', status: 'Đang phản biện',
   reviewFeedback: 'Gửi cùng Đề án để các sở, ngành góp ý. Các bước soạn trước đó (khung chuyển từ Điều lệ TP.HCM V11, bản hoàn chỉnh sạch/highlight) lưu kèm ở file đính kèm.' },
@@ -311,6 +313,14 @@ add('docs', { title: 'Công văn góp ý – Hội Nông dân tỉnh', docType: 
 add('docs', { title: 'Công văn góp ý – Hội Liên hiệp Phụ nữ tỉnh', docType: 'Công văn đến', number: '673/BTV-BCTPN', date: '2026-12-02', partner: 'Hội Liên hiệp Phụ nữ tỉnh', note: GY }, [re('drive-download[^/]*/T12 CV')])
 add('docs', { title: 'Công văn góp ý – Đại học Quy Nhơn', docType: 'Công văn đến', number: '4153/ĐHQN-KHTC', date: '2026-12-02', partner: 'Đại học Quy Nhơn', note: GY }, [re('drive-download[^/]*/.{1,4}ại học Quy Nhơn')])
 
+// Nội dung góp ý nằm ngay trong công văn (mục Văn bản & hồ sơ): ghép theo số công văn.
+for (const f of E.filter((e) => e.module === 'gl_feedback' && e.data.docNo)) {
+  const doc = E.find((e) => e.module === 'docs' && e.data.number === f.data.docNo)
+  if (!doc) continue
+  const pts = (f.data.points || '').split('\n').filter(Boolean).map((l) => { const [t, lv, res] = l.split('‖').map((x) => x.trim()); return `• ${t}\n   → ${lv}${res ? ': ' + res : ''}` })
+  doc.data.note = [pts.length ? `${f.data.stance}:\n${pts.join('\n')}` : `${f.data.stance}.`, f.data.note].filter(Boolean).join('\n\n')
+}
+
 /* ---------- 3. Gắn file vào bản ghi (mỗi file gốc chỉ xuất hiện 1 lần trong kho) ---------- */
 const matched = new Set()
 const records = []
@@ -340,6 +350,9 @@ const dupMapped = dupes.filter((f) => !matched.has(f.rel))
 const usedFiles = new Map()
 for (const r of records) for (const f of r.files) usedFiles.set(f.rel, f)
 
+// Chặn ghi đè khi thư mục nguồn đã đổi cấu trúc (bản ghi sẽ mất file đính kèm)
+if (orphan.length > 10 && !args.includes('--dry') && !args.includes('--force')) { console.error(`Dừng: ${orphan.length} file không khớp bản ghi nào – thư mục nguồn có thể đã được sắp xếp lại. Cập nhật đường dẫn trong script trước khi chạy.`); process.exit(1) }
+
 /* ---------- 4. Bản ghi dự án ---------- */
 const MODS = [
   ['docs', 'Văn bản & hồ sơ', 'FileText', 'Công văn đi/đến (Sở KH&CN, Sở Tài chính, các sở ngành góp ý), quyết định, thư ngỏ – lưu file gốc, số hiệu, trạng thái.'],
@@ -347,7 +360,6 @@ const MODS = [
   ['gl_surveys', 'Khảo sát & Dữ liệu Đầu vào', 'Database', 'Danh mục dữ liệu UEH đề nghị và số liệu các sở ngành, Hội Doanh nhân trẻ gửi lại Sở KH&CN.'],
   ['gl_drafts', 'Soạn thảo & Biên tập Đề án', 'BookOpenCheck', 'Đề cương, Dự thảo Đề án, Dự thảo Điều lệ, slide hội thảo và tổng hợp góp ý – giải trình.'],
   ['gl_meetings', 'Lịch làm việc & Hội thảo', 'CalendarClock', 'Buổi làm việc, trao đổi và hội thảo của dự án.'],
-  ['gl_feedback', 'Góp ý của Sở, Ban, Ngành', 'MessagesSquare', 'Theo dõi 25 cơ quan, đơn vị được lấy ý kiến dự thảo Đề án và Điều lệ: văn bản góp ý, mức tiếp thu và giải trình.'],
   ['gl_experts', 'Nhóm Chuyên gia', 'UsersRound', 'Nhóm tư vấn UEH và trợ lý.'],
   ['expenses', 'Chi phí & quyết toán', 'Calculator', 'Từng khoản chi, chứng từ, trạng thái thanh toán và tổng hợp theo loại (chưa có số liệu trong hồ sơ).'],
 ]
@@ -363,9 +375,8 @@ const project = {
     { id: 'gl02', no: '03', name: 'Khảo sát & Dữ liệu Đầu vào', icon: 'Database' },
     { id: 'gl03', no: '04', name: 'Soạn thảo & Biên tập Đề án', icon: 'BookOpenCheck' },
     { id: 'gl04', no: '05', name: 'Lịch làm việc & Hội thảo', icon: 'CalendarClock' },
-    { id: 'gl06', no: '06', name: 'Góp ý của Sở, Ban, Ngành', icon: 'MessagesSquare' },
-    { id: 'gl05', no: '07', name: 'Nhóm Chuyên gia', icon: 'UsersRound' },
-    { id: 'c08', no: '08', name: 'Chi phí & quyết toán', icon: 'Calculator' },
+    { id: 'gl05', no: '06', name: 'Nhóm Chuyên gia', icon: 'UsersRound' },
+    { id: 'c08', no: '07', name: 'Chi phí & quyết toán', icon: 'Calculator' },
   ],
   tags: [{ id: 'glt1', name: 'Pháp lý', color: '#0284c7' }, { id: 'glt2', name: 'Vốn mồi', color: '#d97706' }, { id: 'glt3', name: 'Góp ý sở ngành', color: '#059669' }, { id: 'glt4', name: 'Dữ liệu đầu vào', color: '#7c3aed' }],
   modulesConfig: MODS.map(([moduleKey, customTitle, customIcon, customDesc], i) => ({ moduleKey, isEnabled: true, customTitle, customDesc, customIcon, sortOrder: i + 1 })),
