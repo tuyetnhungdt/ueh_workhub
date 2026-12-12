@@ -243,6 +243,8 @@ i.lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 .trip-card-2col { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 16px; align-items: start; }
 .trip-card-main { min-width: 0; }
 .trip-docs-box { background: #f7fafa; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+/* dòng gọn: nút chỉ cao vừa chữ; số tệp đứng cạnh biểu tượng, không xuống hàng */
+.trip-docs-box .iconbtn { width: auto; min-width: 24px; height: 22px; min-height: 0; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; flex-shrink: 0; }
 @media (max-width: 760px) {
   .trip-card-2col { grid-template-columns: minmax(0, 1fr); }
 }

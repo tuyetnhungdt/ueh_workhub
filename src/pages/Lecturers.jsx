@@ -1304,7 +1304,7 @@ function TripDocsBox({ t, lecFiles, busy, onAddFiles, onPick }) {
         </label>
       </div>
       {rows.map((r) => (
-        <div key={r.k} className="row between" style={{ padding: '4px 0', gap: 6 }}>
+        <div key={r.k} className="row between" style={{ padding: '1px 0', gap: 6 }}>
           <span className="small ellipsis" style={{ minWidth: 0 }}>{r.label}</span>
           {r.d.state === 'ok'
             ? <button type="button" className="iconbtn" title={r.d.files.map((f) => f.name).join('\n')} onClick={() => onPick(r.d.files[0])} style={{ color: 'var(--success)' }}>
