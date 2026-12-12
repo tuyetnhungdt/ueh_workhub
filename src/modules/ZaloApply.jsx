@@ -36,7 +36,7 @@ export default function ZaloApply({ project, item, onDone }) {
   const seen = new Set()
   const areas = [
     ...mods.filter((m) => !seen.has(m.cat) && seen.add(m.cat)).map((m) => ({ key: m.cat, no: (project.categories || []).find((x) => x.id === m.cat)?.no || '', name: m.name, cat: m.cat })),
-    ...(canAccessModule(me, 'report', project) ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
+    ...(canAccessModule(me, 'report', project) && project.id !== 'p_gialai' ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
     ...(isRennesProject(project) ? [{ key: 'ops', no: '11', name: 'Quản trị vận hành', cat: 'c01', ops: true }] : []),
   ]
   const [assignee, setAssignee] = useState(ai?.assigneeId || '')

@@ -1335,7 +1335,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const glExtra = isGlProject(project) ? GL_VIEWS[m.id] || null : null
   const views = m.views ? (glExtra ? [...glExtra, ...Object.keys(m.views)] : Object.keys(m.views)) : null
-  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? Object.keys(MAIL_BOXES) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? (project.id === 'p_gialai' ? ['Tin từ Zalo'] : Object.keys(MAIL_BOXES)) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1352,7 +1352,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   // Hỗ trợ hiển thị và quản lý điểm học phần Rennes ngay trong mục 04 Khảo thí & điểm
   const isGradesTab = (m.id === 'exams' || m.id === 'grades') && (view === 'Xét bằng Rennes' || view === 'Điểm học phần Rennes')
   const gradeItems = useMemo(() => store.state.items.filter((x) => x.projectId === project.id && x.module === 'grades'), [store.state.items, project.id])
-  const activeM = isGradesTab ? MODULE['grades'] : m
+  const zaloOnly = m.id === 'tickets' && project.id === 'p_gialai' // Hộp thư Gia Lai: chỉ tin từ Zalo, không nhập email
+  const activeM = isGradesTab ? MODULE['grades'] : zaloOnly ? { ...m, item: 'tin Zalo' } : m
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
@@ -1509,7 +1510,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const emlRef = useRef()
   // Các cách "Nhập" của mục đang mở: [icon, tên, mô tả, hành động]
   const hasFile = (activeM.fields || []).some((f) => f.type === 'file')
-  const importOptions = [
+  const importOptions = zaloOnly ? [] : [
     ...(m.id === 'tickets' ? [
       [L.MailPlus, 'Tải email (.eml)', 'Chọn một hoặc nhiều file email lưu từ Outlook/Gmail', () => emlRef.current.click()],
       [L.ClipboardPaste, 'Dán nội dung email', 'Dán nguyên nội dung email (kể cả phần tiêu đề, người gửi)', () => setPasting(true)],
@@ -1659,9 +1660,11 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           )}
           {m.id === 'tickets' && <input ref={emlRef} type="file" accept=".eml,message/rfc822" multiple hidden onChange={onEml} />}
           {/* Một nút "Nhập" gộp mọi cách đưa dữ liệu vào mục này (thêm tay, tải file, dán, Excel/CSV) */}
+          {importOptions.length > 0 && (
           <button type="button" className="btn primary" aria-label="Thêm / Nhập" onClick={() => (importOptions.length === 1 ? importOptions[0][3]() : setImportMenu(true))} title={'Thêm / Nhập: ' + importOptions.map((o) => o[1]).join(' · ')} style={{ width: 40, minWidth: 40, flex: '0 0 40px', padding: 0, justifyContent: 'center' }}>
             <L.Plus size={20} />
           </button>
+          )}
           {!['trips', 'gl_trips', 'docs'].includes(m.id) && (
             <button className="btn" onClick={exportCSV} title="Xuất Excel (CSV)"><L.Download size={15} /><span className="hide-sm">Xuất</span></button>
           )}

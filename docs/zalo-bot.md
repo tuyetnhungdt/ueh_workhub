@@ -40,3 +40,14 @@ Nếu đặt tên bot khác "Bot Rennes WorkHub", thêm biến `ZALO_BOT_NAME`.
 - File và ảnh không tự tải về web; tin chỉ ghi tên và link Zalo (link có thể hết hạn, tải sớm).
 - Tài liệu Zalo không nói rõ bot có nhận được **file** gửi trong nhóm hay không; cần thử thật.
 - Muốn đưa một tin cũ lên web: chuyển tiếp hoặc chép lại tin đó kèm @tên bot.
+
+## Bot thứ hai: dự án Quỹ ĐTMH Gia Lai
+Làm như trên với một bot mới (đề xuất **Bot Gia Lai WorkHub**), dùng chung địa chỉ webhook. Biến môi trường riêng:
+
+| Tên | Giá trị |
+|---|---|
+| `ZALO_GL_WEBHOOK_SECRET` | Chuỗi ngẫu nhiên mới, **khác** chuỗi của bot Rennes |
+| `ZALO_GL_GROUP_ID` | id nhóm Gia Lai (lấy từ Logs như bước 6) |
+| `ZALO_GL_BOT_NAME` | chỉ cần nếu đặt tên khác "Bot Gia Lai WorkHub" |
+
+`SUPABASE_SERVICE_ROLE_KEY` dùng chung, không đặt lại. Đăng ký webhook (bước 5) bằng **token của bot mới** và chuỗi `ZALO_GL_WEBHOOK_SECRET`. Tin sẽ vào Hộp thư "Tin từ Zalo" của dự án Gia Lai.
