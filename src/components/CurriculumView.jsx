@@ -755,13 +755,12 @@ export default function CurriculumView({
               <button
                 type="button"
                 className="btn accent"
-                onClick={() => {
+                title="Mở biểu mẫu HĐ Word/PDF" aria-label="Mở biểu mẫu HĐ Word/PDF" onClick={() => {
                   setSelectedLecturer(null)
                   onOpenDocStudio && onOpenDocStudio({ template: 'contractInfo', item: selectedLecturer })
                 }}
               >
                 <L.FileSignature size={15} />
-                Mở Biểu mẫu HĐ Word/PDF
               </button>
               {selectedLecturer.side === 'Rennes' && onOpenFlightWorkflow && (
                 <button

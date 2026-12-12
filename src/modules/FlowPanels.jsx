@@ -135,7 +135,7 @@ export function FormTools({ tools = [], docs = [] }) {
       {tools.map((t) => <button key={t.label} type="button" className={cx('btn sm', t.primary && 'primary')} onClick={t.onClick}><Icon name={t.icon} size={14} />{t.label}</button>)}
       {docs.length > 0 && (
         <div className="ft-menu">
-          <button type="button" className="btn sm" onClick={() => setOpen(!open)} aria-expanded={open}><L.FileText size={14} />Biểu mẫu Word/PDF ({docs.length})<L.ChevronDown size={14} /></button>
+          <button type="button" className="btn sm" onClick={() => setOpen(!open)} aria-expanded={open} title={`Biểu mẫu Word/PDF (${docs.length})`} aria-label="Biểu mẫu Word/PDF"><L.FileText size={14} /><L.ChevronDown size={14} /></button>
           {open && (
             <>
               <div className="ft-scrim" onClick={() => setOpen(false)} />

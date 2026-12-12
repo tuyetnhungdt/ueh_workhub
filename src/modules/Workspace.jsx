@@ -1627,10 +1627,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                 template: ['docs', 'gl_docs'].includes(m.id) ? 'missionOrder' : 'flightReq',
                 item: items[0] || null
               })}
-              title="Mở hệ thống biểu mẫu động & xuất file Word/PDF"
+              title="Mẫu biểu & Xuất Word/PDF" aria-label="Mẫu biểu & Xuất Word/PDF"
             >
               <L.FileSignature size={15} />
-              Mẫu biểu & Xuất Word/PDF
             </button>
           )}
           {m.id === 'tickets' && <input ref={emlRef} type="file" accept=".eml,message/rfc822" multiple hidden onChange={onEml} />}

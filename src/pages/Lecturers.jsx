@@ -366,9 +366,9 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
                       className="btn sm accent"
                       onClick={() => onOpenDocStudio({ template: 'contractInfo', item: l })}
                       style={{ background: '#fef6ef', color: '#b85a1d', borderColor: '#f2c9a8', fontWeight: 600 }}
-                      title="Xuất hợp đồng hoặc thông tin thù lao giảng viên"
+                      title="Mẫu biểu & hợp đồng / thù lao giảng viên" aria-label="Mẫu biểu & hợp đồng giảng viên"
                     >
-                      <L.FileSignature size={15} /> Mẫu biểu & HĐ
+                      <L.FileSignature size={15} />
                     </button>
                   )}
                   <button className="btn sm" onClick={() => setEdit(l)}><L.Pencil size={14} />Sửa hồ sơ</button>
