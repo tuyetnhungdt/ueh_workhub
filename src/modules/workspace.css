@@ -591,3 +591,8 @@
 /* tin Zalo đã đưa vào công việc */
 .ib-item.handled { opacity: .6; filter: grayscale(1); }
 .ib-item.handled.on { opacity: .85; }
+
+/* Nội dung báo cáo dài: bảng chỉ hiện 3 dòng, bấm vào dòng để đọc đủ */
+.ws-tbl .reported-box { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-width: 0 !important; padding-block: 0 !important; }
+.ws-tbl td[data-l='Nội dung ban ngành báo cáo lại'] { min-width: 280px; }
+.ws-tbl td[data-l='Tiến độ thu thập'] { white-space: normal; min-width: 110px; }

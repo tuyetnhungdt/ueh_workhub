@@ -1188,6 +1188,33 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     )
   }
 
+  // Văn bản dự án Gia Lai: chưa theo dõi trạng thái nên gom theo công văn đến / đi, mới nhất lên trước
+  if (m.id === 'docs' && rows[0]?.projectId === 'p_gialai') {
+    const by = (a, b) => (b.date || '').localeCompare(a.date || '')
+    const groups = [
+      { title: 'Công văn đến', icon: <L.Inbox size={18} color="var(--orange-600)" />, list: rows.filter((r) => r.docType === 'Công văn đến') },
+      { title: 'Công văn đi', icon: <L.Send size={18} color="var(--teal-700)" />, list: rows.filter((r) => r.docType === 'Công văn đi') },
+      { title: 'Quyết định & hồ sơ khác', icon: <L.FileText size={18} color="var(--muted)" />, list: rows.filter((r) => r.docType !== 'Công văn đến' && r.docType !== 'Công văn đi') },
+    ]
+    return (
+      <div className="ws-card-view">
+        {groups.filter((g) => g.list.length).map((g) => (
+          <div key={g.title} className="ws-card-group">
+            <div className="ws-card-group-head">
+              <div className="ws-card-group-title">
+                <div className="grp-icon">{g.icon}</div>
+                <div><b>{g.title}</b><span className="sub">{g.list.length} văn bản</span></div>
+              </div>
+            </div>
+            <div className="ws-item-grid">
+              {[...g.list].sort(by).map((r) => <DocCard key={r.id} r={r} isDone={false} onOpen={onOpen} />)}
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
   // Các phân hệ khác (docs, students,...)
   const pendingList = rows.filter((r) => isItemPending(m, r))
   const unknownList = rows.filter((r) => !isItemPending(m, r) && !r.status)
@@ -1290,8 +1317,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
     try {
       const saved = localStorage.getItem(`ueh_ws_layout_${activeM.id}`)
       if (saved) return saved
-      if (['expenses', 'docs', 'exams'].includes(activeM.id)) return 'cards'
-      return 'cards'
+      return ['gl_legal_lib', 'gl_surveys'].includes(activeM.id) ? 'table' : 'cards'
     } catch {
       return 'cards'
     }
@@ -1302,10 +1328,8 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       const saved = localStorage.getItem(`ueh_ws_layout_${activeM.id}`)
       if (saved) {
         setViewLayout(saved)
-      } else if (['expenses', 'docs', 'exams'].includes(activeM.id)) {
-        setViewLayout('cards')
       } else {
-        setViewLayout('cards')
+        setViewLayout(['gl_legal_lib', 'gl_surveys'].includes(activeM.id) ? 'table' : 'cards')
       }
     } catch {}
   }, [activeM.id])
@@ -1769,22 +1793,6 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           />
         ) : (
           <div className="card tbl-wrap">
-            {m.id === 'gl_surveys' && (
-              <div style={{ padding: '12px 16px', background: '#f7fafa', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e1f1f2', color: '#03616a', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>🏛</div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 13.5, color: '#10282b' }}>Văn bản & Dữ liệu báo cáo của các Sở, Ban ngành gửi Sở KH&CN tỉnh Gia Lai</div>
-                    <div style={{ fontSize: 12, color: '#5d7275' }}>Phân nhóm theo 8 chuyên đề phiếu đề nghị cung cấp dữ liệu · Đối soát số liệu, cơ quan cung cấp & nội dung phúc đáp</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="chip" style={{ background: '#e2f4e9', color: '#1e8a4c', fontSize: 11.5, fontWeight: 600 }}>✓ {rows.filter((r) => r.status === 'Đã nhận số liệu').length} Đã nhận số liệu</span>
-                  <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 600 }}>⏳ {rows.filter((r) => r.status === 'Đang tổng hợp').length} Đang tổng hợp</span>
-                  <span className="chip" style={{ background: '#e1f1f2', color: '#03616a', fontSize: 11.5, fontWeight: 600 }}>8 Ban ngành tham gia</span>
-                </div>
-              </div>
-            )}
             {rows.length ? (
               <table className="tbl ws-tbl">
                 <thead><tr>
