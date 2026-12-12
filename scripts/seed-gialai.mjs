@@ -147,7 +147,7 @@ add('gl_meetings', { meetingTitle: 'Hội thảo khoa học "Thúc đẩy đổi
   [re('UEH_Slides_Tham luận tại Gia Lai')], { fileKey: 'minutesFile', reuse: true })
 add('gl_meetings', { meetingTitle: 'Hội thảo lấy ý kiến Dự thảo Đề án thành lập Quỹ ĐTMH tỉnh Gia Lai và Dự thảo Điều lệ (lần 1)', meetingDate: '', location: 'Gia Lai',
   participants: 'Lãnh đạo UBND tỉnh, các sở, ban, ngành, chuyên gia, doanh nghiệp, nhà đầu tư; UEH', status: 'Có biên bản họp',
-  outcomes: 'Ngày hội thảo chưa ghi trong file (tài liệu hội thảo lập ngày 06/12/2026). Các vấn đề đề nghị hội thảo thống nhất: phương án vốn 100 tỷ và nguồn dữ liệu, … – xem "Tổng hợp góp ý trọng tâm".' },
+  outcomes: 'Ngày hội thảo chưa ghi trong file (tài liệu hội thảo lập ngày 06/12/2026). Các vấn đề đề nghị hội thảo thống nhất: phương án vốn 100 tỷ đồng làm phương án cơ sở và nguồn chứng cứ về khả năng góp vốn tư nhân – xem "Tổng hợp góp ý trọng tâm".' },
   [re('^Bài phát biểu hội thảo Quỹ ĐTMH\\.docx$'), re('^UEH_Phát biểu\\.docx$'), re('^Slide đề án Quỹ ĐTMH Gia Lai_góp ý')], { fileKey: 'minutesFile', reuse: true })
 
 // ---- NHÓM CHUYÊN GIA (theo "Đề xuất cung cấp dữ liệu – bản rút gọn" và slide hội thảo) ----
