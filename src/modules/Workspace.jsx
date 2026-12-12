@@ -1725,7 +1725,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         <div className="bulkbar">
           <b>Đã chọn {sel.length}</b>
           {m.id === 'students' && <button className="btn sm accent" onClick={promote}><L.ArrowUpCircle size={14} />Chuyển lên năm tiếp theo</button>}
-          {isMgr && <button className="btn sm danger" onClick={() => { if (confirm(`Xóa ${sel.length} ${m.item}?`)) { deleteItems(project.id, sel, `xóa ${sel.length} ${m.item}`); setSel([]) } }}><L.Trash2 size={14} />Xóa</button>}
+          {isMgr && <button className="btn sm danger" title="Xóa mục đã chọn" aria-label="Xóa mục đã chọn" onClick={() => { if (confirm(`Xóa ${sel.length} ${m.item}?`)) { deleteItems(project.id, sel, `xóa ${sel.length} ${m.item}`); setSel([]) } }}><L.Trash2 size={14} /></button>}
           <button className="btn sm ghost" onClick={() => setSel([])}>Bỏ chọn</button>
         </div>
       )}
@@ -2362,7 +2362,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
   return (
     <Modal title={item.id ? `${m.name}: ${item[m.title] || ''}` : `Thêm ${m.item}`} onClose={onClose} width="70vw" className="wide-form"
       footer={<>
-        {item.id && isMgr && <button className="btn danger" style={{ marginRight: 'auto' }} onClick={() => confirm('Xóa bản ghi này?') && onDelete()}><L.Trash2 size={15} />Xóa</button>}
+        {item.id && isMgr && <button className="btn danger" style={{ marginRight: 'auto' }} title="Xóa" aria-label="Xóa" onClick={() => confirm('Xóa bản ghi này?') && onDelete()}><L.Trash2 size={15} /></button>}
         {item.updatedAt && <span className="small faint" style={{ marginRight: 'auto' }}>Cập nhật {timeAgo(item.updatedAt)}</span>}
         {attempted && errKeys.length > 0 && <span className="sf-errbadge"><L.AlertTriangle size={13} />{errKeys.length} ô cần kiểm tra</span>}
         <button className="btn ghost" onClick={onClose}>Hủy</button>
@@ -4154,7 +4154,7 @@ function Inbox({ project, m, rows: allRows, users, box, onDelete }) {
         <div className="ib-view">
           <div className="row between" style={{ gap: 10, alignItems: 'flex-start' }}>
             <h3 style={{ fontSize: 15.5, margin: 0 }}>{r.subject}</h3>
-            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} onClick={() => onDelete(r)}><L.Trash2 size={14} />{isZalo ? 'Xóa tin' : 'Xóa email'}</button>}
+            {onDelete && <button type="button" className="btn sm danger" style={{ flexShrink: 0 }} title={isZalo ? 'Xóa tin' : 'Xóa email'} aria-label={isZalo ? 'Xóa tin' : 'Xóa email'} onClick={() => onDelete(r)}><L.Trash2 size={14} /></button>}
           </div>
           <div className="row wrap small" style={{ gap: 8, margin: '8px 0 14px' }}>
             <span className="avatar" style={{ width: 30, height: 30, background: '#8fa1a3', fontSize: 12 }}>{(mailParties(r).from || '?').split(' ').slice(-1)[0][0]}</span>

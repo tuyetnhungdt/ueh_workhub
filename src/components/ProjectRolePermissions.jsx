@@ -280,10 +280,9 @@ export default function ProjectRolePermissions({ project, modulesConfig = [], va
               <button
                 type="button"
                 className="btn sm danger"
-                onClick={() => handleDeleteRole(selectedRoleId)}
+                title="Xóa vai trò này" aria-label="Xóa vai trò này" onClick={() => handleDeleteRole(selectedRoleId)}
               >
                 <L.Trash2 size={13} />
-                Xóa vai trò này
               </button>
             )}
           </div>
