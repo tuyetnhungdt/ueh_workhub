@@ -764,7 +764,7 @@ export function isItemPending(m, r) {
   }
   if (m?.id === 'docs' || m?.id === 'gl_docs') {
     return (
-      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Đã phúc đáp', 'Đã lưu', 'Đang có hiệu lực', 'Hết hiệu lực'].includes(r.status)) ||
+      (!!r.status && !['Đã ký', 'Đã ban hành', 'Đã gửi', 'Đã phúc đáp', 'Đã lưu', 'Đang có hiệu lực', 'Hết hiệu lực', 'Hoàn thiện'].includes(r.status)) ||
       (r.signers || []).some((c) => !c.done) ||
       (r.docComments || []).some((c) => !c.resolved)
     )
@@ -807,6 +807,109 @@ function CardStatus({ mid, r, isDone }) {
   const pos = opts.length > 1 ? Math.max(0, opts.indexOf(v)) / (opts.length - 1) : 0
   const st = pos >= 1 ? 'done' : pos >= 0.6 ? 'review' : pos > 0 ? 'doing' : 'todo'
   return <StatusCircle status={st} size={20} title={v} />
+}
+
+/* ===== Chi phí: gom các khoản giống nhau / lặp lại vào một thẻ ===== */
+const EXP_DONE = ['Đã chi', 'Đã quyết toán']
+function bundleExpenses(list) {
+  const map = new Map()
+  list.forEach((r) => { const k = r.category || 'Khác'; if (!map.has(k)) map.set(k, []); map.get(k).push(r) })
+  return [...map].map(([cat, rs]) => ({ cat, rows: [...rs].sort((a, b) => (b.date || '').localeCompare(a.date || '')) }))
+    .sort((a, b) => b.rows.length - a.rows.length || a.cat.localeCompare(b.cat, 'vi'))
+}
+const monthOf = (d) => (d ? fmtDate(d).slice(3) : '')
+function ExpenseBundleCard({ b, onOpen }) {
+  const paid = b.rows.filter((r) => EXP_DONE.includes(r.status))
+  const rest = b.rows.filter((r) => !EXP_DONE.includes(r.status))
+  const dates = b.rows.map((r) => r.date).filter(Boolean).sort()
+  const span = dates.length ? (monthOf(dates[0]) === monthOf(dates[dates.length - 1]) ? monthOf(dates[0]) : `${monthOf(dates[0])} – ${monthOf(dates[dates.length - 1])}`) : ''
+  const allDone = rest.length === 0
+  return (
+    <div className={cx('ws-item-card', allDone && 'is-done')} onClick={onOpen} title="Bấm để xem từng khoản và thêm khoản mới" style={{ cursor: 'pointer' }}>
+      <div className="wc-head">
+        <span style={{ display: 'inline-flex', flexShrink: 0 }}><L.Layers size={20} color="var(--teal-700)" /></span>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <b className="wc-title">{b.cat}</b>
+          <div className="wc-sub">{[`${b.rows.length} khoản`, span].filter(Boolean).join(' · ')}</div>
+        </div>
+        {allDone ? <Pill v="Đã chi" /> : <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>{rest.length} chưa chi</span>}
+      </div>
+      <div className="wc-line" style={{ alignItems: 'baseline' }}>
+        <span className="small muted">Tổng đã chi</span>
+        <b className="grow" style={{ textAlign: 'right', fontSize: 20 }}>{sumByCur(paid) || '0 đ'}</b>
+      </div>
+      {rest.length > 0 && <div className="small muted" style={{ textAlign: 'right' }}>Chưa chi / chưa ghi trạng thái: {sumByCur(rest) || '—'}</div>}
+    </div>
+  )
+}
+function ExpenseBundleModal({ b, group, m, onOpen, onClose }) {
+  const fund = group.key.startsWith('fund:') && group.key !== 'fund:common' ? group.key.slice(5) : ''
+  const add = () => { onClose(); onOpen({ ...newItem(m), category: b.cat === 'Khác' ? '' : b.cat, fund }) }
+  return (
+    <Modal title={`${b.cat} · ${group.title}`} onClose={onClose} width="min(760px, 94vw)">
+      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+        <div><b style={{ fontSize: 18 }}>{sumByCur(b.rows.filter((r) => EXP_DONE.includes(r.status))) || '0 đ'}</b> <span className="small muted">đã chi · {b.rows.length} khoản</span></div>
+        <button type="button" className="btn primary ws-act" onClick={add} title="Thêm khoản chi" aria-label="Thêm khoản chi"><L.Plus size={20} /></button>
+      </div>
+      <div className="card tbl-wrap">
+        <table className="tbl">
+          <thead><tr><th>Ngày</th><th>Nội dung</th><th>Người nhận</th><th style={{ textAlign: 'right' }}>Số tiền</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            {b.rows.map((r) => (
+              <tr key={r.id} className="click" onClick={() => { onClose(); onOpen(r) }}>
+                <td className="nowrap">{r.date ? fmtDate(r.date) : '—'}</td>
+                <td>{r.item || '—'}</td>
+                <td>{r.payee || '—'}</td>
+                <td style={{ textAlign: 'right', fontWeight: 700 }} className="nowrap">{sumByCur([r]) || '—'}</td>
+                <td>{r.status ? <Pill v={r.status} /> : <span className="faint">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Modal>
+  )
+}
+
+/* ===== Chi phí: tab Thống kê theo năm ===== */
+function ExpenseStats({ rows, items }) {
+  const tripOf = (r) => items.find((x) => x.id === r.tripId)
+  const yearOf = (r) => (r.date || r.paidAt || tripOf(r)?.teachFrom || tripOf(r)?.departAt || '').slice(0, 4) || 'Chưa rõ'
+  const years = [...new Set(rows.map(yearOf))].sort()
+  const groups = expenseTripGroups(rows, items)
+  const byCat = [...new Set(rows.map((r) => r.category || 'Khác'))].map((c) => ({ title: c, rows: rows.filter((r) => (r.category || 'Khác') === c) }))
+  const total = (rs) => rs.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {})
+  const fmt = (o) => { const e = Object.entries(o); return e.length ? e.map(([c, v]) => <div key={c}>{v.toLocaleString('vi-VN')} {c === 'VND' ? 'đ' : c}</div>) : <span className="faint">—</span> }
+  const sortBig = (list) => [...list].sort((a, b) => (total(b.rows).VND || 0) - (total(a.rows).VND || 0))
+  const Table = ({ title, icon, list }) => !list.length ? null : (
+    <div className="card tbl-wrap" style={{ marginBottom: 16 }}>
+      <div className="row" style={{ gap: 8, padding: '12px 14px', borderBottom: '1px solid var(--border)' }}>{icon}<b>{title}</b></div>
+      <table className="tbl">
+        <thead><tr><th>Nhóm</th>{years.map((y) => <th key={y} style={{ textAlign: 'right' }}>{y}</th>)}<th style={{ textAlign: 'right' }}>Tổng</th></tr></thead>
+        <tbody>
+          {sortBig(list).map((g) => (
+            <tr key={g.key || g.title}>
+              <td><b>{g.title}</b><div className="small muted">{g.rows.length} khoản{g.sub ? ` · ${g.sub}` : ''}</div></td>
+              {years.map((y) => <td key={y} style={{ textAlign: 'right' }}>{fmt(total(g.rows.filter((r) => yearOf(r) === y)))}</td>)}
+              <td style={{ textAlign: 'right', fontWeight: 800 }}>{fmt(total(g.rows))}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot><tr><td><b>Cộng</b></td>{years.map((y) => <td key={y} style={{ textAlign: 'right', fontWeight: 800 }}>{fmt(total(list.flatMap((g) => g.rows).filter((r) => yearOf(r) === y)))}</td>)}<td style={{ textAlign: 'right', fontWeight: 800 }}>{fmt(total(list.flatMap((g) => g.rows)))}</td></tr></tfoot>
+      </table>
+    </div>
+  )
+  if (!rows.length) return <div className="card" style={{ padding: 24, textAlign: 'center' }}><span className="muted">Chưa có khoản chi nào để thống kê.</span></div>
+  return (
+    <div>
+      <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
+        {years.map((y) => <div key={y} className="card" style={{ padding: '10px 16px' }}><div className="small muted">Năm {y}</div><b style={{ fontSize: 18 }}>{fmt(total(rows.filter((r) => yearOf(r) === y)))}</b></div>)}
+      </div>
+      <Table title="Theo loại chi (vé máy bay, khách sạn, thù lao, in ấn…)" icon={<L.Tag size={16} color="var(--teal-700)" />} list={byCat} />
+      <Table title="Theo đợt công tác" icon={<L.Plane size={16} color="var(--teal-700)" />} list={groups.filter((g) => g.kind === 'trip')} />
+      <Table title="Theo nhóm chi (hoạt động chương trình, cải tạo Khoa…)" icon={<L.Briefcase size={16} color="var(--teal-700)" />} list={groups.filter((g) => g.kind !== 'trip')} />
+    </div>
+  )
 }
 
 function ExpenseCard({ r, isDone, onOpen }) {
@@ -1088,6 +1191,7 @@ function MailCard({ r, isDone, onOpen, onDelete }) {
 
 function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCount, onClearPending, onDelete }) {
   const { state } = useStore()
+  const [bundleSel, setBundleSel] = useState(null)
   if (!rows || rows.length === 0) {
     return (
       <div style={{ padding: '36px 16px', textAlign: 'center', background: '#fff', borderRadius: 12, border: '1px solid var(--border)' }}>
@@ -1115,9 +1219,10 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
         {groups.map((g) => {
           // cộng riêng từng loại tiền, không cộng lẫn EUR với VND
           const byCur = g.rows.reduce((a, r) => { const c = r.currency || 'VND'; a[c] = (a[c] || 0) + (+r.amount || 0); return a }, {})
-          const pendingList = g.rows.filter((r) => isItemPending(m, r))
-          const unknownList = g.rows.filter((r) => !isItemPending(m, r) && !r.status)
-          const doneList = g.rows.filter((r) => !isItemPending(m, r) && r.status)
+          const bundles = g.kind === 'common' ? bundleExpenses(g.rows) : null // khoản lặp lại / cùng loại gom 1 thẻ
+          const pendingList = bundles ? [] : g.rows.filter((r) => isItemPending(m, r))
+          const unknownList = bundles ? [] : g.rows.filter((r) => !isItemPending(m, r) && !r.status)
+          const doneList = bundles ? [] : g.rows.filter((r) => !isItemPending(m, r) && r.status)
           const mixed = [pendingList, unknownList, doneList].filter((l) => l.length).length > 1 // chỉ một loại thì khỏi tiêu đề con
 
           return (
@@ -1157,6 +1262,14 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                 const trip = state.items.find((x) => x.id === g.key)
                 return trip ? <TripBudgetStrip project={trip.projectId} trip={trip} items={state.items.filter((x) => x.projectId === trip.projectId)} /> : null
               })()}
+
+              {bundles && (
+                <div className="ws-item-grid">
+                  {bundles.map((b) => b.rows.length > 1
+                    ? <ExpenseBundleCard key={b.cat} b={b} onOpen={() => setBundleSel({ gKey: g.key, cat: b.cat })} />
+                    : <ExpenseCard key={b.rows[0].id} r={b.rows[0]} isDone={!isItemPending(m, b.rows[0])} onOpen={onOpen} />)}
+                </div>
+              )}
 
               {/* Phần 1: Cần xử lý hiện lên đầu */}
               {pendingList.length > 0 && (
@@ -1205,6 +1318,11 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
             </div>
           )
         })}
+        {(() => {
+          const g = bundleSel && groups.find((x) => x.key === bundleSel.gKey)
+          const b = g && bundleExpenses(g.rows).find((x) => x.cat === bundleSel.cat)
+          return b ? <ExpenseBundleModal b={b} group={g} m={m} onOpen={onOpen} onClose={() => setBundleSel(null)} /> : null
+        })()}
       </div>
     )
   }
@@ -1335,7 +1453,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
   const glExtra = isGlProject(project) ? GL_VIEWS[m.id] || null : null
   const views = m.views ? (glExtra ? [...glExtra, ...Object.keys(m.views)] : Object.keys(m.views)) : null
-  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? (project.id === 'p_gialai' ? ['Tin từ Zalo'] : Object.keys(MAIL_BOXES)) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'expenses' ? ['Khoản chi', 'Thống kê'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? (project.id === 'p_gialai' ? ['Tin từ Zalo'] : Object.keys(MAIL_BOXES)) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1357,7 +1475,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
 
-  const isTabularView = !['Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips' && !(glExtra && glExtra.includes(view) && view !== 'Bảng')
+  const isTabularView = !['Thống kê', 'Lịch tháng', 'Timeline học phần', 'Khung đào tạo FBDPF1', ...Object.keys(MAIL_BOXES), 'Thẻ chuyến', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Hồ sơ giấy tờ'].includes(view) && m.special !== 'trips' && !(glExtra && glExtra.includes(view) && view !== 'Bảng')
 
   const [viewLayout, setViewLayout] = useState(() => {
     try {
@@ -1782,7 +1900,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       )}
 
       {/* Chi phí: quỹ Đề án và bảng quyết toán theo đoàn nằm chung một trang, ẩn khi đang tìm / lọc */}
-      {m.id === 'expenses' && !q.trim() && !pendingOnly && activeFilterCount === 0 && (
+      {m.id === 'expenses' && view !== 'Thống kê' && !q.trim() && !pendingOnly && activeFilterCount === 0 && (
         <>
           <ThuChiView />
           {viewLayout === 'table' && <div style={{ marginBottom: 16 }}><ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} /></div>}
@@ -1806,6 +1924,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
         : view === 'Điểm học phần Rennes' ? <GradesTableView rows={rows} sel={sel} setSel={setSel} onOpen={setEdit} />
         : view === 'Quy đổi điểm & Tín chỉ' ? <CurriculumGradingTab />
         : m.id === 'exams' && view === 'Tiến độ khảo thí' && viewLayout !== 'cards' ? <ExamPipeline rows={rows} onOpen={setEdit} sel={sel} setSel={setSel} />
+        : m.id === 'expenses' && view === 'Thống kê' ? <ExpenseStats rows={items} items={store.state.items.filter((x) => x.projectId === project.id)} />
         : m.special === 'sessions' && view === 'Kiểm tra trùng lịch' ? <ConflictCheck rows={rows} onOpen={setEdit} />
         : isTabularView && viewLayout === 'cards' ? (
           <WorkspaceCardView
