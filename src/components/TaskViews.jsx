@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
+import { isAdmin } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, AvatarStack, Deadline, Icon, PriorityIcon, StatusCircle, Tags, Empty, Modal } from './ui.jsx'
 import { CADENCE } from '../data/rennes.js'
@@ -13,7 +14,7 @@ export function usePerms() {
     const proj = (t) => state.projects.find((p) => p.id === t.projectId)
     const isMgr = (t) => projectRole(proj(t), me) === 'manager'
     const isAssignee = (t) => (t?.assigneeIds || []).includes(me.id)
-    const isCreator = (t) => t?.createdBy === me.id || isMgr(t) || me.role === 'admin' || me.role === 'super_admin'
+    const isCreator = (t) => t?.createdBy === me.id || isMgr(t) || isAdmin(me)
     return {
       isMgr,
       isAssignee,

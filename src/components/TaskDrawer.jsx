@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, canAssign } from '../data/store.jsx'
+import { isAdmin } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { usePerms, useCycle } from './TaskViews.jsx'
 import { useToast, Avatar, Deadline, Icon, PriorityBadge, StatusCircle, Tags, Modal } from './ui.jsx'
@@ -46,7 +47,7 @@ export default function TaskDrawer({ id, onClose }) {
   }, [onClose, edit, ret])
 
   const isAssignee = (t.assigneeIds || []).includes(me.id)
-  const isCreator = t.createdBy === me.id || isMgr || me.role === 'admin' || me.role === 'super_admin'
+  const isCreator = t.createdBy === me.id || isMgr || isAdmin(me)
 
   const setStatus = (s) => {
     if (s === 'doing' || s === 'review') {
@@ -214,10 +215,10 @@ export default function TaskDrawer({ id, onClose }) {
             <div className="ws-jump">
               <L.Briefcase size={16} color="var(--teal-700)" />
               <span className="small grow">Làm việc trực tiếp với dữ liệu:</span>
-              {(CATEGORY_MODULES[t.categoryId] || []).map((mid) => MODULE[mid] ? <button key={mid} className="btn sm" onClick={() => { onClose(); go(`/projects/${p?.id || 'p1'}/work/${mid}?task=${t.id}`) }}>{MODULE[mid].name}<L.ArrowRight size={13} /></button> : null)}
+              {(CATEGORY_MODULES[t.categoryId] || []).map((mid) => MODULE[mid] ? <button key={mid} className="btn sm" onClick={() => { onClose(); go(`/projects/${t.projectId}/work/${mid}?task=${t.id}`) }}>{MODULE[mid].name}<L.ArrowRight size={13} /></button> : null)}
             </div>
           )}
-          {t.categoryId === 'c10' && <div className="ws-jump"><L.FileBarChart size={16} color="var(--teal-700)" /><span className="small grow">Số liệu tổng hợp từ bàn làm việc:</span><button className="btn sm" onClick={() => { onClose(); go(`/projects/${p?.id || 'p1'}/work/report?task=${t.id}`) }}>Báo cáo tổng hợp<L.ArrowRight size={13} /></button></div>}
+          {t.categoryId === 'c10' && <div className="ws-jump"><L.FileBarChart size={16} color="var(--teal-700)" /><span className="small grow">Số liệu tổng hợp từ bàn làm việc:</span><button className="btn sm" onClick={() => { onClose(); go(`/projects/${t.projectId}/work/report?task=${t.id}`) }}>Báo cáo tổng hợp<L.ArrowRight size={13} /></button></div>}
           <div className="section-title">Mô tả / Ghi chú</div>
           {desc === null ? (
             <div className={cx('desc', !t.description && 'faint')} onClick={() => (isMgr || canStatus) && setDesc(t.description || '')}>

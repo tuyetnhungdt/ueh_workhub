@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, projectRole } from '../data/store.jsx'
-import { getRoleConfig } from '../data/rbac.js'
+import { getRoleConfig, isAdmin } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { AvatarStack, Empty, Progress } from '../components/ui.jsx'
 import { daysUntil, fmtDate, isOverdue, progressOf } from '../lib/utils.js'
@@ -20,7 +20,7 @@ export default function Projects() {
         <div><h2 style={{ fontSize: 20 }}>Dự án của bạn</h2><div className="muted small">Bạn thấy các dự án mà mình là thành viên. Mọi thành viên trong một dự án đều xem được toàn bộ công việc và cập nhật.</div></div>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn" onClick={() => setJoining(true)}><L.KeyRound size={16} />Tham gia bằng mã</button>
-          {me.role === 'admin' && <button className="btn primary" onClick={() => setCreating(true)}><L.FolderPlus size={16} />Tạo dự án</button>}
+          {isAdmin(me) && <button className="btn primary" onClick={() => setCreating(true)}><L.FolderPlus size={16} />Tạo dự án</button>}
         </div>
       </div>
       {!projects.length && <div className="card"><Empty icon="FolderKanban" text="Bạn chưa tham gia dự án nào."><button className="btn primary" style={{ marginTop: 12 }} onClick={() => setJoining(true)}><L.KeyRound size={16} />Nhập mã dự án</button></Empty></div>}

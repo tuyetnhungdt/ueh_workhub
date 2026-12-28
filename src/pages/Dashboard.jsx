@@ -1,5 +1,6 @@
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, visibleTasks, projectRole, canAssign } from '../data/store.jsx'
+import { isAdmin } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { Icon, Avatar, AvatarStack, Deadline, PriorityIcon, StatusBadge, Progress, Empty } from '../components/ui.jsx'
 import { JoinProjectModal } from '../components/JoinProject.jsx'
@@ -25,7 +26,7 @@ export default function Dashboard() {
   const toReview = tasks.filter((t) => t.status === 'review' && managed.some((p) => p.id === t.projectId)).sort(byUrgency)
   const filteredToReview = toReview.filter((t) => reviewProject === 'all' || t.projectId === reviewProject)
   const pendingReminders = (state.emailReminders || []).filter((r) => !r.sentAt)
-  const isSuper = me.role === 'super_admin'
+  const isSuper = isAdmin(me)
   const pendingUsers = isSuper ? (state.users || []).filter((u) => u.status === 'pending') : []
   const totalReview = toReview.length + pendingReminders.length + pendingUsers.length
   const doneWeek = scope.filter((t) => t.completedAt && Date.now() - new Date(t.completedAt) < 7 * 864e5).length

@@ -1,3 +1,4 @@
+import { isGiaLaiProject } from './ops.js'
 import { MODULES, MODULE } from './schema.js'
 
 /**
@@ -298,7 +299,7 @@ export function getProjectConfiguredModules(project) {
 
   // Nếu chưa có cấu hình riêng (dữ liệu cũ hoặc dự án mới tạo):
   if (!configList || !configList.length) {
-    if (project.id === 'p3' || project.code?.includes('QDTMH') || /gia lai|quỹ đầu tư|khánh hòa|venture/i.test(project.name || '')) {
+    if (isGiaLaiProject(project) || /gia lai|quỹ đầu tư|khánh hòa|venture/i.test(project.name || '')) {
       configList = PROJECT_TEMPLATES.gialai_venture_fund.modules
     } else if (project.id === 'p2' || project.code?.includes('TS') || /tuyển sinh|admissions/i.test(project.name || '')) {
       configList = PROJECT_TEMPLATES.admissions_campaign.modules

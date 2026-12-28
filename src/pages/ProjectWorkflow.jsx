@@ -4,7 +4,7 @@ import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from '../components/ui.jsx'
-import { DEFAULT_PROJECT_ROLES, getRoleConfig, getDefaultRolePermissions } from '../data/rbac.js'
+import { DEFAULT_PROJECT_ROLES, getRoleConfig, getDefaultRolePermissions, isAdmin } from '../data/rbac.js'
 import { MODULES } from '../modules/schema.js'
 import { sameData, isOverdue, taskTitle } from '../lib/utils.js'
 
@@ -21,7 +21,7 @@ export default function ProjectWorkflow({ projectId, project: propProject, isEmb
   const toast = useToast()
 
   const project = propProject || (state.projects || []).find((p) => p.id === (projectId || propProject?.id))
-  const isMgr = projectRole(project, me) === 'manager' || me.role === 'super_admin'
+  const isMgr = projectRole(project, me) === 'manager' || isAdmin(me)
 
   // Modal states
   const [addMemberModal, setAddMemberModal] = useState(false)

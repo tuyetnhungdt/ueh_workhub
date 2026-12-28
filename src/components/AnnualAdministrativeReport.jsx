@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import * as L from 'lucide-react'
 import { fmtDate, todayStr, money } from '../lib/utils.js'
 import { tripCalc, MOA, MODULE } from '../modules/schema.js'
+import { isGiaLaiProject } from '../modules/ops.js'
 import { useStore } from '../data/store.jsx'
 import { useToast } from './ui.jsx'
 
@@ -29,95 +30,89 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
   const taughtSes = ses.filter((s) => s.status === 'Đã dạy').length
   const courseCount = new Set(ses.map((s) => s.course)).size
 
-  const totalExpVnd = ex.reduce((s, r) => s + (+r.amount || 0), 0)
-  const paidExpVnd = ex.filter((e) => ['Đã chi', 'Đã quyết toán'].includes(e.status)).reduce((s, r) => s + (+r.amount || 0), 0)
+  // khoản EUR tính riêng, không cộng lẫn vào VND
+  const exVnd = ex.filter((e) => (e.currency || 'VND') === 'VND')
+  const totalExpEur = ex.filter((e) => e.currency === 'EUR').reduce((s, r) => s + (+r.amount || 0), 0)
+  const totalExpVnd = exVnd.reduce((s, r) => s + (+r.amount || 0), 0)
+  const paidExpVnd = exVnd.filter((e) => ['Đã chi', 'Đã quyết toán'].includes(e.status)).reduce((s, r) => s + (+r.amount || 0), 0)
 
-  const exCat = ex.reduce((a, r) => {
+  const exCat = exVnd.reduce((a, r) => {
     const k = r.category || 'Khác'
     a[k] = (a[k] || 0) + (+r.amount || 0)
     return a
   }, {})
 
+  // mỗi loại chi có thật là một dòng, nên tổng các dòng luôn bằng dòng TỔNG CỘNG
+  const settled = (rows) => (rows.length ? `${rows.filter((e) => ['Đã chi', 'Đã quyết toán'].includes(e.status)).length}/${rows.length} khoản đã chi hoặc quyết toán` : 'Chưa có khoản chi')
+  const expRows = Object.entries(exCat).sort((a, b) => b[1] - a[1]).map(([cat, amount], i) => ({ label: `${i + 1}. ${cat}`, amount, note: settled(exVnd.filter((e) => (e.category || 'Khác') === cat)) }))
+  // cả danh sách chưa nhập ô này thì ghi "chưa nhập", không báo là 0
+  const known = (k, v) => (st.some((x) => x[k]) ? v : 'chưa nhập')
+  const somePaid = st.filter((x) => +x.tuitionPaid > 0).length
+  const stDual = known('dualDegree', `${dualCount} sinh viên`)
+  const stAcc = known('accountStatus', `${accCount}/${st.length} sinh viên`)
+  const stPaid = known('tuitionStatus', `${paidCount}/${st.length} (${tuitionPercent}%) đã hoàn thành`) + (somePaid ? `; ${somePaid}/${st.length} đã có ghi nhận nộp tiền` : '')
+
   const transfersEur = tf.filter((t) => ['Đã chuyển', 'Rennes đã xác nhận'].includes(t.status)).reduce((x, t) => x + (MODULE.transfers?.computed?.totalEur?.fn(t) || 0), 0)
   const totalDebtEur = tf.reduce((s, r) => s + (+r.debt || 0), 0)
 
   const isP2 = project?.id === 'p2' || /tuyển sinh|admissions/i.test(project?.name || '')
-  const isP3 = project?.id === 'p3' || /gia lai|quỹ đầu tư|venture/i.test(project?.name || '')
+  const isP3 = isGiaLaiProject(project) || /gia lai|quỹ đầu tư|venture/i.test(project?.name || '')
 
+  // Chỉ điền sẵn thể thức văn bản và SỐ LIỆU TÍNH TỪ WEB. Số văn bản, nhận định, đánh giá, kiến nghị để trống
+  // cho người lập báo cáo tự viết – không điền câu mẫu như thể đã xảy ra.
   const getInitialFormData = () => {
+    const now = new Date()
+    const y = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1
+    const count = (id) => by(id).length
+    const base = {
+      docNumber: '',
+      locationDate: `TP. Hồ Chí Minh, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`,
+      academicYear: `Năm học ${y} – ${y + 1}`,
+      basis: '', pros: '', cons: '', overallAssessment: '', recommendations: '',
+      financeOverview: `Tổng kinh phí đã ghi nhận trên hệ thống: ${money(totalExpVnd) || 0} đồng, trong đó đã chi hoặc đã quyết toán: ${money(paidExpVnd) || 0} đồng.${totalExpEur ? ` Các khoản bằng EUR: € ${totalExpEur.toLocaleString('vi-VN')}.` : ''}`,
+      recipientsList: 'Như kính gửi;\nLưu: Văn thư.',
+      reporterName: me?.name || '',
+      reporterTitle: me?.title || '',
+      approverName: 'TS. Tô Công Nguyên Bảo',
+      approverTitle: 'Quản lý dự án',
+    }
     if (isP2) {
       return {
-        senderDept: 'TRƯỜNG KINH DOANH\nBAN TUYỂN SINH & TRUYỀN THÔNG QUỐC TẾ\nTỔ TƯ VẤN CỬ NHÂN SONG BẰNG K53',
-        docNumber: '86/BC-TS-K53',
-        locationDate: `TP. Hồ Chí Minh, ngày ${new Date().getDate()} tháng ${new Date().getMonth() + 1} năm ${new Date().getFullYear()}`,
-        reportTitle: `BÁO CÁO TỔNG KẾT & TIẾN ĐỘ CHIẾN DỊCH TUYỂN SINH ${(project?.name || '').toUpperCase()}`,
-        academicYear: 'Niên khóa Tuyển sinh 2026 – 2027',
-        recipient: 'Kính gửi: Hội đồng Tuyển sinh Đại học UEH;\nĐồng kính gửi: Ban Giám hiệu Trường Kinh doanh UEH; Ban Đào tạo; Ban Tài chính - Kế toán; Viện Đào tạo Quốc tế ISB.',
-        basis: 'Căn cứ Đề án tuyển sinh Cử nhân Quốc tế Khóa K53 ban hành theo Quyết định số 2150/QĐ-ĐHKT;\nCăn cứ Quy chế tuyển sinh đại học chính quy của Đại học Kinh tế TP. Hồ Chí Minh (UEH);\nCăn cứ tình hình thu nhận hồ sơ, đối soát dữ liệu và phân bổ ngân sách truyền thông đa kênh.',
-        studentOverview: `Chiến dịch tuyển sinh K53 hiện đã thu hút ${st.length} thí sinh nộp hồ sơ xét tuyển. Trong đó có ${paidCount} thí sinh đã hoàn thành thủ tục cọc giữ chỗ và xác nhận nhập học chính thức. Hội đồng đã thẩm định chứng chỉ tiếng Anh, đa số thí sinh đạt chuẩn năng lực ngoại ngữ từ IELTS 6.5 đến 8.0, đủ điều kiện xét tuyển thẳng vào giai đoạn 1.`,
-        academicOverview: `Ban Tuyển sinh đã ban hành và phổ biến 11 đề án, thông báo xét tuyển và quy định liên quan. Tổ chức thành công Ngày hội Open Day tuyển sinh quốc tế với sự tham gia của hơn 200 lượt phụ huynh và thí sinh tại UEH Cơ sở B.`,
-        logisticsOverview: `Hộp thư tư vấn và Hotline đã tiếp nhận và giải quyết ${tk.length} yêu cầu hỗ trợ và thắc mắc của thí sinh và phụ huynh. Tỷ lệ phản hồi đúng hạn đạt 100%, bảo đảm thông tin thông suốt và kịp thời hỗ trợ các trường hợp đăng ký sớm.`,
-        financeOverview: `Tổng ngân sách triển khai công tác truyền thông đa kênh, sự kiện và tư vấn tuyển sinh đạt ${money(totalExpVnd)} đồng, trong đó kinh phí đã thanh toán và hoàn tất chứng từ là ${money(paidExpVnd)} đồng. Các khoản chi chạy Digital Ads, in cẩm nang và thù lao tư vấn đều được kiểm tra đúng định mức quy định.`,
-        pros: '1. Sự phối hợp chặt chẽ giữa Ban Đào tạo, Ban Truyền thông và Ban Tuyển sinh quốc tế ISB.\n2. Nội dung đề án và chính sách học bổng đầu vào hấp dẫn, thu hút nhiều học sinh giỏi từ các trường THPT chuyên hàng đầu.\n3. Công tác tư vấn trực tuyến và trực tiếp diễn ra thông suốt, nhận được sự đánh giá cao từ phụ huynh.',
-        cons: '1. Mức độ cạnh tranh giữa các chương trình đào tạo quốc tế trên địa bàn TP.HCM ngày càng cao.\n2. Một số thí sinh trường quốc tế cần thêm thời gian để hoàn tất thủ tục chứng thực văn bằng tú tài quốc tế (IB, A-Level).',
-        overallAssessment: 'Chiến dịch tuyển sinh Cử nhân Song bằng K53 đang bám sát tiến độ đề ra, dự kiến hoàn thành và vượt chỉ tiêu tuyển sinh với chất lượng đầu vào đạt chuẩn quốc tế.',
-        recommendations: '1. Đề xuất Ban Giám hiệu phê duyệt mở thêm 01 đợt phỏng vấn học bổng tài năng đợt 2 cho các thí sinh có IELTS ≥ 7.5.\n2. Kính đề nghị Ban Truyền thông tiếp tục hỗ trợ đẩy mạnh các bài viết giới thiệu cựu sinh viên tiêu biểu trên các kênh truyền thông chính thức của UEH.\n3. Ban Tài chính - Kế toán tiếp tục hỗ trợ phê duyệt nhanh các đợt tạm ứng phục vụ các sự kiện hướng nghiệp trực tiếp tại trường THPT.',
-        recipientsList: 'Như kính gửi;\nLưu: Văn thư, Ban Tuyển sinh.',
-        reporterName: me?.name || 'ThS. Nguyễn Văn Thiện Tâm',
-        reporterTitle: 'Tổ trưởng Tổ Tư vấn Tuyển sinh K53',
-        approverName: 'TS. Tô Công Nguyên Bảo',
-        approverTitle: 'Phó Chủ tịch Hội đồng Tuyển sinh K53\nTrưởng Khoa Tài chính – Trường Kinh doanh UEH',
+        ...base,
+        senderDept: 'TRƯỜNG KINH DOANH\nKHOA TÀI CHÍNH',
+        reportTitle: `BÁO CÁO CÔNG TÁC TUYỂN SINH ${(project?.name || '').toUpperCase()}`,
+        recipient: 'Kính gửi: Ban Giám hiệu Đại học Kinh tế TP. Hồ Chí Minh.',
+        studentOverview: `Số thí sinh/sinh viên đang có trên hệ thống: ${st.length}; học phí: ${stPaid}.`,
+        academicOverview: `Số văn bản đã lưu: ${dc.length}.`,
+        logisticsOverview: `Số yêu cầu hỗ trợ đã tiếp nhận: ${tk.length}.`,
       }
     }
-
     if (isP3) {
+      const fin = by('gl_finance').reduce((x, r) => x + (+r.amount || +r.cost || 0), 0)
       return {
-        senderDept: 'ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH (UEH)\nVIỆN PHÁT TRIỂN CHÍNH SÁCH & QUẢN TRỊ\nNHÓM CHUYÊN GIA TƯ VẤN ĐỀ ÁN GIA LAI',
-        docNumber: '15/BC-QDTMH-GL',
-        locationDate: `TP. Hồ Chí Minh, ngày ${new Date().getDate()} tháng ${new Date().getMonth() + 1} năm ${new Date().getFullYear()}`,
-        reportTitle: `BÁO CÁO TIẾN ĐỘ THỰC HIỆN DỰ ÁN TƯ VẤN XÂY DỰNG ĐỀ ÁN ${(project?.name || '').toUpperCase()}`,
-        academicYear: 'Giai đoạn 2026 – 2027',
-        recipient: 'Kính gửi: Ủy ban Nhân dân tỉnh Gia Lai;\nĐồng kính gửi: Sở Khoa học & Công nghệ tỉnh Gia Lai; Sở Tài chính tỉnh Gia Lai; Ban Giám hiệu UEH.',
-        basis: 'Căn cứ Quyết định số 0440/QĐ-TTKPKH về việc giao nhiệm vụ tư vấn xây dựng Đề án Quỹ ĐTMH tỉnh Gia Lai;\nCăn cứ Thỏa thuận hợp tác dịch vụ tư vấn giữa Sở KH&CN tỉnh Gia Lai và Đại học UEH;\nCăn cứ tiến độ thu thập dữ liệu đầu vào, khảo sát thực địa và biên soạn các dự thảo đề án.',
-        studentOverview: `Công tác khảo sát & dữ liệu đầu vào: Nhóm tư vấn đã xây dựng và phát hành 8 phiếu đề nghị cung cấp dữ liệu đến các Sở, Ban ngành địa phương. Thu thập toàn diện dữ liệu về chỉ số Đổi mới sáng tạo (PII), hiện trạng hơn 3.200 doanh nghiệp và 150 HTX nông nghiệp công nghệ cao trên địa bàn tỉnh Gia Lai.`,
-        academicOverview: `Công tác biên soạn Đề án: Đội ngũ chuyên gia UEH đã hoàn thiện Dự thảo Đề án phiên bản v6.3, Dự thảo Tờ trình UBND tỉnh và Dự thảo Nghị quyết của HĐND tỉnh về cơ chế thành lập và vận hành Quỹ theo tinh thần Nghị định 365/2025/NĐ-CP và Nghị định 366/2025/NĐ-CP.`,
-        logisticsOverview: `Hậu cần & Đoàn công tác: Đã tổ chức thành công 3 đợt công tác khảo sát thực địa tại TP. Pleiku và các địa bàn trọng điểm. Tổ chức 2 buổi hội thảo tham vấn chuyên gia và các buổi làm việc kỹ thuật với Thường trực UBND tỉnh và Tổ chuyên viên Sở Tài chính.`,
-        financeOverview: `Tài chính & Quyết toán: Tổng giá trị hợp đồng tư vấn và công tác phí là ${money(totalExpVnd)} đồng, đã nghiệm thu và hoàn tất hồ sơ giải ngân đợt 1 với Sở KH&CN và Kho bạc Nhà nước tỉnh Gia Lai đúng quy định.`,
-        pros: '1. Nhận được sự quan tâm chỉ đạo sát sao của Lãnh đạo UBND tỉnh Gia Lai và sự phối hợp tích cực của Sở KH&CN.\n2. Nhóm chuyên gia tư vấn UEH giàu kinh nghiệm thực tiễn về tài chính công và đầu tư khởi nghiệp ĐMST.\n3. Nguồn tài liệu pháp lý và dữ liệu khảo sát thực tế tại địa phương được cập nhật phong phú, đáp ứng tiêu chuẩn thẩm định.',
-        cons: '1. Thời gian tổng hợp số liệu từ một số sở ngành chuyên môn đôi lúc còn kéo dài do tính chất phức tạp của số liệu thống kê.\n2. Cơ chế sử dụng vốn ngân sách nhà nước làm vốn mồi đầu tư mạo hiểm là vấn đề mới, đòi hỏi giải trình kỹ lưỡng với các cơ quan quản lý tài chính.',
-        overallAssessment: 'Dự án tư vấn Đề án Quỹ ĐTMH tỉnh Gia Lai đang triển khai đúng lộ trình và đạt chất lượng chuyên môn cao, sẵn sàng phục vụ các phiên họp thẩm định của Hội đồng Khoa học và Ban Thường vụ Tỉnh ủy.',
-        recommendations: '1. Kính đề nghị UBND tỉnh sớm có văn bản chỉ đạo các sở ngành hoàn tất trả lời phiếu khảo sát phục vụ báo cáo hoàn thiện.\n2. Đề xuất Sở KH&CN phối hợp cùng UEH tổ chức Hội thảo phản biện khoa học mở rộng với sự tham gia của các quỹ đầu tư tư nhân trong tháng 12/2026.\n3. Ban Giám hiệu UEH tiếp tục tạo điều kiện bố trí chuyên gia cao cấp tham gia các phiên giải trình với HĐND tỉnh Gia Lai.',
-        recipientsList: 'Như kính gửi;\nLưu: Văn thư, Nhóm Tư vấn UEH.',
-        reporterName: me?.name || 'ThS. Nguyễn Văn Thiện Tâm',
-        reporterTitle: 'Thư ký Nhóm Chuyên gia Tư vấn UEH',
-        approverName: 'TS. Tô Công Nguyên Bảo',
-        approverTitle: 'Trưởng Nhóm Chuyên gia Tư vấn UEH\nGiảng viên Cao cấp – Trường Kinh doanh UEH',
+        ...base,
+        senderDept: 'TRƯỜNG KINH DOANH\nKHOA TÀI CHÍNH',
+        reportTitle: `BÁO CÁO TIẾN ĐỘ DỰ ÁN ${(project?.name || '').toUpperCase()}`,
+        recipient: 'Kính gửi: Ủy ban Nhân dân tỉnh Gia Lai.',
+        studentOverview: `Khảo sát và dữ liệu đầu vào: ${count('gl_surveys')} bộ số liệu; văn bản, hồ sơ: ${count('gl_docs')}.`,
+        academicOverview: `Bản thảo đề án và tài liệu soạn thảo: ${count('gl_drafts')}; chuyên gia tham gia: ${count('gl_experts')}.`,
+        logisticsOverview: `Buổi làm việc, hội thảo: ${count('gl_meetings')}; đợt công tác: ${count('gl_trips')}.`,
+        financeOverview: `Tổng chi phí đã ghi nhận trên hệ thống: ${money(fin) || 0} đồng.`,
       }
     }
-
     return {
+      ...base,
       senderDept: 'TRƯỜNG KINH DOANH\nKHOA TÀI CHÍNH\nBAN ĐIỀU PHỐI CHƯƠNG TRÌNH SONG BẰNG',
-      docNumber: '128/BC-KTC-ĐH',
-      locationDate: `TP. Hồ Chí Minh, ngày ${new Date().getDate()} tháng ${new Date().getMonth() + 1} năm ${new Date().getFullYear()}`,
-      reportTitle: `BÁO CÁO THƯỜNG NIÊN TỔNG KẾT CÔNG TÁC VẬN HÀNH & ĐIỀU PHỐI CHƯƠNG TRÌNH ${(project?.name || '').toUpperCase()}`,
-      academicYear: 'Năm học 2026 – 2027',
-      recipient: 'Kính gửi: Ban Giám hiệu Đại học Kinh tế TP. Hồ Chí Minh (UEH);\nĐồng kính gửi: Ban Giám hiệu Trường Kinh doanh UEH; Ban Đào tạo; Ban Tài chính - Kế toán; Ban Hợp tác Quốc tế.',
-      basis: 'Căn cứ Thỏa thuận hợp tác đào tạo (MOA) ký kết giữa Đại học Kinh tế TP. Hồ Chí Minh và đối tác quốc tế;\nCăn cứ Quy chế quản lý các chương trình liên kết đào tạo quốc tế của UEH;\nCăn cứ tình hình thực tế triển khai công tác vận hành, giảng dạy, tài chính và công tác sinh viên của Ban Điều phối.',
-      studentOverview: `Chương trình hiện có tổng số ${st.length} sinh viên đang theo học. Trong đó có ${dualCount} sinh viên theo học chính thức lộ trình song bằng quốc tế. Tỷ lệ sinh viên hoàn thành học phí đạt ${tuitionPercent}%. Hệ thống đã cấp tài khoản học tập LMS/Email cho ${accCount}/${st.length} sinh viên, bảo đảm 100% sinh viên được tiếp cận tài nguyên học thuật trực tuyến.`,
-      academicOverview: `Trong niên độ vừa qua, chương trình đã tổ chức thành công ${ses.length} buổi giảng với ${courseCount} học phần chuyên ngành. Đội ngũ giảng viên quốc tế và giảng viên cơ hữu UEH đã hoàn thành ${taughtSes}/${ses.length} buổi học đúng tiến độ. Các đợt khảo thí giữa kỳ và cuối kỳ được tổ chức nghiêm túc, tuân thủ chặt chẽ tiêu chuẩn kiểm định của hai trường đại học.`,
-      logisticsOverview: `Ban Điều phối đã tổ chức đón tiếp và phục vụ hậu cần cho ${tr.length} đoàn công tác của các Giáo sư, Giảng viên quốc tế sang giảng dạy trực tiếp tại cơ sở UEH. Toàn bộ thủ tục vé máy bay khứ hồi, đặt phòng khách sạn lưu trú, xe đưa đón sân bay và chế độ tạm ứng công tác phí đều được thực hiện chu đáo, an toàn và đúng quy chuẩn MOA.`,
-      financeOverview: `Tổng kinh phí triển khai các hạng mục hoạt động đạt ${money(totalExpVnd)} đồng, trong đó kinh phí đã thanh toán và quyết toán chứng từ là ${money(paidExpVnd)} đồng. Tổng học phí đã chuyển đối tác quốc tế là € ${transfersEur.toLocaleString('vi-VN')} (công nợ hiện tại: € ${totalDebtEur.toLocaleString('vi-VN')}). Công tác hạch toán thu - chi được thực hiện minh bạch, đối soát đầy đủ định kỳ với Ban Tài chính - Kế toán UEH.`,
-      pros: '1. Nhận được sự quan tâm chỉ đạo thường xuyên, kịp thời của Ban Giám hiệu UEH và sự phối hợp trách nhiệm từ Ban Lãnh đạo trường đối tác quốc tế.\n2. Đội ngũ chuyên viên điều phối chương trình năng động, có năng lực ngoại ngữ và chuyên môn tốt.\n3. Sinh viên chủ động, chấp hành tốt nội quy và tích cực tham gia các buổi học chuyên đề.',
-      cons: '1. Chi phí vé máy bay quốc tế và nội địa có xu hướng tăng cao vào các mùa cao điểm du lịch.\n2. Một số đợt thi cần điều phối phòng thi đặc thù đạt chuẩn quốc tế tại cơ sở trung tâm.',
-      overallAssessment: 'Chương trình song bằng vận hành đạt hiệu quả rất tốt, bảo đảm chất lượng đào tạo theo chuẩn quốc tế, góp phần nâng cao uy tín thương hiệu học thuật và chiến lược quốc tế hóa của Đại học Kinh tế TP. Hồ Chí Minh.',
-      recommendations: '1. Kính đề nghị Ban Giám hiệu UEH phê duyệt gia hạn Phụ lục phân bổ học phần và định mức thù lao giảng viên cho năm học kế tiếp.\n2. Đề xuất Ban Đào tạo tiếp tục ưu tiên bố trí phòng học chất lượng cao tại Cơ sở B cho các đợt giảng trực tiếp của chuyên gia quốc tế.\n3. Kính đề xuất Ban Tài chính - Kế toán phê duyệt quyết toán kinh phí các đợt công tác và hoàn ứng đúng thời hạn hợp đồng.',
-      recipientsList: 'Như kính gửi;\nLưu: Văn thư, Khoa Tài chính.',
-      reporterName: me?.name || 'ThS. Nguyễn Văn Thiện Tâm',
-      reporterTitle: 'Nhân sự chính Điều phối Học vụ & Chương trình',
-      approverName: 'TS. Tô Công Nguyên Bảo',
-      approverTitle: 'Quản lý Dự án Song bằng Rennes\nTrưởng Khoa Tài chính – Trường Kinh doanh UEH',
+      reportTitle: `BÁO CÁO THƯỜNG NIÊN CÔNG TÁC VẬN HÀNH CHƯƠNG TRÌNH ${(project?.name || '').toUpperCase()}`,
+      recipient: 'Kính gửi: Ban Giám hiệu Đại học Kinh tế TP. Hồ Chí Minh.',
+      studentOverview: `Chương trình có ${st.length} sinh viên trên hệ thống, sinh viên đăng ký song bằng: ${stDual}. Học phí: ${stPaid}. Đã cấp tài khoản Rennes: ${stAcc}.`,
+      academicOverview: `Đã xếp ${ses.length} buổi giảng của ${courseCount} học phần, trong đó đã dạy ${taughtSes}/${ses.length} buổi.`,
+      logisticsOverview: `Số đoàn công tác đã ghi nhận: ${tr.length}.`,
+      financeOverview: `${base.financeOverview} Học phí đã chuyển đối tác: € ${transfersEur.toLocaleString('vi-VN')}; công nợ hiện tại: € ${totalDebtEur.toLocaleString('vi-VN')}.`,
     }
   }
+  const BLANK = '………………………………………………'
+  const blank = (v) => (String(v || '').trim() ? v : BLANK)
 
   // Khởi tạo state nội dung báo cáo có thể chỉnh sửa
   const [formData, setFormData] = useState(getInitialFormData)
@@ -193,7 +188,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
               <b>ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH</b><br />
               ${formData.senderDept.replace(/\n/g, '<br />')}<br />
               <div class="sub-line"></div>
-              <div style="margin-top: 6px; font-size: 12pt;">Số: ${formData.docNumber}</div>
+              <div style="margin-top: 6px; font-size: 12pt;">Số: ${formData.docNumber || '……………'}</div>
             </td>
             <td class="header-right">
               <b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br />
@@ -214,7 +209,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
         </div>
 
         <div style="font-style: italic; margin-bottom: 16px;">
-          ${formData.basis.replace(/\n/g, '<br />')}
+          ${blank(formData.basis).replace(/\n/g, '<br />')}
         </div>
 
         <p>Ban Điều phối Chương trình trân trọng báo cáo Ban Giám hiệu Đại học Kinh tế TP. Hồ Chí Minh kết quả triển khai công tác vận hành thường niên với các nội dung chi tiết như sau:</p>
@@ -226,16 +221,16 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
             <tr>
               <th>Tổng số SV</th>
               <th>Đăng ký song bằng</th>
-              <th>Đã hoàn tất học phí</th>
+              <th>Học phí</th>
               <th>Đã cấp tài khoản Rennes LMS</th>
             </tr>
           </thead>
           <tbody>
             <tr style="text-align: center;">
               <td><b>${st.length}</b> sinh viên</td>
-              <td><b>${dualCount}</b> sinh viên</td>
-              <td><b>${paidCount}/${st.length}</b> (${tuitionPercent}%)</td>
-              <td><b>${accCount}/${st.length}</b> sinh viên</td>
+              <td><b>${stDual}</b></td>
+              <td><b>${stPaid}</b></td>
+              <td><b>${stAcc}</b></td>
             </tr>
           </tbody>
         </table>
@@ -256,7 +251,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
               <td><b>${ses.length}</b> buổi</td>
               <td><b>${courseCount}</b> môn học</td>
               <td><b>${taughtSes}</b> buổi</td>
-              <td><b>${ses.length ? Math.round((taughtSes / ses.length) * 100) : 0}%</b> đạt chuẩn</td>
+              <td><b>${ses.length ? Math.round((taughtSes / ses.length) * 100) : 0}%</b> đã dạy</td>
             </tr>
           </tbody>
         </table>
@@ -270,46 +265,31 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
           <thead>
             <tr>
               <th>Hạng mục kinh phí</th>
-              <th>Giá trị quyết toán (VNĐ)</th>
+              <th>Giá trị ghi nhận (VNĐ)</th>
               <th>Tình trạng chứng từ</th>
             </tr>
           </thead>
           <tbody>
+            ${expRows.map((r) => `<tr>
+              <td>${r.label}</td>
+              <td style="text-align: right;"><b>${money(r.amount)}</b></td>
+              <td>${r.note}</td>
+            </tr>`).join('')}
             <tr>
-              <td>1. Chi phí vé máy bay & di chuyển quốc tế/nội địa</td>
-              <td style="text-align: right;"><b>${money(exCat['Vé máy bay'] || 0)}</b></td>
-              <td>Hóa đơn & cuống vé đầy đủ</td>
-            </tr>
-            <tr>
-              <td>2. Lưu trú khách sạn chuyên gia nước ngoài</td>
-              <td style="text-align: right;"><b>${money(exCat['Khách sạn'] || 0)}</b></td>
-              <td>Hóa đơn VAT & phiếu đặt phòng</td>
-            </tr>
-            <tr>
-              <td>3. Thù lao giảng dạy & công tác phí giảng viên</td>
-              <td style="text-align: right;"><b>${money(exCat['Thù lao'] || 0)}</b></td>
-              <td>Hợp đồng thỉnh giảng & phiếu tính thù lao</td>
-            </tr>
-            <tr>
-              <td>4. Tiếp khách, ăn uống & hậu cần khảo sát</td>
-              <td style="text-align: right;"><b>${money(exCat['Ăn uống, tiếp khách'] || 0)}</b></td>
-              <td>Hóa đơn hợp lệ theo định mức UEH</td>
-            </tr>
-            <tr>
-              <td><b>TỔNG CỘNG KINH PHÍ ĐÃ CHI (VNĐ)</b></td>
+              <td><b>TỔNG CỘNG KINH PHÍ ĐÃ GHI NHẬN (VNĐ)</b></td>
               <td style="text-align: right;"><b>${money(totalExpVnd)}</b></td>
-              <td><b>Đã đối soát Ban TC-KT</b></td>
+              <td><b>${settled(exVnd)}</b></td>
             </tr>
           </tbody>
         </table>
 
         <div class="section-title">V. ĐÁNH GIÁ CHUNG & HIỆU QUẢ HOẠT ĐỘNG</div>
-        <p><b>1. Thuận lợi:</b><br />${formData.pros.replace(/\n/g, '<br />')}</p>
-        <p><b>2. Khó khăn, vướng mắc:</b><br />${formData.cons.replace(/\n/g, '<br />')}</p>
-        <p><b>3. Đánh giá tổng thể:</b><br />${formData.overallAssessment.replace(/\n/g, '<br />')}</p>
+        <p><b>1. Thuận lợi:</b><br />${blank(formData.pros).replace(/\n/g, '<br />')}</p>
+        <p><b>2. Khó khăn, vướng mắc:</b><br />${blank(formData.cons).replace(/\n/g, '<br />')}</p>
+        <p><b>3. Đánh giá tổng thể:</b><br />${blank(formData.overallAssessment).replace(/\n/g, '<br />')}</p>
 
         <div class="section-title">VI. KIẾN NGHỊ & ĐỀ XUẤT CHO NĂM HỌC TIẾP THEO</div>
-        <p>${formData.recommendations.replace(/\n/g, '<br />')}</p>
+        <p>${blank(formData.recommendations).replace(/\n/g, '<br />')}</p>
 
         <p>Ban Điều phối kính trình Ban Giám hiệu Đại học Kinh tế TP. Hồ Chí Minh xem xét, chỉ đạo và tạo điều kiện để chương trình tiếp tục triển khai thắng lợi các mục tiêu trong giai đoạn tiếp theo./.</p>
 
@@ -430,7 +410,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
                   {formData.senderDept}
                 </div>
                 <div style={{ width: 110, height: 1, background: '#000', margin: '4px auto 6px' }} />
-                <div style={{ fontSize: '11.5pt' }}>Số: {formData.docNumber}</div>
+                <div style={{ fontSize: '11.5pt' }}>Số: {formData.docNumber || '……………'}</div>
               </div>
 
               <div style={{ textAlign: 'center' }}>
@@ -458,7 +438,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
 
             {/* Căn cứ */}
             <div style={{ fontStyle: 'italic', margin: '0 0 16px', whiteSpace: 'pre-line', fontSize: '12pt' }}>
-              {formData.basis}
+              {blank(formData.basis)}
             </div>
 
             <p style={{ textIndent: 28, margin: '0 0 14px' }}>
@@ -477,16 +457,16 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
                 <tr>
                   <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Tổng số SV</th>
                   <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Đăng ký song bằng</th>
-                  <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Đã hoàn tất học phí</th>
+                  <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Học phí</th>
                   <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Đã cấp tài khoản Rennes LMS</th>
                 </tr>
               </thead>
               <tbody>
                 <tr style={{ textAlign: 'center' }}>
                   <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{st.length}</b> sinh viên</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{dualCount}</b> sinh viên</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{paidCount}/{st.length}</b> ({tuitionPercent}%)</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{accCount}/{st.length}</b> sinh viên</td>
+                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{stDual}</b></td>
+                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{stPaid}</b></td>
+                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{stAcc}</b></td>
                 </tr>
               </tbody>
             </table>
@@ -536,35 +516,22 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
               <thead>
                 <tr>
                   <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Hạng mục kinh phí</th>
-                  <th style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}>Giá trị quyết toán (VNĐ)</th>
+                  <th style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}>Giá trị ghi nhận (VNĐ)</th>
                   <th style={{ border: '1px solid #000', padding: '3px 6px' }}>Ghi chú tình trạng chứng từ</th>
                 </tr>
               </thead>
               <tbody>
+                {expRows.map((r) => (
+                  <tr key={r.label}>
+                    <td style={{ border: '1px solid #000', padding: '3px 6px' }}>{r.label}</td>
+                    <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(r.amount)}</b></td>
+                    <td style={{ border: '1px solid #000', padding: '3px 6px' }}>{r.note}</td>
+                  </tr>
+                ))}
                 <tr>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>1. Chi phí vé máy bay & di chuyển quốc tế/nội địa</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(exCat['Vé máy bay'] || 0)}</b></td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>Hóa đơn điện tử & cuống vé đầy đủ</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>2. Lưu trú khách sạn chuyên gia nước ngoài</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(exCat['Khách sạn'] || 0)}</b></td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>Hóa đơn VAT & phiếu đặt phòng khách sạn</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>3. Thù lao giảng dạy & công tác phí giảng viên</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(exCat['Thù lao'] || 0)}</b></td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>Hợp đồng thỉnh giảng & phiếu thanh toán</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>4. Tiếp khách, ăn uống & hậu cần khảo sát</td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(exCat['Ăn uống, tiếp khách'] || 0)}</b></td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}>Hóa đơn hợp lệ theo định mức UEH</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>TỔNG CỘNG KINH PHÍ ĐÃ CHI (VNĐ)</b></td>
+                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>TỔNG CỘNG KINH PHÍ ĐÃ GHI NHẬN (VNĐ)</b></td>
                   <td style={{ border: '1px solid #000', padding: '3px 6px', textAlign: 'right' }}><b>{money(totalExpVnd)}</b></td>
-                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>Đã đối soát Ban TC-KT</b></td>
+                  <td style={{ border: '1px solid #000', padding: '3px 6px' }}><b>{settled(exVnd)}</b></td>
                 </tr>
               </tbody>
             </table>
@@ -575,15 +542,15 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
             </div>
             <div style={{ margin: '0 0 8px' }}>
               <b>1. Thuận lợi:</b>
-              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{formData.pros}</div>
+              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{blank(formData.pros)}</div>
             </div>
             <div style={{ margin: '0 0 8px' }}>
               <b>2. Khó khăn, vướng mắc:</b>
-              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{formData.cons}</div>
+              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{blank(formData.cons)}</div>
             </div>
             <div style={{ margin: '0 0 14px' }}>
               <b>3. Đánh giá tổng kết:</b>
-              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{formData.overallAssessment}</div>
+              <div style={{ whiteSpace: 'pre-line', textIndent: 28 }}>{blank(formData.overallAssessment)}</div>
             </div>
 
             {/* Phần VI: Kiến nghị & Đề xuất */}
@@ -591,7 +558,7 @@ export default function AnnualAdministrativeReport({ project, items, onBackToDas
               VI. KIẾN NGHỊ & ĐỀ XUẤT CHO NĂM HỌC TIẾP THEO
             </div>
             <div style={{ whiteSpace: 'pre-line', textIndent: 28, margin: '0 0 16px' }}>
-              {formData.recommendations}
+              {blank(formData.recommendations)}
             </div>
 
             <p style={{ textIndent: 28, margin: '0 0 30px' }}>

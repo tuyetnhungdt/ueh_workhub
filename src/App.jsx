@@ -1,25 +1,29 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, visibleProjects, visibleTasks, HAS_SUPABASE, exitDemo } from './data/store.jsx'
-import { canApproveMembers, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
+import { canApproveMembers, isAdmin, normalizeRole, getRoleConfig, USER_STATUS, ROLES } from './data/rbac.js'
 import { Avatar, Icon, Modal, useToast } from './components/ui.jsx'
 import FirstPasswordScreen, { PasswordForm } from './components/SetPassword.jsx'
-import { cx, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText, taskTitle } from './lib/utils.js'
+import { download } from './modules/io.js'
+import { cx, todayStr, isOverdue, isDueSoon, normalize, timeAgo, timeClock, deadlineLabel, formatProjectCode, cleanActText, taskTitle } from './lib/utils.js'
 import Login from './pages/Login.jsx'
-import Dashboard from './pages/Dashboard.jsx'
-import MyTasks from './pages/MyTasks.jsx'
-import Projects from './pages/Projects.jsx'
-import ProjectDetail from './pages/ProjectDetail.jsx'
-import Lecturers from './pages/Lecturers.jsx'
-import TaskDrawer from './components/TaskDrawer.jsx'
-import TaskForm from './components/TaskForm.jsx'
-import UserApprovalModal from './components/UserApprovalModal.jsx'
 import PendingApprovalView from './components/PendingApprovalView.jsx'
-import EmailReviewModal from './components/EmailReviewModal.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Presence from './components/Presence.jsx'
-import ProjectForm from './components/ProjectForm.jsx'
 import { setWhere } from './lib/where.js'
+import { rennesProjectId } from './modules/ops.js'
+import { lazyPart } from './lib/lazy.jsx'
+
+// Mỗi trang là một file riêng, chỉ tải khi mở tới
+const Dashboard = lazyPart(() => import('./pages/Dashboard.jsx'))
+const MyTasks = lazyPart(() => import('./pages/MyTasks.jsx'))
+const Projects = lazyPart(() => import('./pages/Projects.jsx'))
+const ProjectDetail = lazyPart(() => import('./pages/ProjectDetail.jsx'))
+const TaskDrawer = lazyPart(() => import('./components/TaskDrawer.jsx'))
+const TaskForm = lazyPart(() => import('./components/TaskForm.jsx'))
+const UserApprovalModal = lazyPart(() => import('./components/UserApprovalModal.jsx'))
+const EmailReviewModal = lazyPart(() => import('./components/EmailReviewModal.jsx'))
+const ProjectForm = lazyPart(() => import('./components/ProjectForm.jsx'))
 
 const UICtx = createContext(null)
 export const useUI = () => useContext(UICtx)
@@ -40,8 +44,10 @@ export default function App() {
   const toastMsg = useToast()
   useEffect(() => {
     const h = (e) => toastMsg('Không lưu được thay đổi lên máy chủ (' + (e.detail || 'lỗi không rõ') + '). Đã tải lại dữ liệu thật.')
+    const n = () => toastMsg('Đã lưu, nhưng chưa gửi được thông báo cho người liên quan.')
     window.addEventListener('ueh:sync-error', h)
-    return () => window.removeEventListener('ueh:sync-error', h)
+    window.addEventListener('ueh:notify-error', n)
+    return () => { window.removeEventListener('ueh:sync-error', h); window.removeEventListener('ueh:notify-error', n) }
   }, [toastMsg])
   const path = useHashRoute()
   const [taskId, setTaskId] = useState(null)
@@ -76,7 +82,7 @@ export default function App() {
   else if (seg[0] === 'projects' && seg[1]) page = <ProjectDetail id={seg[1]} tab={seg[2] || 'work'} sub={seg[3]} />
   else if (seg[0] === 'projects') page = <Projects />
   else if (seg[0] === 'calendar') page = <MyTasks initialView="timeline" />
-  else if (seg[0] === 'lecturers') page = <ProjectDetail id="p1" tab="work" sub="lecturers" />
+  else if (seg[0] === 'lecturers') page = <ProjectDetail id={rennesProjectId(visibleProjects(store.state, store.me))} tab="work" sub="lecturers" />
   else page = <Dashboard />
 
   return (
@@ -122,9 +128,9 @@ function Sidebar({ open, mini, onToggle }) {
   const projects = visibleProjects(state, me)
   const [settingsId, setSettingsId] = useState(null)
   const settingsProject = settingsId && state.projects.find((p) => p.id === settingsId)
-  const canSettings = (p) => me.role === 'admin' || me.role === 'super_admin' || p.members.some((m) => m.userId === me.id && m.role === 'manager')
+  const canSettings = (p) => isAdmin(me) || p.members.some((m) => m.userId === me.id && m.role === 'manager')
   const mine = state.tasks.filter((t) => !t.isStream && t.assigneeIds.includes(me.id) && t.status !== 'done')
-  const reviewCount = visibleTasks(state, me).filter((t) => t.status === 'review' && (me.role === 'admin' || state.projects.find((p) => p.id === t.projectId)?.members.some((m) => m.userId === me.id && m.role === 'manager'))).length
+  const reviewCount = visibleTasks(state, me).filter((t) => t.status === 'review' && (isAdmin(me) || state.projects.find((p) => p.id === t.projectId)?.members.some((m) => m.userId === me.id && m.role === 'manager'))).length
   const link = (to, icon, label, count, exact) => {
     const active = exact ? path === to : path.startsWith(to)
     return (
@@ -389,6 +395,16 @@ function Notifications({ onSelectReminder }) {
 
 function UserMenu() {
   const store = useStore()
+  const toast = useToast()
+  const saveBackup = async () => {
+    setOpen(false)
+    try {
+      const data = await store.loadFresh()
+      const n = Object.values(data).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)
+      download(`ueh-workhub-sao-luu-${todayStr()}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), count: n, ...data }, null, 1), 'application/json')
+      toast(`Đã tải bản sao lưu: ${n} bản ghi bạn được xem (chưa gồm file đính kèm)`)
+    } catch (e) { toast('Chưa sao lưu được: ' + e.message) }
+  }
   const { me, state, mode } = store
   const [open, setOpen] = useState(false)
   const [approvalOpen, setApprovalOpen] = useState(false)
@@ -506,6 +522,9 @@ function UserMenu() {
             <button className="menu-item" onClick={() => { setPwOpen(true); setOpen(false) }}>
               <L.KeyRound size={16} />Đổi mật khẩu
             </button>
+          )}
+          {(isAdmin(me) || state.projects.some((p) => p.members?.some((m) => m.userId === me.id && m.role === 'manager'))) && (
+            <button className="menu-item" onClick={saveBackup}><L.Download size={16} />Tải bản sao lưu dữ liệu</button>
           )}
           <button className="menu-item" style={{ color: 'var(--danger)' }} onClick={() => store.logout()}>
             <L.LogOut size={16} />Đăng xuất

@@ -1,8 +1,7 @@
 import { setPeople, titled } from '../modules/schema.js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { buildSeed, SEED_V } from './seed.js'
-import { isRennesProject, applyMerges } from '../modules/ops.js'
-import { LEGACY_CHECKLIST } from './rennesData.js'
+import { isRennesProject, rennesProjectId, applyMerges } from '../modules/ops.js'
+import { fetchAllRecords, fetchRecordsSince, savePuts } from './records.js'
 import { DEFAULT_CATEGORIES, DEFAULT_TAGS, STATUS, uid, genCode, formatProjectCode, taskTitle } from '../lib/utils.js'
 import { ROLES, USER_STATUS, normalizeRole, getRoleConfig } from './rbac.js'
 
@@ -39,6 +38,7 @@ function applyOps(state, ops) {
 /* ---------------- Adapters ---------------- */
 const localAdapter = {
   async load() {
+    const { buildSeed, SEED_V } = await import('./seed.js')
     try {
       const raw = localStorage.getItem(LS_KEY)
       if (raw) {
@@ -158,31 +158,25 @@ let lastSeen = '' // updated_at mới nhất đã nhận (để hỏi máy chủ
 const bumpSeen = (rows) => { for (const r of rows) if (r.updated_at && r.updated_at > lastSeen) lastSeen = r.updated_at }
 const supabaseAdapter = {
   async load() {
-    const sb = await getSupabase()
-    const { data, error } = await sb.from('records').select('kind,id,data,updated_at')
-    if (error) throw error
+    const rows = await fetchAllRecords(await getSupabase())
     const st = empty()
-    for (const r of data) if (st[r.kind]) st[r.kind].push(r.data)
-    bumpSeen(data)
+    for (const r of rows) if (st[r.kind]) st[r.kind].push(r.data)
+    bumpSeen(rows)
     return st
   },
   // chỉ lấy bản ghi mới/đổi từ lần trước (nhẹ, gọi mỗi vài giây). Không phát hiện được bản ghi bị xóa → có tải lại toàn bộ định kỳ.
   async loadSince() {
     if (!lastSeen) return []
     const sb = await getSupabase()
-    const { data, error } = await sb.from('records').select('kind,id,data,updated_at').gt('updated_at', lastSeen).order('updated_at').limit(500)
-    if (error) throw error
+    const data = await fetchRecordsSince(sb, lastSeen)
     bumpSeen(data)
     return data.filter((r) => KINDS.includes(r.kind)).map((r) => ({ op: 'put', kind: r.kind, data: r.data }))
   },
   async persistOps(ops) {
     const sb = await getSupabase()
-    const puts = ops.filter((o) => o.op === 'put').map((o) => ({ kind: o.kind, id: o.data.id, data: o.data, updated_at: new Date().toISOString() }))
-    const fails = []
-    if (puts.length) {
-      const { error } = await sb.from('records').upsert(puts)
-      if (error) fails.push(error.message)
-    }
+    const { failed, notifyFailed } = await savePuts(sb, ops.filter((o) => o.op === 'put'))
+    const fails = failed ? [failed] : []
+    if (notifyFailed) { console.error('Không gửi được thông báo:', notifyFailed); window.dispatchEvent(new CustomEvent('ueh:notify-error')) }
     // Xóa: Supabase không báo lỗi khi bị chặn quyền (chỉ xóa 0 dòng) → kiểm tra bản ghi còn tồn tại không
     const dels = ops.filter((o) => o.op === 'del')
     await Promise.all(dels.map(async (o) => {
@@ -354,7 +348,7 @@ export function StoreProvider({ children }) {
     const userName = (id) => S().users.find((u) => u.id === id)?.name || 'Ai đó'
     const act = (projectId, taskId, text, extra = {}) => ({ op: 'put', kind: 'activities', data: { id: uid('a'), projectId, taskId, userId: myId, text, createdAt: now(), ...extra } })
     const notify = (userIds, projectId, taskId, text) =>
-      [...new Set(userIds)].filter((u) => u && u !== myId).map((userId) => ({ op: 'put', kind: 'notifications', data: { id: uid('n'), userId, projectId, taskId, text, read: false, createdAt: now() } }))
+      [...new Set(userIds)].filter((u) => u && u !== myId).map((userId) => ({ op: 'put', fresh: true, kind: 'notifications', data: { id: uid('n'), userId, projectId, taskId, text, read: false, createdAt: now() } }))
     const projectManagers = (pid) => (S().projects.find((p) => p.id === pid)?.members || []).filter((m) => m.role === 'manager').map((m) => m.userId)
 
     return {
@@ -405,7 +399,7 @@ export function StoreProvider({ children }) {
         const p = S().projects.find((x) => x.id === projectId)
         dispatch([{ op: 'put', kind: 'projects', data: { ...p, joinCode: genCode() } }, act(projectId, null, 'tạo mã tham gia mới (mã cũ hết hiệu lực)')])
       },
-      resetDemo() { localStorage.removeItem(LS_KEY); setState(buildSeed()) },
+      async resetDemo() { const { buildSeed } = await import('./seed.js'); localStorage.removeItem(LS_KEY); setState(buildSeed()) },
 
       addUser({ name, email, title, role = ROLES.PROGRAM_OFFICER, status = USER_STATUS.ACTIVE }) {
         const colors = ['#03616a', '#d4712f', '#2563eb', '#7c3aed', '#0891b2', '#db2777', '#16a34a', '#ca8a04']
@@ -463,9 +457,10 @@ export function StoreProvider({ children }) {
         })
 
         // Gửi thông báo đến user được duyệt
-        const firstPid = projectIds[0] || 'p1'
+        const firstPid = projectIds[0] || rennesProjectId(S().projects)
         ops.push({
           op: 'put',
+          fresh: true,
           kind: 'notifications',
           data: {
             id: uid('n'),
@@ -504,7 +499,7 @@ export function StoreProvider({ children }) {
         dispatch(ops)
       },
 
-      registerUser({ name, email, title, requestedRole = ROLES.PROGRAM_OFFICER, requestedProjectIds = ['p1'], note = '' }) {
+      registerUser({ name, email, title, requestedRole = ROLES.PROGRAM_OFFICER, requestedProjectIds = [rennesProjectId(S().projects)], note = '' }) {
         const colors = ['#03616a', '#d4712f', '#2563eb', '#7c3aed', '#0891b2', '#db2777', '#16a34a', '#ca8a04']
         const id = uid('u')
         const data = {
@@ -523,7 +518,7 @@ export function StoreProvider({ children }) {
         const adminIds = S().users.filter((u) => normalizeRole(u.role) === ROLES.SUPER_ADMIN).map((u) => u.id)
         dispatch([
           { op: 'put', kind: 'users', data },
-          ...notify(adminIds, requestedProjectIds[0] || 'p1', null, `Nhân sự mới "${name}" vừa gửi yêu cầu tham gia dự án (chờ duyệt).`),
+          ...notify(adminIds, requestedProjectIds[0], null, `Nhân sự mới "${name}" vừa gửi yêu cầu tham gia dự án (chờ duyệt).`),
         ])
         return data
       },
@@ -594,11 +589,12 @@ export function StoreProvider({ children }) {
         if (data.assignedTo && data.assignedTo !== myId) {
           ops.push({
             op: 'put',
+            fresh: true,
             kind: 'notifications',
             data: {
               id: uid('n'),
               userId: data.assignedTo,
-              projectId: data.projectId || 'p1',
+              projectId: data.projectId || rennesProjectId(S().projects),
               reminderId: id,
               text: `📧 [Duyệt gửi Email]: ${data.title}`,
               read: false,
@@ -646,86 +642,6 @@ export function StoreProvider({ children }) {
         dispatch([{ op: 'put', kind: 'emailReminders', data: { ...r, status: 'dismissed' } }])
       },
 
-      scanMilestonesAndCreateReminders(projectId = 'p1') {
-        const st = S()
-        const items = st.items || []
-        const currentReminders = st.emailReminders || []
-        const ops = []
-        let count = 0
-
-        // 1. Quét giảng viên chưa gửi điểm
-        const lecturers = items.filter((x) => x.projectId === projectId && x.module === 'lecturers')
-        lecturers.forEach((lec) => {
-          if (lec.gradesSent === 'Chưa gửi điểm' && !currentReminders.some((r) => r.targetLecturer === lec.fullName && r.type === 'grade_reminder' && r.status === 'pending_review')) {
-            const rid = uid('er')
-            count++
-            ops.push({
-              op: 'put',
-              kind: 'emailReminders',
-              data: {
-                id: rid,
-                projectId,
-                type: 'grade_reminder',
-                title: `Nhắc hạn nộp bảng điểm học phần ${lec.courses || 'chuyên ngành'} - ${titled(lec.fullName)}`,
-                triggerReason: `Học phần do ${titled(lec.fullName)} phụ trách hiện ở trạng thái "Chưa gửi điểm". Cần gửi email nhắc nộp điểm chính thức.`,
-                targetLecturer: lec.fullName,
-                lecturerEmail: lec.email || 'lecturer@univ-rennes.fr',
-                courseName: lec.courses || 'Học phần Rennes',
-                className: lec.cohorts || 'K51 · FBDPF1',
-                deadline: '18/11/2026',
-                assignedTo: 'u2',
-                status: 'pending_review',
-                createdAt: now(),
-                preDraft: {
-                  from: 'Khoa Tài chính UEH <taichinh@ueh.edu.vn>',
-                  to: lec.email || 'lecturer@univ-rennes.fr',
-                  cc: 'academic.rennes@ueh.edu.vn, tamnvt@ueh.edu.vn',
-                  bcc: '',
-                  subject: `[Khoa Tài chính UEH] Nhắc hạn nộp bảng điểm học phần ${lec.courses || ''}`,
-                },
-              },
-            })
-          }
-        })
-
-        // 2. Quét đoàn công tác sắp đến
-        const trips = items.filter((x) => x.projectId === projectId && x.module === 'trips' && x.status !== 'Hủy')
-        trips.forEach((trip) => {
-          if (trip.arriveAt && !currentReminders.some((r) => r.type === 'flight_pickup_reminder' && r.targetLecturer === trip.lecturer && r.status === 'pending_review')) {
-            const rid = uid('er')
-            count++
-            ops.push({
-              op: 'put',
-              kind: 'emailReminders',
-              data: {
-                id: rid,
-                projectId,
-                type: 'flight_pickup_reminder',
-                title: `Xác nhận chuyến bay & xe đón tiễn ${titled(trip.lecturer)}`,
-                triggerReason: `Chuyến bay ${trip.outFlight || 'đến TP.HCM'} của ${titled(trip.lecturer)} sắp diễn ra. Cần gửi email xác nhận xe đón tiễn tại sân bay và khách sạn.`,
-                targetLecturer: trip.lecturer,
-                lecturerEmail: 'franck.martin@univ-rennes.fr',
-                courseName: trip.course || 'Học phần giảng dạy',
-                className: trip.className || 'K51 · FBDPF1',
-                deadline: trip.teachFrom || '05/12/2026',
-                assignedTo: 'u5',
-                status: 'pending_review',
-                createdAt: now(),
-                preDraft: {
-                  from: 'Khoa Tài chính UEH – Hậu cần <taichinh@ueh.edu.vn>',
-                  to: 'franck.martin@univ-rennes.fr',
-                  cc: 'thanhtung@ueh.demo',
-                  bcc: '',
-                  subject: `[Khoa Tài chính UEH] Thông tin Đón tiễn Sân bay Tân Sơn Nhất & Khách sạn - ${titled(trip.lecturer)}`,
-                },
-              },
-            })
-          }
-        })
-
-        if (ops.length) dispatch(ops)
-        return count
-      },
       deleteProject(id) {
         const st = S()
         dispatch([
@@ -891,7 +807,8 @@ export function StoreProvider({ children }) {
           act(item.projectId, null, `đối soát đầu việc [${item.sourceCode}]: ${verificationStatus}`),
         ])
       },
-      resetChecklist(projectId = 'p1') {
+      async resetChecklist(projectId = rennesProjectId(S().projects)) {
+        const { LEGACY_CHECKLIST } = await import('./rennesData.js')
         const defaultItems = LEGACY_CHECKLIST.map((c) => ({
           id: c.source_task_code,
           projectId,
@@ -939,7 +856,9 @@ export function StoreProvider({ children }) {
   }, [myId, dispatch])
 
   const view = useMemo(() => applyMerges(state), [state])
-  const value = { state: view, me, meId, error, authReady, mustSetPassword, mode: MODE, ...api }
+  // bản sao lưu: tải lại toàn bộ từ máy chủ (không lấy từ màn hình) để chắc chắn đủ
+  const loadFresh = async () => (adapter === localAdapter ? stateRef.current : adapter.load())
+  const value = { state: view, loadFresh, me, meId, error, authReady, mustSetPassword, mode: MODE, ...api }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

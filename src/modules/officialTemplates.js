@@ -44,7 +44,7 @@ function contractDefaults(auto, ctx) {
   const sign = lec.contractFrom || ctx.today
   const t = String(lec.academicTitle || '')
   return {
-    docNumber: lec.contractNo || trip.contractNo || '1150/HĐTG-ĐHKT-TC',
+    docNumber: lec.contractNo || trip.contractNo || '',
     signDate: sign,
     // Bên A – mặc định theo mẫu gốc
     aName: 'Lê Đạt Chí',
@@ -58,8 +58,8 @@ function contractDefaults(auto, ctx) {
     // Bên B – lấy từ hồ sơ giảng viên, phần còn thiếu để trống cho người lập điền
     bName: cleanName(lec.fullName || trip.lecturer || auto.lecturerName),
     bDob: lec.dob || '',
-    bTitle: /assistant|associate|phó/i.test(t) ? 'Phó Giáo sư' : /professor|giáo sư/i.test(t) ? 'Giáo sư' : 'Giảng viên',
-    bDegree: /phd|tiến sĩ|dr\b|hdr/i.test(t) || !t ? 'Tiến sĩ' : 'Thạc sĩ',
+    bTitle: /assistant|associate|phó/i.test(t) ? 'Phó Giáo sư' : /professor|giáo sư/i.test(t) ? 'Giáo sư' : '',
+    bDegree: /phd|tiến sĩ|\bTS\b|dr\b|hdr/i.test(t) ? 'Tiến sĩ' : /thạc sĩ|\bThS\b|master/i.test(t) ? 'Thạc sĩ' : '',
     bSpecialization: lec.specialization || '',
     bEmail: lec.email || '',
     bPhone: lec.phone || '',
@@ -67,11 +67,11 @@ function contractDefaults(auto, ctx) {
     bBankAccount: lec.bankAccount || '',
     bBankName: lec.bankName || '',
     bBankBranch: '',
-    bTaxCode: lec.taxCode || 'CHƯA CÓ MÃ SỐ THUẾ TẠI VIỆT NAM',
+    bTaxCode: lec.taxCode || '',
     bPassport: lec.passport || '',
     bPassportDate: '',
     bPassportPlace: lec.passportIssued || '',
-    bYears: 0,
+    bYears: '',
     // Điều khoản
     jobType: 'Giảng dạy',
     validFrom: lec.contractFrom || sign,
@@ -119,7 +119,7 @@ const CONTRACT_FORM = [
     { k: 'bBankAccount', label: 'Số tài khoản ngân hàng (IBAN)', span: 6, ph: 'VD: FR76 1007 1350 …' },
     { k: 'bBankName', label: 'Tại Ngân hàng', span: 6 },
     { k: 'bBankBranch', label: 'Chi nhánh / BIC', span: 6, ph: 'VD: BIC: TRPUFRP1' },
-    { k: 'bTaxCode', label: 'Mã số thuế TNCN', span: 6 },
+    { k: 'bTaxCode', label: 'Mã số thuế TNCN', span: 6, ph: 'Chưa có thì ghi rõ: chưa có MST tại Việt Nam' },
     { k: 'bPassport', label: 'Số Passport / CCCD', span: 4 },
     { k: 'bPassportDate', label: 'Ngày cấp', type: 'date', span: 3 },
     { k: 'bPassportPlace', label: 'Nơi cấp', span: 5 },
@@ -284,11 +284,11 @@ function payDefaults(auto, ctx) {
     lecturerName: cleanName(trip.lecturer || lec.fullName || auto.lecturerName),
     basisVi: BASIS_VI,
     basisEn: BASIS_EN,
-    estimateNo: 'DC2604-029',
+    estimateNo: '',
     contractNo: trip.contractNo || lec.contractNo || '',
     currency: 'Euro',
     items: [
-      { desc: 'Sinh hoạt phí', descEn: 'Daily allowance', unit: 'Ngày', unitEn: 'Day', qty: +trip.perDiemDays || 7, price: +trip.perDiemRate || 150, tax: +trip.taxRate || 20 },
+      { desc: 'Sinh hoạt phí', descEn: 'Daily allowance', unit: 'Ngày', unitEn: 'Day', qty: +trip.perDiemDays || 0, price: +trip.perDiemRate || 0, tax: trip.taxRate == null || trip.taxRate === '' ? 20 : +trip.taxRate },
     ],
     preparerName: 'Nguyễn Văn Thiện Tâm',
     preparerNameEn: '',
@@ -408,7 +408,7 @@ function hotelDefaults(auto, ctx) {
     budget: '',
     guests: 1,
     rooms: 1,
-    roomNote: 'triple (lầu 3)',
+    roomNote: '',
     checkIn: trip.checkIn || '',
     checkOut: trip.checkOut || '',
     service: 'room',

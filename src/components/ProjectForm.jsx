@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
+import { isGiaLaiProject } from '../modules/ops.js'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, Modal } from './ui.jsx'
 import { sameData, TAG_COLORS, addDays, todayStr, uid, formatProjectCode } from '../lib/utils.js'
@@ -170,7 +171,7 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
               placeholder="VD: Điều phối các hoạt động của chương trình song bằng..."
             />
           </div>
-          {(f.partner !== undefined || project?.id === 'p3') && (
+          {(f.partner !== undefined || isGiaLaiProject(project)) && (
             <div className="grid2">
               <div className="field">
                 <label>Đơn vị phối hợp</label>

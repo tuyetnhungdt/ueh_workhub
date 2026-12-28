@@ -1,5 +1,8 @@
 // Mục 11 "Quản trị vận hành": việc chung của chương trình – dùng chung bảng công việc (tasks), không lưu riêng.
+// p1 / p3 là mã trên bản chạy local; p_rennes / p_gialai là mã trên bản thật (Supabase). Luôn dùng hai hàm này, không so mã trực tiếp.
 export const isRennesProject = (p) => p?.id === 'p1' || p?.id === 'p_rennes'
+export const isGiaLaiProject = (p) => p?.id === 'p3' || p?.id === 'p_gialai' || !!p?.code?.includes('QDTMH')
+export const rennesProjectId = (projects = []) => (projects.find(isRennesProject) || projects[0])?.id || null
 
 // Danh sách đưa sẵn vào mục 11 (đã duyệt 11/12/2026). Nhận theo mã nên dữ liệu đang có trên web không phải nhập lại;
 // khi ai đó bấm thêm / bỏ khỏi mục 11 thì trường `ops` của công việc được ưu tiên.

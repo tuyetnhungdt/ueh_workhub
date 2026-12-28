@@ -15,7 +15,6 @@ export const GL_VIEWS = {
   gl_meetings: ['Timeline', 'Lịch tháng'],
   gl_experts: ['Danh bạ'],
 }
-export const isGlProject = (p) => p?.id === 'p_gialai'
 
 const CSS = `
 .gl{font-size:13px;color:#10282b}

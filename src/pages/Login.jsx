@@ -3,7 +3,7 @@ import * as L from 'lucide-react'
 import { useStore, HAS_SUPABASE } from '../data/store.jsx'
 import { getRoleConfig, normalizeRole, USER_STATUS, ROLES } from '../data/rbac.js'
 import { Avatar, Modal } from '../components/ui.jsx'
-import { buildSeed, SEED_USERS } from '../data/seed.js'
+import { SEED_USERS } from '../data/seedUsers.js'
 
 // Bấm tên là vào, không cần mật khẩu: web tự dùng khóa ngầm này (trùng v_password trong supabase/create-accounts.sql).
 // Khóa nằm trong mã web nên KHÔNG bí mật — ai mở được trang web cũng vào được như 4 người này.
@@ -12,7 +12,7 @@ const QUICK_KEY = import.meta.env.VITE_QUICK_LOGIN_KEY || 'rennes-cd0159694af063
 export default function Login() {
   const store = useStore()
   const quick = store.mode === 'supabase'
-  const demoUsers = quick ? SEED_USERS : store.state?.users || buildSeed().users
+  const demoUsers = quick ? SEED_USERS : store.state?.users || SEED_USERS
   const [showForm, setShowForm] = useState(false)
   const quickLogin = async (u) => {
     setErr('')

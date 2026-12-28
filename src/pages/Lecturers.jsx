@@ -366,15 +366,14 @@ export default function Lecturers({ projectId, embedded = false, initialLecturer
               {(() => {
                 const currentTab = (tab === 'trips' && l.side === 'UEH') ? 'profile' : tab
                 const tabsList = [
-                  ['profile', 'Hồ sơ', 'IdCard'],
-                  ['courses', 'Lịch dạy', 'CalendarCheck'],
-                  ...(l.side !== 'UEH' ? [['trips', 'Chuyến công tác', 'Plane']] : []),
+                  ['profile', 'Hồ sơ', L.IdCard],
+                  ['courses', 'Lịch dạy', L.CalendarCheck],
+                  ...(l.side !== 'UEH' ? [['trips', 'Chuyến công tác', L.Plane]] : []),
                 ]
                 return (
                   <>
                     <div className="tabs" style={{ marginTop: 12 }}>
-                      {tabsList.map(([k, t, ic]) => {
-                        const C = L[ic]
+                      {tabsList.map(([k, t, C]) => {
                         const n = k === 'trips' ? tripsOf(l).length : null
                         return (
                           <button key={k} className={cx('tab', currentTab === k && 'active')} onClick={() => setTab(k)}>
@@ -441,7 +440,7 @@ function Profile({ l, onEdit, onSave, projectId }) {
     try {
       const up = []
       for (const file of fileList) {
-        up.push(await uploadFile(projectId || l.projectId || 'p1', file))
+        up.push(await uploadFile(projectId || l.projectId, file))
       }
       const updatedFiles = [...files, ...up]
       onSave({ ...l, files: updatedFiles })
@@ -792,7 +791,7 @@ function Courses({ l, sessions, onSave, projectId }) {
     try {
       const up = []
       for (const file of fileList) {
-        const uploaded = await uploadFile(projectId || l.projectId || 'p1', file)
+        const uploaded = await uploadFile(projectId || l.projectId, file)
         up.push({ ...uploaded, course: targetCourse })
       }
       const otherSyllabi = syl.filter((f) => (f.course || '').toLowerCase() !== targetCourse.toLowerCase())
@@ -1382,7 +1381,7 @@ function Trips({ l, trips, goWork, onOpenFlightWorkflow }) {
                 <div><L.Hotel size={16} color="var(--teal-700)" /><div><b>{t.hotel || '—'}</b><div className="small muted">{fmtDate(t.checkIn)} → {fmtDate(t.checkOut)} {t.bookingCode ? '· ' + t.bookingCode : ''} · <Pill v={t.hotelStatus} /></div></div></div>
               </div>
               <div className="row wrap small" style={{ gap: 16, marginTop: 8 }}>
-                <span>Thù lao thực nhận <b>{eur(c.net)}</b></span><span>Tổng EUR <b>{eur(c.eurTotal)}</b></span><span>Quy VND <b>{money(c.vnd)} ₫</b></span>
+                <span>Thù lao thực nhận <b>{eur(c.net)}</b></span><span>Tổng EUR <b>{eur(c.eurTotal)}</b></span><span>Quy VND <b>{c.vnd === '' ? 'chưa có tỷ giá' : money(c.vnd) + ' ₫'}</b></span>
                 {t.advanceEur ? <span>Tạm ứng <b>{eur(t.advanceEur)}</b> ({t.advanceStatus})</span> : null}
               </div>
             </div>

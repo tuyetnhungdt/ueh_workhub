@@ -1,5 +1,6 @@
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
+import { rennesProjectId } from '../modules/ops.js'
 import { USER_STATUS, getRoleConfig } from '../data/rbac.js'
 import { Avatar } from './ui.jsx'
 import { fmtDate, timeAgo } from '../lib/utils.js'
@@ -13,7 +14,7 @@ export default function PendingApprovalView() {
   const isRejected = me.status === USER_STATUS.REJECTED
   const roleCfg = getRoleConfig(me.requestedRole || me.role)
   const projects = state?.projects || []
-  const requestedProjects = projects.filter((p) => (me.requestedProjectIds || ['p1']).includes(p.id))
+  const requestedProjects = projects.filter((p) => (me.requestedProjectIds || [rennesProjectId(projects)]).includes(p.id))
 
   return (
     <div

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore, visibleTasks, visibleProjects, projectRole, canAssign } from '../data/store.jsx'
+import { isAdmin } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { ListView, BoardView } from '../components/TaskViews.jsx'
 import WeeklyTimelineView from '../components/WeeklyTimelineView.jsx'
@@ -25,7 +26,7 @@ export default function MyTasks({ initialView, project }) {
   const [selectedReminder, setSelectedReminder] = useState(null)
   const [approvalOpen, setApprovalOpen] = useState(false)
 
-  const isSuper = me.role === 'super_admin'
+  const isSuper = isAdmin(me)
   const canApprove = isSuper || managed.length > 0
   const pendingReminders = (state.emailReminders || []).filter((r) => !r.sentAt && (!project || !r.projectId || r.projectId === project.id))
   const pendingUsers = canApprove ? (state.users || []).filter((u) => u.status === 'pending' && (!project || !u.requestedProjectIds?.length || u.requestedProjectIds.includes(project.id))) : []

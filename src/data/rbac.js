@@ -1,3 +1,5 @@
+import { isRennesProject } from '../modules/ops.js'
+
 /**
  * Hệ thống Phân quyền theo vai trò (RBAC - Role-Based Access Control)
  * Dành cho hệ thống UEH WorkHub điều phối chương trình đào tạo quốc tế
@@ -43,10 +45,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: true,
     canManageProjects: true,
     canManageRoles: true,
-    canEditCurriculum: true,
-    canEditFinance: true,
-    canEditGrades: true,
-    canManageFlights: true,
     isManager: true,
   },
   manager: {
@@ -64,10 +62,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: false,
     canManageProjects: true,
     canManageRoles: true,
-    canEditCurriculum: true,
-    canEditFinance: true,
-    canEditGrades: true,
-    canManageFlights: true,
     isManager: true,
   },
   academic_admin: {
@@ -86,10 +80,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: false,
     canManageProjects: false,
     canManageRoles: false,
-    canEditCurriculum: true,
-    canEditFinance: false,
-    canEditGrades: true,
-    canManageFlights: false,
     isManager: false,
   },
   program_officer: {
@@ -108,10 +98,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: false,
     canManageProjects: false,
     canManageRoles: false,
-    canEditCurriculum: false,
-    canEditFinance: true,
-    canEditGrades: false,
-    canManageFlights: true,
     isManager: false,
   },
   assistant: {
@@ -129,10 +115,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: false,
     canManageProjects: false,
     canManageRoles: false,
-    canEditCurriculum: false,
-    canEditFinance: false,
-    canEditGrades: false,
-    canManageFlights: false,
     isManager: false,
   },
   member: {
@@ -150,10 +132,6 @@ export const ROLE_DETAILS = {
     canApproveMembers: false,
     canManageProjects: false,
     canManageRoles: false,
-    canEditCurriculum: false,
-    canEditFinance: false,
-    canEditGrades: false,
-    canManageFlights: false,
     isManager: false,
   },
 }
@@ -170,7 +148,7 @@ export const DEFAULT_PROJECT_ROLES = [
  * Khởi tạo cấu hình phân quyền đề mục mặc định cho từng vai trò trong dự án
  */
 export function getDefaultRolePermissions(project) {
-  const isRennes = project?.id === 'p1'
+  const isRennes = isRennesProject(project)
   const baseMods = [
     'docs', 'students', 'sessions', 'exams', 'lecturers', 'trips',
     'transfers', 'expenses', 'grades', 'tickets', 'report',
@@ -231,6 +209,12 @@ export function normalizeRole(role) {
   if (role === 'member') return ROLES.MEMBER
   return role
 }
+
+/**
+ * Quản trị hệ thống: dữ liệu cũ có thể ghi 'admin' hoặc 'super_admin' – cả hai là một.
+ * Dùng hàm này, không so sánh me.role trực tiếp.
+ */
+export const isAdmin = (user) => normalizeRole(user?.role) === ROLES.SUPER_ADMIN
 
 /**
  * Lấy cấu hình chi tiết vai trò
@@ -301,8 +285,8 @@ export function canAccessModule(user, moduleId, project = null) {
   const baseKey = baseMapping[moduleId] || moduleId
 
   if (project) {
-    // Đối với chương trình Rennes (p1): cả 4 nhân sự trong ban điều hành đều xem được mọi mục
-    if (project.id === 'p1' && project.members?.some((m) => m.userId === user.id)) {
+    // Đối với chương trình Rennes: cả 4 nhân sự trong ban điều hành đều xem được mọi mục
+    if (isRennesProject(project) && project.members?.some((m) => m.userId === user.id)) {
       return true
     }
 
@@ -341,8 +325,8 @@ export function canAccessProjectTab(user, tabId, project = null) {
   if (userGlobalRole === ROLES.SUPER_ADMIN) return true
 
   if (project) {
-    // Đối với chương trình Rennes (p1): cả 4 nhân sự trong ban điều hành đều xem được mọi mục
-    if (project.id === 'p1' && project.members?.some((m) => m.userId === user.id)) {
+    // Đối với chương trình Rennes: cả 4 nhân sự trong ban điều hành đều xem được mọi mục
+    if (isRennesProject(project) && project.members?.some((m) => m.userId === user.id)) {
       return true
     }
 

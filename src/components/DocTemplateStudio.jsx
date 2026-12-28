@@ -4,7 +4,6 @@ import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
 import { useToast } from './ui.jsx'
 import { TEMPLATES, extractAutoFillData, renderTemplateHtml, templateDefaults } from '../modules/templateEngine.js'
-import { exportDocx } from '../modules/docxExport.js'
 import { FormSection, FieldCell, FieldRows, SmartInput, RowsInput, validate, validateRows, hintOf } from './SmartForm.jsx'
 import { cx, todayStr } from '../lib/utils.js'
 
@@ -201,6 +200,7 @@ export default function DocTemplateStudio({ initialTemplate = 'flightReq', initi
         setTimeout(() => URL.revokeObjectURL(a.href), 2000)
         toast(`Đã xuất file Word: ${a.download}`)
       } else {
+        const { exportDocx } = await import('../modules/docxExport.js') // thư viện Word nặng, chỉ tải khi xuất
         const fileName = await exportDocx(selectedTemplateId, formData)
         toast(`Đã xuất file Word: ${fileName}`)
       }

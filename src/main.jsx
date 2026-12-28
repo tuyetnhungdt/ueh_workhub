@@ -10,6 +10,15 @@ import './modules/workspace.css'
 import './components/smartform.css'
 import './mobile.css'
 
+// Sau khi có bản web mới, tab đang mở có thể đòi file cũ không còn → tải lại trang một lần
+window.addEventListener('vite:preloadError', (e) => {
+  const last = +(sessionStorage.getItem('ueh_reload_at') || 0)
+  if (Date.now() - last < 60000) return
+  sessionStorage.setItem('ueh_reload_at', Date.now())
+  e.preventDefault()
+  window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     <StoreProvider>

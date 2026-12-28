@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
+import { rennesProjectId } from '../modules/ops.js'
 import { ROLES, USER_STATUS, ROLE_DETAILS, getRoleConfig, normalizeRole, getDefaultRolePermissions } from '../data/rbac.js'
 import { Avatar, Modal, useToast } from './ui.jsx'
 import { sameData, timeAgo, fmtDate } from '../lib/utils.js'
@@ -18,13 +19,15 @@ export default function UserApprovalModal({ onClose }) {
   const [editProjectsState, setEditProjectsState] = useState({})
   const [editProjectsBase, setEditProjectsBase] = useState({})
 
+  const defaultPid = rennesProjectId(state?.projects)
+
   // Form mô phỏng đăng ký mới
   const [regForm, setRegForm] = useState({
     name: '',
     email: '',
     title: '',
     requestedRole: ROLES.PROGRAM_OFFICER,
-    requestedProjectIds: ['p1'],
+    requestedProjectIds: [defaultPid],
     note: '',
   })
 
@@ -37,7 +40,7 @@ export default function UserApprovalModal({ onClose }) {
 
   // Khởi tạo role & project đã chọn cho mỗi pending user nếu chưa có
   const getSelectedRole = (u) => selectedRoles[u.id] || u.requestedRole || u.role || ROLES.PROGRAM_OFFICER
-  const getSelectedProjects = (u) => selectedProjects[u.id] || u.requestedProjectIds || ['p1']
+  const getSelectedProjects = (u) => selectedProjects[u.id] || u.requestedProjectIds || [defaultPid]
 
   const getSelectedProjectRole = (u, projectId) => {
     if (selectedProjectRoles[u.id]?.[projectId]) {
@@ -51,7 +54,7 @@ export default function UserApprovalModal({ onClose }) {
   }
 
   const handleProjectToggle = (userId, projectId, currentList) => {
-    const list = selectedProjects[userId] || currentList || ['p1']
+    const list = selectedProjects[userId] || currentList || [defaultPid]
     const next = list.includes(projectId) ? list.filter((p) => p !== projectId) : [...list, projectId]
     setSelectedProjects((prev) => ({ ...prev, [userId]: next }))
   }
@@ -129,7 +132,7 @@ export default function UserApprovalModal({ onClose }) {
       email: '',
       title: '',
       requestedRole: ROLES.PROGRAM_OFFICER,
-      requestedProjectIds: ['p1'],
+      requestedProjectIds: [defaultPid],
       note: '',
     })
     setActiveTab('pending')
@@ -585,7 +588,7 @@ export default function UserApprovalModal({ onClose }) {
                       type="button"
                       className="btn sm"
                       onClick={() => {
-                        approveUserRegistration(u.id, { role: u.requestedRole || ROLES.PROGRAM_OFFICER, projectIds: ['p1'] })
+                        approveUserRegistration(u.id, { role: u.requestedRole || ROLES.PROGRAM_OFFICER, projectIds: u.requestedProjectIds?.length ? u.requestedProjectIds : [defaultPid] })
                         toast(`Đã kích hoạt lại tài khoản cho ${u.name}.`)
                       }}
                     >

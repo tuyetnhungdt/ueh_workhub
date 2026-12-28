@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import * as L from 'lucide-react'
 import { useStore, projectRole } from '../data/store.jsx'
+import { isGiaLaiProject } from '../modules/ops.js'
 import { canAccessProjectTab, canApproveMembers, getRoleConfig, USER_STATUS, isProjectManager, getUserProjectRole, getDefaultRolePermissions } from '../data/rbac.js'
 import { useUI } from '../App.jsx'
 import { BoardView, TimelineView } from '../components/TaskViews.jsx'
@@ -84,6 +85,13 @@ export default function ProjectDetail({ id, tab, sub }) {
   const [f, setF] = useState(emptyFilter)
   const p = state.projects.find((x) => x.id === id)
   const userRole = getUserProjectRole(p, me)
+  // mọi hook phải chạy trước các lệnh return sớm bên dưới, nếu không trang sẽ sập khi chuyển sang dự án mình không tham gia
+  const activeTab = useMemo(() => {
+    if (['overview', 'members', 'workflow'].includes(tab)) return 'progress'
+    if (['workflows', 'curriculum', 'checklist'].includes(tab)) return 'work'
+    if (tab === 'list') return 'board' // link cũ tới tab đã bỏ
+    return tab || 'work'
+  }, [tab])
   if (!p) return <Empty icon="FolderX" text="Không tìm thấy dự án." />
   if (!userRole) return <Empty icon="Lock" text="Bạn không phải thành viên của dự án này." />
   const isMgr = isProjectManager(p, me)
@@ -94,13 +102,7 @@ export default function ProjectDetail({ id, tab, sub }) {
   const members = p.members.map((m) => state.users.find((u) => u.id === m.userId)).filter(Boolean)
   const filtered = applyFilter(tasks, f)
   const pendingCount = (state.users || []).filter((u) => u.status === USER_STATUS.PENDING).length
-  const isGiaLai = p.id === 'p3' || p.code?.includes('QDTMH')
-  const activeTab = useMemo(() => {
-    if (['overview', 'members', 'workflow'].includes(tab)) return 'progress'
-    if (['workflows', 'curriculum', 'checklist'].includes(tab)) return 'work'
-    if (tab === 'list') return 'board' // link cũ tới tab đã bỏ
-    return tab || 'work'
-  }, [tab])
+  const isGiaLai = isGiaLaiProject(p)
   const visibleTabs = TABS.filter((t) => canAccessProjectTab(me, t.id, p))
 
   return (

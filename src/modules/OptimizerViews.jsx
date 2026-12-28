@@ -1,3 +1,4 @@
+import { todayStr } from '../lib/utils.js'
 import { titled } from './schema.js'
 import { Fragment, useMemo, useState } from 'react'
 import * as L from 'lucide-react'
@@ -76,7 +77,7 @@ function SuggRow({ sg, onApply, onCreateTrip }) {
 
 /* ===================== TAB: TỐI ƯU GHÉP LỚP (mục 06 & 03) ===================== */
 export function PairingOptimizer({ project, items, onOpenTrip, onCreateTrip }) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayStr()
   const [year, setYear] = useState(yearOf(today))
   const [lec, setLec] = useState('')
   const [onlyOk, setOnlyOk] = useState(false)

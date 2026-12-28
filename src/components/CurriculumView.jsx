@@ -222,14 +222,15 @@ export default function CurriculumView({
       const live = items.find((x) => (x.fullName || '').trim().toLowerCase() === l.fullName.trim().toLowerCase())
       return {
         ...l,
-        contractStatus: live?.contractStatus || (l.side === 'Rennes' ? 'Đã ký HĐ' : 'Đã ký HĐ'),
-        hoursPlanned: live?.hoursPlanned || (l.side === 'Rennes' ? 36 : 60),
-        hoursDone: live?.hoursDone || (l.side === 'Rennes' ? 18 : 24),
-        contractNo: live?.contractNo || (l.side === 'Rennes' ? `115${l.stt}/HĐTG-UEH-UR` : `2026/HĐ-UEH-${l.stt}`),
-        email: live?.email || `${normalize(l.fullName.toLowerCase()).replace(/\s+/g, '.')}@ueh.edu.vn`,
-        phone: live?.phone || '0908 123 456',
-        rateEur: live?.rateEur || (l.side === 'Rennes' ? 104 : 0),
-        coursesAssigned: live?.courses || (l.side === 'Rennes' ? 'Kinh tế lượng tài chính' : 'Học phần chuyên ngành UEH (1 môn)'),
+        // chỉ dùng dữ liệu có trong hồ sơ; chưa có thì để trống, không điền số mẫu
+        contractStatus: live?.contractStatus || '',
+        hoursPlanned: live?.hoursPlanned ?? '',
+        hoursDone: live?.hoursDone ?? '',
+        contractNo: live?.contractNo || '',
+        email: live?.email || '',
+        phone: live?.phone || '',
+        rateEur: live?.rateEur ?? '',
+        coursesAssigned: live?.courses || l.coursesAssigned || '',
         ...live,
       }
     })
@@ -241,7 +242,7 @@ export default function CurriculumView({
       const matchSide = !sideFilter || l.side === sideFilter
       const matchDegree = !degreeFilter || (l.degree && l.degree.includes(degreeFilter))
       const matchContract = !contractFilter || l.contractStatus === contractFilter
-      const matchPending = !pendingOnly || l.contractStatus !== 'Đã ký HĐ'
+      const matchPending = !pendingOnly || ['Chưa có', 'Đang trình ký'].includes(l.contractStatus)
       const q = normalize(qLec.trim())
       const matchQ = !q || normalize(`${l.fullName} ${l.degree} ${l.lang} ${l.coursesAssigned}`).includes(q)
       return matchSide && matchDegree && matchContract && matchPending && matchQ
@@ -250,13 +251,10 @@ export default function CurriculumView({
 
   // Stats calculation (matching fig 4 / fig 6)
   const stats = useMemo(() => {
-    const total = mergedLecturers.length // 66
-    const noContract = mergedLecturers.filter((l) => l.contractStatus === 'Chưa có').length || 4
-    const inSigning = mergedLecturers.filter((l) => l.contractStatus === 'Đang trình ký').length || 1
-    const signed = mergedLecturers.filter((l) => l.contractStatus === 'Đã ký HĐ').length || 61
-    const totalHoursPlanned = 4509
-    const totalHoursDone = 1371
-    return { total, noContract, inSigning, signed, totalHoursPlanned, totalHoursDone }
+    const total = mergedLecturers.length
+    const noContract = mergedLecturers.filter((l) => l.contractStatus === 'Chưa có').length
+    const inSigning = mergedLecturers.filter((l) => l.contractStatus === 'Đang trình ký').length
+    return { total, noContract, inSigning }
   }, [mergedLecturers])
 
   const exportLecturersCSV = () => {
@@ -322,7 +320,7 @@ export default function CurriculumView({
               className={cx('btn sm', viewMode === 'table' ? 'primary' : 'ghost')}
               style={{ fontSize: 12, padding: '4px 9px', fontWeight: 600 }}
               onClick={() => setViewMode('table')}
-              title="Xem bảng danh sách toàn bộ 66 giảng viên"
+              title="Xem bảng danh sách toàn bộ giảng viên"
             >
               <L.Table2 size={14} /> Dạng bảng
             </button>
@@ -361,7 +359,7 @@ export default function CurriculumView({
       {viewMode === 'detail' && (
         <ErrorBoundary
           title="Không thể tải giao diện hồ sơ giảng viên"
-          message="Bạn có thể chuyển sang Dạng bảng hoặc Dạng thẻ để xem và quản lý đầy đủ 66 giảng viên."
+          message="Bạn có thể chuyển sang Dạng bảng hoặc Dạng thẻ để xem và quản lý đầy đủ giảng viên."
         >
           <Lecturers
             projectId={project?.id}
@@ -380,12 +378,12 @@ export default function CurriculumView({
           fullName: Array.from(new Set(mergedLecturers.map((l) => l.fullName))).map((v) => ({ value: v, count: mergedLecturers.filter((x) => x.fullName === v).length })).sort((a, b) => a.value.localeCompare(b.value, 'vi')),
           degree: Array.from(new Set(mergedLecturers.map((l) => l.degree).filter(Boolean))).map((v) => ({ value: v, count: mergedLecturers.filter((x) => x.degree === v).length })).sort((a, b) => a.value.localeCompare(b.value, 'vi')),
           coursesAssigned: Array.from(new Set(mergedLecturers.map((l) => l.coursesAssigned).filter(Boolean))).map((v) => ({ value: v, count: mergedLecturers.filter((x) => x.coursesAssigned === v).length })).sort((a, b) => a.value.localeCompare(b.value, 'vi')),
-          hoursPlanned: Array.from(new Set(mergedLecturers.map((l) => l.hoursPlanned))).map((v) => ({ value: `${v} giờ`, count: mergedLecturers.filter((x) => x.hoursPlanned === v).length })),
+          hoursPlanned: Array.from(new Set(mergedLecturers.map((l) => l.hoursPlanned))).map((v) => ({ value: v ? `${v} giờ` : '(Trống)', count: mergedLecturers.filter((x) => x.hoursPlanned === v).length })),
           contractStatus: ['Đã ký HĐ', 'Đang trình ký', 'Chưa có'].map((v) => ({ value: v, count: mergedLecturers.filter((x) => x.contractStatus === v).length }))
         }
 
         const tableRows = mergedLecturers.filter((l) => {
-          const matchPending = !pendingOnly || l.contractStatus !== 'Đã ký HĐ'
+          const matchPending = !pendingOnly || ['Chưa có', 'Đang trình ký'].includes(l.contractStatus)
           const q = normalize(qLec.trim())
           const matchQ = !q || normalize(`${l.fullName} ${l.degree} ${l.lang} ${l.coursesAssigned} ${l.side}`).includes(q)
           if (!matchPending || !matchQ) return false
@@ -393,7 +391,7 @@ export default function CurriculumView({
           for (const [k, v] of Object.entries(lecFlt)) {
             if (!v) continue
             let cellVal = l[k]
-            if (k === 'hoursPlanned') cellVal = `${l.hoursPlanned} giờ`
+            if (k === 'hoursPlanned') cellVal = l.hoursPlanned ? `${l.hoursPlanned} giờ` : '(Trống)'
             cellVal = cellVal == null || cellVal === '' ? '(Trống)' : String(cellVal)
             if (Array.isArray(v)) {
               if (v.length > 0 && !v.includes(cellVal)) return false
@@ -585,15 +583,15 @@ export default function CurriculumView({
                         </td>
                         <td style={{ padding: '10px 12px', color: '#10282b' }}>
                           <div>{l.degree || '—'}</div>
-                          <span className="small muted" style={{ fontSize: 11 }}>Ngoại ngữ: {l.lang || 'C1'}</span>
+                          <span className="small muted" style={{ fontSize: 11 }}>Ngoại ngữ: {l.lang || '—'}</span>
                         </td>
                         <td style={{ padding: '10px 12px', color: '#10282b', maxWidth: 280 }}>
                           <div style={{ fontWeight: 500, wordBreak: 'break-word' }}>{l.coursesAssigned}</div>
                           <span className="small muted" style={{ fontSize: 11 }}>{l.coursesCount} học phần</span>
                         </td>
                         <td style={{ padding: '10px 12px', textAlign: 'center' }}>
-                          <span style={{ fontWeight: 600, color: 'var(--teal-800)' }}>{l.hoursDone || 0}</span>
-                          <span style={{ color: '#8fa1a3' }}> / {l.hoursPlanned || 0}h</span>
+                          <span style={{ fontWeight: 600, color: 'var(--teal-800)' }}>{l.hoursDone || '—'}</span>
+                          <span style={{ color: '#8fa1a3' }}> / {l.hoursPlanned ? l.hoursPlanned + 'h' : '—'}</span>
                         </td>
                         <td style={{ padding: '10px 12px', textAlign: 'center' }}>
                           <span
@@ -622,7 +620,7 @@ export default function CurriculumView({
                                   : '1px solid #f2c9a8',
                             }}
                           >
-                            {l.contractStatus}
+                            {l.contractStatus || 'Chưa có thông tin'}
                           </span>
                         </td>
                         <td style={{ padding: '10px 12px', textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
@@ -679,7 +677,7 @@ export default function CurriculumView({
           <Schedule
             lecs={mergedLecturers}
             title="Lịch giảng tổng quan toàn khóa"
-            subtitle="Toàn bộ 66 giảng viên Đại học Rennes & UEH · Lịch giảng theo tháng của toàn khóa"
+            subtitle="Toàn bộ giảng viên Đại học Rennes & UEH · Lịch giảng theo tháng của toàn khóa"
             sessionsOf={(lec) => (!lec ? [] : allSessions.filter((s) => sameName(s.lecturer, lec.fullName)))}
             colorOf={(id) => COLORS[Math.max(0, mergedLecturers.findIndex((x) => x.id === id)) % COLORS.length]}
           />
@@ -719,11 +717,11 @@ export default function CurriculumView({
               </div>
               <div>
                 <label className="label">Học hàm / học vị</label>
-                <input className="input" readOnly value={selectedLecturer.degree || 'Tiến sĩ'} />
+                <input className="input" readOnly value={selectedLecturer.degree || ''} />
               </div>
               <div>
                 <label className="label">Trình độ ngoại ngữ</label>
-                <input className="input" readOnly value={`Ngoại ngữ: ${selectedLecturer.lang || 'C1'}`} />
+                <input className="input" readOnly value={selectedLecturer.lang || ''} />
               </div>
               <div>
                 <label className="label">Số môn đảm nhiệm</label>
@@ -731,23 +729,23 @@ export default function CurriculumView({
               </div>
               <div className="wide">
                 <label className="label">Học phần phụ trách</label>
-                <input className="input" readOnly value={selectedLecturer.coursesAssigned || 'Kinh tế lượng tài chính'} />
+                <input className="input" readOnly value={selectedLecturer.coursesAssigned || ''} />
               </div>
               <div>
                 <label className="label">Hợp đồng thỉnh giảng</label>
-                <input className="input" readOnly value={selectedLecturer.contractStatus || 'Đã ký HĐ'} />
+                <input className="input" readOnly value={selectedLecturer.contractStatus || 'Chưa có thông tin'} />
               </div>
               <div>
                 <label className="label">Số hợp đồng</label>
-                <input className="input" readOnly value={selectedLecturer.contractNo || '1150/HĐTG-ĐHKT-TC'} />
+                <input className="input" readOnly value={selectedLecturer.contractNo || ''} />
               </div>
               <div>
                 <label className="label">Số giờ kế hoạch</label>
-                <input className="input" readOnly value={`${selectedLecturer.hoursPlanned || 36} giờ`} />
+                <input className="input" readOnly value={selectedLecturer.hoursPlanned ? `${selectedLecturer.hoursPlanned} giờ` : ''} />
               </div>
               <div>
                 <label className="label">Số giờ đã dạy</label>
-                <input className="input" readOnly value={`${selectedLecturer.hoursDone || 18} giờ`} />
+                <input className="input" readOnly value={selectedLecturer.hoursDone ? `${selectedLecturer.hoursDone} giờ` : ''} />
               </div>
             </div>
 

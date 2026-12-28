@@ -20,15 +20,15 @@ const useMembers = (project) => {
 }
 
 const FILTERS = [
-  { id: 'open', label: 'Đang mở', icon: 'CircleDashed', test: (t) => t.status !== 'done' },
-  { id: 'soon', label: 'Đến hạn trong 7 ngày', icon: 'Clock', test: (t) => isDueSoon(t, 7) },
-  { id: 'late', label: 'Quá hạn', icon: 'TriangleAlert', test: (t) => !!isOverdue(t) },
-  { id: 'review', label: 'Chờ duyệt', icon: 'BadgeCheck', test: (t) => t.status === 'review' },
+  { id: 'open', label: 'Đang mở', icon: L.CircleDashed, test: (t) => t.status !== 'done' },
+  { id: 'soon', label: 'Đến hạn trong 7 ngày', icon: L.Clock, test: (t) => isDueSoon(t, 7) },
+  { id: 'late', label: 'Quá hạn', icon: L.TriangleAlert, test: (t) => !!isOverdue(t) },
+  { id: 'review', label: 'Chờ duyệt', icon: L.BadgeCheck, test: (t) => t.status === 'review' },
 ]
 const VIEWS = [
-  { id: 'list', label: 'Danh sách', icon: 'ListTree' },
-  { id: 'people', label: 'Theo người phụ trách', icon: 'Users' },
-  { id: 'routine', label: 'Việc định kỳ', icon: 'Repeat' },
+  { id: 'list', label: 'Danh sách', icon: L.ListTree },
+  { id: 'people', label: 'Theo người phụ trách', icon: L.Users },
+  { id: 'routine', label: 'Việc định kỳ', icon: L.Repeat },
 ]
 
 export default function OpsView({ project }) {
@@ -85,7 +85,7 @@ export default function OpsView({ project }) {
       <div className="ops-stats">
         {FILTERS.map((x) => {
           const n = all.filter(x.test).length
-          const Ic = L[x.icon]
+          const Ic = x.icon
           return (
             <button key={x.id} type="button" className={cx('card', 'ops-stat', x.id, filter === x.id && 'on', n > 0 && 'has')} onClick={() => setFilter(filter === x.id ? null : x.id)}>
               <Ic size={18} />
@@ -99,7 +99,7 @@ export default function OpsView({ project }) {
       <div className="row between wrap" style={{ gap: 10 }}>
         <div className="seg">
           {VIEWS.map((v) => {
-            const Ic = L[v.icon]
+            const Ic = v.icon
             return <button key={v.id} type="button" className={view === v.id ? 'on' : ''} onClick={() => setView(v.id)}><Ic size={14} />{v.label}</button>
           })}
         </div>

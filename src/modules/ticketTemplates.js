@@ -29,7 +29,7 @@ const AIRLINES = { VN: 'Vietnam Airlines (VN)', AF: 'Air France (AF)', QR: 'Qata
 const airlineOf = (s) => { const m = /^\s*([A-Z0-9]{2})\s?\d/.exec(s || ''); return m ? AIRLINES[m[1]] || m[1] : '' }
 const pnrOf = (s) => (/booking\s*:?\s*([A-Z0-9]{5,8})/i.exec(s || '') || [])[1] || ''
 const flightTime = (s) => (s && s.length >= 16 ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}/${s.slice(11, 13)}h${s.slice(14, 16)}` : '')
-const routeOf = (s) => { const m = /([A-Z]{3})\s*(?:→|->|-|–)\s*([A-Z]{3})/.exec(s || ''); return m ? `${m[1]} ${m[2]} ${m[1]}` : 'CDG SGN CDG' }
+const routeOf = (s) => { const m = /([A-Z]{3})\s*(?:→|->|-|–)\s*([A-Z]{3})/.exec(s || ''); return m ? `${m[1]} ${m[2]} ${m[1]}` : '' }
 
 export const ticketLine = (r) => Math.round((+r.qty || 0) * (+r.price || 0))
 const total = (d) => (Array.isArray(d.items) ? d.items : []).reduce((a, r) => a + ticketLine(r), 0)
@@ -39,7 +39,7 @@ function ticketDefaults(auto, ctx) {
   const name = cleanName(trip.lecturer || auto.rawLecturer?.fullName || auto.lecturerName)
   const route = routeOf(trip.outFlight)
   return {
-    contractNo: '05/HĐDV - UEH',
+    contractNo: '',
     contractDate: ctx.today,
     handoverDate: ctx.today,
     acceptDate: ctx.today,
@@ -61,11 +61,11 @@ function ticketDefaults(auto, ctx) {
     bPhone: '(84.28) 38 456 425',
     bDelivName: 'Nguyễn Hiền Hậu', bDelivTitle: 'Trưởng Phòng Kinh Doanh',
     // Nội dung
-    routeText: 'Charles de Gaulle (Paris, Pháp) - Tân Sơn Nhất (TP.HCM) - Charles de Gaulle (Paris, Pháp)',
-    items: [{ desc: `Vé máy bay quốc tế ${route}`, qty: 1, unit: 'Vé', price: +trip.ticketCost || 0 }],
+    routeText: route === 'CDG SGN CDG' ? 'Charles de Gaulle (Paris, Pháp) - Tân Sơn Nhất (TP.HCM) - Charles de Gaulle (Paris, Pháp)' : '',
+    items: [{ desc: `Vé máy bay quốc tế ${route}`.trim(), qty: 1, unit: 'Vé', price: +trip.ticketCost || 0 }],
     passengers: [{
-      name: name ? `Mr. ${name}` : '',
-      airline: airlineOf(trip.outFlight) || 'Air France (AF)',
+      name,
+      airline: airlineOf(trip.outFlight),
       pnr: pnrOf(trip.outFlight),
       outAt: flightTime(trip.departAt),
       backAt: flightTime(trip.returnAt),

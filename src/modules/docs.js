@@ -1,6 +1,7 @@
 // Tạo văn bản tự động từ dữ liệu bàn làm việc (mở cửa sổ in / lưu PDF / sao chép)
 import { tripCalc, MOA, prefsText, sameName } from './schema.js'
-import { TEMPLATES, extractAutoFillData, renderTemplateHtml } from './templateEngine.js'
+import { todayStr } from '../lib/utils.js'
+import { TEMPLATES, extractAutoFillData, renderTemplateHtml, templateDefaults } from './templateEngine.js'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const d = (s) => (s ? s.slice(0, 10).split('-').reverse().join('/') : '……/……/……')
@@ -98,7 +99,7 @@ export const DOC_TEMPLATES = {
     label: 'Phiếu đặt phòng khách sạn',
     build: (r, ctx) => {
       const auto = extractAutoFillData(r, ctx?.items || [], ctx?.users || [])
-      return renderTemplateHtml('hotelReq', { ...auto, ...TEMPLATES.hotelReq.defaultBlankFields })
+      return renderTemplateHtml('hotelReq', templateDefaults('hotelReq', auto, { today: todayStr() }))
     }
   },
   missionOrder: {
@@ -139,10 +140,10 @@ export const DOC_TEMPLATES = {
 <tr><td>Vé máy bay khứ hồi ${esc(r.outFlight || '')} / ${esc(r.returnFlight || '')}</td><td class="n">${vnd(r.ticketCost)}</td></tr>
 <tr><td>Khách sạn ${esc(r.hotel || '')} ${r.bookingCode ? '(phiếu ' + esc(r.bookingCode) + ')' : ''} · ${d(r.checkIn)} – ${d(r.checkOut)}</td><td class="n">${vnd(r.hotelCost)}</td></tr>
 <tr><td>Chi phí khác</td><td class="n">${vnd(r.otherCost)}</td></tr>
-<tr class="tot"><td>Tổng chi phí chuyến công tác quy VND (tỷ giá ${vnd(r.fx)} VND/EUR)</td><td class="n">${vnd(c.vnd)}</td></tr>
+<tr class="tot"><td>Tổng chi phí chuyến công tác quy VND (tỷ giá ${+r.fx ? vnd(r.fx) : '……………'} VND/EUR)</td><td class="n">${c.vnd === '' ? '……………' : vnd(c.vnd)}</td></tr>
 </table>
 <div class="words"><div>Số tiền còn phải thanh toán bằng chữ: <b>${eurInWords(c.eurTotal - adv).vi}</b></div><div class="en">Amount due in words: ${eurInWords(c.eurTotal - adv).en}</div></div>
-<div class="words"><div>Tổng chi phí chuyến công tác quy VND bằng chữ: <b>${vndInWords(c.vnd).vi}</b></div><div class="en">Total mission cost in words: ${vndInWords(c.vnd).en}</div></div>
+<div class="words"><div>Tổng chi phí chuyến công tác quy VND bằng chữ: <b>${c.vnd === '' ? '……………' : vndInWords(c.vnd).vi}</b></div><div class="en">Total mission cost in words: ${c.vnd === '' ? '……………' : vndInWords(c.vnd).en}</div></div>
 <p style="text-align:right;font-style:italic">TP. Hồ Chí Minh, ${today()}</p>
 ${signs('Người lập biểu', 'Ban điều hành chương trình', 'Trưởng khoa')}
 <div style="page-break-before:always"></div>
@@ -163,7 +164,7 @@ ${header}
   transferProposal: {
     label: 'Tờ trình đề nghị chuyển học phí cho ĐH Rennes',
     build: (r) => {
-      const n = +r.studentCount || 0, fee = +r.feePerStudent || 900, fx = +r.fx || 28000
+      const n = +r.studentCount || 0, fee = +r.feePerStudent || 900, fx = +r.fx || 0
       const total = n * fee
       return `${header}
 <p style="text-align:center;margin-top:12px">Số: <b>${esc(r.proposalNo || '……/TTr-KTC')}</b></p>
@@ -177,7 +178,7 @@ ${header}
 <tr><td>Lệ phí đăng ký Cử nhân (Đại học Rennes)</td><td class="n">${n}</td><td class="n">${eur(175)}</td><td class="n">${eur(n * 175)}</td></tr>
 <tr><td>Chi phí quản lý văn bằng quốc tế</td><td class="n">${n}</td><td class="n">${eur(fee - 175)}</td><td class="n">${eur(n * (fee - 175))}</td></tr>
 <tr class="tot"><td colspan="3">TỔNG CỘNG</td><td class="n">${eur(total)}</td></tr>
-<tr><td colspan="3">Quy đổi tham khảo (tỷ giá ${vnd(fx)} VND/EUR)</td><td class="n">${vnd(total * fx)} đ</td></tr>
+<tr><td colspan="3">Quy đổi tham khảo (tỷ giá ${fx ? vnd(fx) : '……………'} VND/EUR)</td><td class="n">${fx ? vnd(total * fx) + ' đ' : '……………'}</td></tr>
 </table>
 <div class="words"><div>Bằng chữ: <b>${eurInWords(total).vi}</b></div><div class="en">In words: ${eurInWords(total).en}</div></div>
 <table class="kv" style="margin-top:12px">
@@ -198,7 +199,7 @@ ${signs('Người lập', 'Ban điều hành chương trình', 'Trưởng khoa')
 <h1>Giấy đề nghị tạm ứng</h1>
 <table class="kv">
 <tr><td>Người đề nghị tạm ứng</td><td><b>${esc(who)}</b> – Ban điều hành chương trình song bằng UEH – Rennes</td></tr>
-<tr><td>Số tiền đề nghị tạm ứng</td><td><b>${eur(r.advanceEur || c.eurTotal)}</b> (≈ ${vnd((+r.advanceEur || c.eurTotal) * (+r.fx || 0))} VND)<div class="words" style="margin-top:4px"><div>Bằng chữ: ${eurInWords(r.advanceEur || c.eurTotal).vi}</div><div class="en">In words: ${eurInWords(r.advanceEur || c.eurTotal).en}</div></div></td></tr>
+<tr><td>Số tiền đề nghị tạm ứng</td><td><b>${eur(r.advanceEur || c.eurTotal)}</b> (≈ ${+r.fx ? vnd((+r.advanceEur || c.eurTotal) * +r.fx) : '……………'} VND)<div class="words" style="margin-top:4px"><div>Bằng chữ: ${eurInWords(r.advanceEur || c.eurTotal).vi}</div><div class="en">In words: ${eurInWords(r.advanceEur || c.eurTotal).en}</div></div></td></tr>
 <tr><td>Lý do tạm ứng</td><td>Chi trả thù lao giảng dạy và phụ cấp lưu trú cho ${esc(r.lecturer)} – giảng viên Đại học Rennes giảng dạy học phần ${esc(r.course)} từ ${d(r.teachFrom)} đến ${d(r.teachTo)} (${r.teachHours || 0} giờ), theo HĐ số ${esc(r.contractNo || '……')}.</td></tr>
 <tr><td>Thời hạn hoàn ứng</td><td>Trong vòng 30 ngày sau khi kết thúc đợt giảng</td></tr>
 </table>

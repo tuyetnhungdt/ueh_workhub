@@ -1,3 +1,4 @@
+import { todayStr } from '../lib/utils.js'
 import { titled } from './schema.js'
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
@@ -94,7 +95,7 @@ export function RelatedPanel({ item, items, projectId }) {
 export function CohortTripBoard({ rows, items, onOpen, onCreateTrip }) {
   const data = useMemo(() => buildBoard(rows, items), [rows, items])
   const { blocks, examWeeks, coverage, unplanned } = data
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayStr()
   const list = coverage.map(({ trip: t, cov }) => {
     const w = cov.window
     const weeks = []

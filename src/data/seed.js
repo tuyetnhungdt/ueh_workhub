@@ -2,15 +2,9 @@ import { DEFAULT_CATEGORIES, DEFAULT_TAGS } from '../lib/utils.js'
 import { RENNES_STREAMS, CURRENT_TASKS, LEGACY_CHECKLIST, COHORTS, TEACHING_GROUPS } from './rennes.js'
 import { buildItems } from '../modules/seedItems.js'
 import { ROLES, USER_STATUS, getDefaultRolePermissions } from './rbac.js'
+import { SEED_USERS } from './seedUsers.js'
 
 // Dữ liệu khởi tạo: CHỈ dữ liệu thật (gói bàn giao UEH–Rennes v1.0 + hồ sơ trong thư mục Rennes). Không có dữ liệu mẫu.
-export const SEED_USERS = [
-  { id: 'u1', name: 'TS. Tô Công Nguyên Bảo', email: 'baotcn@ueh.edu.vn', role: ROLES.SUPER_ADMIN, status: USER_STATUS.ACTIVE, title: 'Quản lý dự án', color: '#03616a' },
-  { id: 'u2', name: 'ThS. Nguyễn Văn Thiện Tâm', email: 'tamnvt@ueh.edu.vn', role: ROLES.ACADEMIC_ADMIN, status: USER_STATUS.ACTIVE, title: 'Nhân sự chính', color: '#d4712f' },
-  { id: 'u3', name: 'ThS. Hoàng Thị Phương Anh', email: 'anhhtp@ueh.edu.vn', role: ROLES.PROGRAM_OFFICER, status: USER_STATUS.ACTIVE, title: 'Nhân sự chính', color: '#2563eb' },
-  { id: 'u4', name: 'Đào Thị Tuyết Nhung', email: 'tuyetnhungdt@ueh.edu.vn', role: ROLES.ASSISTANT, status: USER_STATUS.ACTIVE, title: 'Trợ lý', color: '#0891b2' },
-]
-
 export const SEED_V = 54 // 54: bỏ dự án khung 'Tuyển sinh K53' (K53 là công việc trong dự án Song bằng UEH – Rennes); 53: thêm 67 sinh viên (44 K50–K51 đã nộp học phí đợt 1 + 23 K52) và file danh sách thu học phí đợt 1; 52: ghi bên chi / người nhận cho khoản chi; 51: thêm 8 đầu việc dự kiến 01–02/2027 từ ghi chú tay Rennes, tên công việc sạch (bỏ 'nhắc ai đó'/deadline khỏi tiêu đề); 50: đề thi giữa kỳ Phái sinh (Martin) + cuối kỳ Chuỗi thời gian (Tavera) từ thư mục cập nhật 10/12; bỏ file syllabus sai của Martin (thực ra là đề thi); 49: khoản chi từ Thu – Chi Đề án vào đúng đoàn và nhóm chi; 48: đặt tên giấy tờ theo Tên GV_Tên giấy tờ_Đợt; 47: tách diễn giải số tiền khỏi tên khoản chi; 46: syllabus GV, văn bản CTĐT K50–K52; 45: bỏ toàn bộ dữ liệu mẫu, chỉ còn dữ liệu thật
 
 export function buildSeed() {

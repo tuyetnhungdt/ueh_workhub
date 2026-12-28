@@ -8,11 +8,13 @@
    ===================================================================== */
 import { addDays, dayDiff, tripWindow } from './links.js'
 import { tripCalc } from './schema.js'
+import { todayStr } from '../lib/utils.js'
 
 const d10 = (s) => (s ? String(s).slice(0, 10) : '')
 const hm = (s) => (s && String(s).length > 11 ? String(s).slice(11, 16) : '')
 export const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
-export const todayISO = () => new Date().toISOString().slice(0, 10)
+// ngày theo giờ máy người dùng (VN); toISOString() là giờ UTC nên trước 7h sáng sẽ ra hôm qua
+export const todayISO = todayStr
 const eur = (n) => '€ ' + (Math.round((+n || 0) * 100) / 100).toLocaleString('vi-VN')
 const vnd = (n) => Math.round(+n || 0).toLocaleString('vi-VN')
 

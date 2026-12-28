@@ -1,3 +1,4 @@
+import { todayStr } from '../lib/utils.js'
 /* =====================================================================
    TỐI ƯU GHÉP LỚP CHO ĐOÀN GV RENNES (03 Lịch giảng ↔ 06 Hoạt động giảng dạy ↔ 08 Chi phí)
    Ý tưởng: GV đã ký lịch dạy 1 khóa → trong CÙNG NĂM HỌC, các khóa khác (song bằng còn lại,
@@ -199,7 +200,7 @@ export function suggestForSlot(slot, ctx) {
   return out.sort((a, b) => b.score - a.score)
 }
 
-export function buildOptimizer(items, year, today = new Date().toISOString().slice(0, 10)) {
+export function buildOptimizer(items, year, today = todayStr()) {
   const lecturers = items.filter((x) => x.module === 'lecturers')
   const needs = buildNeeds(items)
   const slots = buildSlots(items)

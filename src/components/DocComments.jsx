@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as L from 'lucide-react'
 import { useStore } from '../data/store.jsx'
+import { isAdmin } from '../data/rbac.js'
 import { Avatar, useToast } from './ui.jsx'
 import { cx, timeAgo, uid } from '../lib/utils.js'
 
@@ -27,8 +28,9 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
   const targetRecipientId = (() => {
     if (item.owner && item.owner !== me.id) return item.owner
     if (item.createdBy && item.createdBy !== me.id) return item.createdBy
-    // Nếu chính mình là người tạo, gửi thông báo cho quản lý dự án u1 hoặc u2
-    return me.id === 'u1' ? 'u2' : 'u1'
+    // Nếu chính mình là người tạo thì báo cho quản lý dự án
+    const p = state.projects.find((x) => x.id === item.projectId)
+    return p?.members?.find((m) => m.role === 'manager' && m.userId !== me.id)?.userId || null
   })()
 
   const handleAddComment = (e) => {
@@ -39,7 +41,7 @@ export default function DocComments({ item, onUpdate, readOnly = false }) {
       id: uid('cm_doc'),
       authorId: me.id,
       authorName: me.name,
-      authorRole: me.title || (me.role === 'admin' ? 'Quản trị viên' : 'Thành viên'),
+      authorRole: me.title || (isAdmin(me) ? 'Quản trị viên' : 'Thành viên'),
       text: newText.trim(),
       createdAt: new Date().toISOString(),
       resolved: false,

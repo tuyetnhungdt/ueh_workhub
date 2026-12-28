@@ -66,7 +66,7 @@ export default function EmailReviewModal({ reminder, onClose, onSent }) {
           subject,
           html,
           resendId: result.id,
-          sentBy: me?.id || 'u1',
+          sentBy: me?.id,
         })
       }
 

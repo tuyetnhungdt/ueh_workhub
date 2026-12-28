@@ -38,8 +38,8 @@ export const tripCalc = (r) => {
   const gross = tax < 1 ? net / (1 - tax) : net
   const perDiem = (+r.perDiemDays || 0) * (+r.perDiemRate || 0)
   const eurTotal = gross + perDiem + (+r.tgvEur || 0)
-  const fx = +r.fx || 0
-  return { net: eur(net), gross: eur(gross), taxAmt: eur(gross - net), perDiem: eur(perDiem), eurTotal: eur(eurTotal), vnd: Math.round(eurTotal * fx + (+r.ticketCost || 0) + (+r.hotelCost || 0) + (+r.otherCost || 0)) }
+  const fx = +r.fx || 0 // chưa nhập tỷ giá thì không quy đổi (để trống), không dùng tỷ giá giả định
+  return { net: eur(net), gross: eur(gross), taxAmt: eur(gross - net), perDiem: eur(perDiem), eurTotal: eur(eurTotal), vnd: eurTotal && !fx ? '' : Math.round(eurTotal * fx + (+r.ticketCost || 0) + (+r.hotelCost || 0) + (+r.otherCost || 0)) }
 }
 export const STATUS_TONE = {
   // màu cho các giá trị trạng thái phổ biến
@@ -346,7 +346,7 @@ export const MODULES = [
     ],
     cols: ['lecturer', 'course', 'teachFrom', 'arriveAt', 'hotelStatus', 'visa', 'steps', 'eurTotal', 'vndTotal', 'status', 'payStatus'],
     sums: ['ticketCost', 'hotelCost', 'otherCost', 'advanceEur'],
-    defaults: { teachHours: MOA.hoursPerCourse, rateEur: MOA.rateEur, taxRate: MOA.taxRate, perDiemDays: MOA.perDiemDays, perDiemRate: MOA.perDiemEur, tgvEur: MOA.tgvMaxEur, fx: MOA.fx, hotelStatus: 'Chưa đặt', status: 'Dự kiến', payStatus: 'Chưa thanh toán', advanceStatus: 'Không tạm ứng' },
+    defaults: { teachHours: MOA.hoursPerCourse, rateEur: MOA.rateEur, taxRate: MOA.taxRate, perDiemDays: MOA.perDiemDays, perDiemRate: MOA.perDiemEur, tgvEur: MOA.tgvMaxEur, hotelStatus: 'Chưa đặt', status: 'Dự kiến', payStatus: 'Chưa thanh toán', advanceStatus: 'Không tạm ứng' },
     computed: {
       feeNet: { label: 'Thù lao thực nhận', type: 'eur', fn: (r) => tripCalc(r).net },
       taxAmt: { label: 'Thuế TNCN (gross-up)', type: 'eur', fn: (r) => tripCalc(r).taxAmt },
@@ -383,11 +383,11 @@ export const MODULES = [
       { k: 'files', label: 'Đề nghị, ủy nhiệm chi', type: 'file' },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
-    defaults: { feePerStudent: MOA.feePerStudentEur, fx: MOA.fx, status: 'Đề nghị' },
+    defaults: { feePerStudent: MOA.feePerStudentEur, status: 'Đề nghị' },
     docs: ['transferProposal'],
     computed: {
       totalEur: { label: 'Tổng phải chuyển', type: 'eur', fn: (r) => (+r.studentCount || 0) * (+r.feePerStudent || 0) },
-      totalVnd: { label: 'Quy đổi VND', type: 'money', fn: (r) => Math.round((+r.studentCount || 0) * (+r.feePerStudent || 0) * (+r.fx || MOA.fx)) },
+      totalVnd: { label: 'Quy đổi VND', type: 'money', fn: (r) => (+r.fx ? Math.round((+r.studentCount || 0) * (+r.feePerStudent || 0) * +r.fx) : '') },
     },
     cols: ['term', 'studentCount', 'feePerStudent', 'totalEur', 'totalVnd', 'proposalNo', 'approvedAt', 'transferDate', 'status', 'steps', 'debt'],
     sums: ['studentCount', 'debt'],

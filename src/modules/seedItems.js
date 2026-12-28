@@ -179,7 +179,7 @@ export function buildItems(pid = 'p1') {
     const extra = REAL_LECTURER_EXTRA[fullName] || {}
     push('lecturers', {
       fullName, side: 'Rennes', academicTitle, email, phone, courses, cohorts: '', specialization, address: ADDR,
-      rateEur: 104, contractStatus: 'Chưa có', gradesSent: 'Chưa gửi điểm', docs: [], syllabi: [], files: [LLKH], note: '',
+      rateEur: 104, contractStatus: 'Chưa có', gradesSent: 'Chưa gửi điểm', docs: [], note: '',
       ...extra, syllabi: SYLLABI[fullName] || [], files: [LLKH, ...(extra.files || [])],
     }, 'u3')
   })
