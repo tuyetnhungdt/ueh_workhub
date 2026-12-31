@@ -73,7 +73,14 @@
 .ws-card:hover { transform: translateY(-2px); border-color: var(--teal-300); box-shadow: 0 10px 24px -4px rgba(3, 97, 106, 0.12); }
 .ws-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--teal-700); color: #fff; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(3, 97, 106, 0.2); }
 .ws-count { font-size: 24px; font-weight: 800; color: var(--teal-800); line-height: 1; }
-.ws-highlights-box { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 9px; padding: 10px 12px; margin-top: 10px; transition: border-color .15s ease; }
+.ws-highlights-box { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 9px; padding: 8px 12px; margin-top: 10px; display: flex; align-items: flex-start; gap: 4px 14px; transition: border-color .15s ease; }
+/* Đã xong và Cần xong nằm cùng hàng; cột không có việc chỉ chiếm chỗ của tiêu đề */
+.bt-col { flex: 1 1 0; min-width: 0; }
+.bt-col.none { flex: 0 1 auto; }
+.bt-col .mytask-row { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.bt-col .mytask-row .grow { white-space: normal; margin-right: 6px; }
+.bt-col .mytask-row > :last-child { display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.bt-col.none:has(+ .none), .bt-col.none + .bt-col.none { flex: 1 1 0; }
 .ws-highlights-box:hover { border-color: #cbd5e1; }
 .ws-jump { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--teal-50); border: 1px solid var(--teal-100); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
@@ -588,11 +595,32 @@
   .exam-steps { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); row-gap: 10px; }
 }
 @container (max-width: 600px) { .exam-steps li::before { display: none; } }
-/* Quy trình soạn thảo: không có ô chọn, số bước thay đổi theo sản phẩm */
-.exam-row.draft-row { grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); }
-.exam-row.draft-row .exam-steps { grid-column: auto; grid-template-columns: repeat(var(--steps, 5), minmax(0, 1fr)); }
+/* Soạn thảo: mỗi sản phẩm một dòng gọn, bấm mới bung các bước, file và phiên bản trước */
+.draft-item { border-bottom: 1px solid var(--border); }
+.draft-item:last-child { border-bottom: 0; }
+.draft-line { display: grid; grid-template-columns: minmax(0, 1fr) 120px 170px 16px; gap: 18px; align-items: center; width: 100%; padding: 11px 8px 11px 16px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
+.draft-line:hover { background: var(--teal-50); }
+.draft-line small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.draft-name { font-weight: 500; line-height: 1.4; }
+.draft-dots { display: flex; gap: 4px; }
+.draft-dots i { flex: 1; height: 4px; border-radius: 4px; background: #e3eaeb; }
+.draft-dots i.ok { background: var(--teal-700); }
+.draft-now { font-size: 12.5px; line-height: 1.35; }
+.draft-arrow { color: var(--muted); transition: transform .15s; }
+.draft-item.on .draft-arrow { transform: rotate(180deg); }
+.draft-detail { margin: 0 8px 12px 16px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.draft-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12.5px; color: var(--muted); }
+.draft-detail .exam-steps { grid-template-columns: repeat(var(--steps, 5), minmax(0, 1fr)); }
+.draft-files { display: flex; font-size: 12.5px; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.draft-files .wc-filelink { max-width: 100%; min-width: 0; }
 @container (max-width: 760px) {
-  .exam-row.draft-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .draft-line { grid-template-columns: minmax(0, 1fr) 16px; gap: 6px 12px; }
+  .draft-name { grid-column: 1; }
+  .draft-dots { grid-column: 1; grid-row: 2; max-width: 160px; }
+  .draft-now { grid-column: 1; grid-row: 3; }
+  .draft-now small { display: inline; margin-left: 6px; }
+  .draft-arrow { grid-column: 2; grid-row: 1; }
+  .draft-detail .exam-steps { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 /* tin Zalo đã đưa vào công việc */
 .ib-item.handled { opacity: .6; filter: grayscale(1); }

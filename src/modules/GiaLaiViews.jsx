@@ -3,9 +3,9 @@
 // Đọc dữ liệu từ các bản ghi đã nhập; không có số liệu nào được viết cứng trong file này.
 import { useMemo, useState } from 'react'
 import * as L from 'lucide-react'
-import { cx, fmtDate, todayStr, toISODate, daysUntil, personName } from '../lib/utils.js'
+import { cx, fmtDate, todayStr, toISODate, daysUntil } from '../lib/utils.js'
 import { openFile } from './io.js'
-import { Modal, Avatar } from '../components/ui.jsx'
+import { Modal } from '../components/ui.jsx'
 
 const TEAL = '#03616a', ORANGE = '#d4712f'
 
@@ -13,7 +13,6 @@ const TEAL = '#03616a', ORANGE = '#d4712f'
 export const GL_VIEWS = {
   gl_drafts: ['Tiến độ biên soạn'],
   gl_meetings: ['Timeline', 'Lịch tháng'],
-  gl_experts: ['Danh bạ'],
 }
 
 const CSS = `
@@ -263,50 +262,10 @@ function Meetings({ view, rows, onOpen }) {
   )
 }
 
-/* ---------- Nhóm chuyên gia: danh bạ người (cùng kiểu thẻ hồ sơ của web) ---------- */
-function Team({ rows, onOpen }) {
-  const isAsst = (r) => /Trợ lý/.test(r.role || '')
-  const groups = [
-    { title: 'Nhóm tư vấn UEH', Icon: L.Users, color: TEAL, list: rows.filter((r) => !isAsst(r)) },
-    { title: 'Trợ lý khoa học', Icon: L.UserCheck, color: TEAL, list: rows.filter(isAsst) },
-  ]
-  return (
-    <div className="ws-card-view">
-      {groups.filter((g) => g.list.length).map((g) => (
-        <div key={g.title} className="ws-card-group">
-          <div className="ws-card-group-head">
-            <div className="ws-card-group-title">
-              <div className="grp-icon"><g.Icon size={18} color={g.color} /></div>
-              <div><b>{g.title}</b><span className="sub">{g.list.length} người</span></div>
-            </div>
-          </div>
-          <div className="ws-item-grid">
-            {g.list.map((r) => (
-              <div key={r.id} className="ws-item-card" onClick={() => onOpen(r)} title="Bấm để xem hồ sơ">
-                <div className="wc-head">
-                  <Avatar user={{ name: (r.fullName || '?').replace(/^(PGS\.TS\.|TS\.|ThS\.|GS\.)\s*/, ''), color: g.color }} size={38} />
-                  <div className="grow" style={{ minWidth: 0 }}>
-                    <b className="wc-title">{personName(r)}</b>
-                    <div className="wc-sub">{r.role}</div>
-                  </div>
-                </div>
-                {r.note && <div className="wc-line"><L.Briefcase size={16} color="var(--teal-700)" /><div className="grow">{r.note}</div></div>}
-                {r.email && <div className="wc-line"><L.Mail size={16} color="var(--orange-600)" /><div className="grow ellipsis">{r.email}</div></div>}
-                {r.phone && <div className="wc-line"><L.Phone size={16} color="var(--orange-600)" /><div className="grow">{r.phone}</div></div>}
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /** Điểm vào: chọn kiểu xem theo tên. Các mục khác dùng thẻ/bảng chung của hệ thống. */
 export default function GiaLaiView({ name, m, rows, onOpen }) {
   let body = null
   if (m.id === 'gl_meetings') body = <Meetings view={name} rows={rows} onOpen={onOpen} />
-  else if (m.id === 'gl_experts') body = <Team rows={rows} onOpen={onOpen} />
   if (!rows.length) body = <Empty2 text="Không có mục nào phù hợp." />
   return <div className="gl"><style>{CSS}</style>{body}</div>
 }

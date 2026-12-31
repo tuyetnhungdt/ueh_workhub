@@ -14,6 +14,7 @@ import CurriculumView from '../components/CurriculumView.jsx'
 import ChecklistReconciliation from '../components/ChecklistReconciliation.jsx'
 import { JoinCodeCard } from '../components/JoinProject.jsx'
 import ProjectStage from '../components/ProjectStage.jsx'
+import ExpertTeam from '../modules/ExpertTeam.jsx'
 import ProjectWorkflow from './ProjectWorkflow.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { MODULE } from '../modules/schema.js'
@@ -209,6 +210,8 @@ function ProgressTab({ p, tasks, streams, members, isMgr, initialSubView }) {
             </div>
           </div>
 
+          <ExpertTeam project={p} />
+
           <div className="card">
             <div className="card-head"><h3>Thành viên & khối lượng công việc</h3></div>
             <div style={{ padding: '6px 6px 8px' }}><WorkloadTable tasks={tasks} users={members} /></div>
@@ -255,7 +258,7 @@ function ActivityTab({ p }) {
   }
   return (
     <div className="card card-pad">
-      <div className="row between wrap" style={{ gap: 10, marginBottom: 14 }}>
+      <div className="row between wrap" style={{ gap: 10, marginBottom: 6 }}>
         <div className="small muted"><L.Lock size={13} style={{ verticalAlign: -2 }} /> Nhật ký chỉ ghi thêm, không ai sửa hoặc xóa được. Mỗi lần lưu ghi rõ từng ô: giá trị cũ → mới.</div>
         <select className="select sm" style={{ maxWidth: 260 }} value={kind} onChange={(e) => { setKind(e.target.value); setDayIdx(0) }}>
           <option value="all">Tất cả loại ({all.length})</option>
@@ -265,7 +268,7 @@ function ActivityTab({ p }) {
 
       {!days.length ? <Empty text="Chưa có hoạt động" /> : (
         <>
-          <div className="row between" style={{ marginBottom: 14, gap: 8 }}>
+          <div className="row" style={{ marginBottom: 8, gap: 8 }}>
             <button className="iconbtn" disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx((i) => Math.min(days.length - 1, i + 1))} title="Ngày trước" aria-label="Ngày trước"><L.ChevronLeft size={18} /></button>
             <b>{fmtDate(curDay)}{dayIdx === 0 && <span className="small muted" style={{ fontWeight: 400, marginLeft: 6 }}>· gần nhất</span>}</b>
             <button className="iconbtn" disabled={dayIdx <= 0} onClick={() => setDayIdx((i) => Math.max(0, i - 1))} title="Ngày sau" aria-label="Ngày sau"><L.ChevronRight size={18} /></button>
@@ -274,20 +277,20 @@ function ActivityTab({ p }) {
           <div className="act-grid">
             {byUser.map(({ user, acts }) => (
               <div key={user?.id || 'unknown'} className="card" style={{ background: '#f7fafa', border: '1px solid var(--border)' }}>
-                <div className="row" style={{ gap: 10, padding: '10px 14px', borderBottom: '1px solid var(--border)' }}>
-                  <Avatar user={user} size={30} />
+                <div className="row" style={{ gap: 8, padding: '7px 12px', borderBottom: '1px solid var(--border)' }}>
+                  <Avatar user={user} size={26} />
                   <b>{user?.name || 'Không rõ'}</b>
                   <span className="small faint" style={{ marginLeft: 'auto' }}>{acts.length} hoạt động</span>
                 </div>
-                <ul className="feed" style={{ padding: '4px 14px 8px' }}>
+                <ul className="feed act-feed">
                   {acts.map((a) => {
                     const ok = (a.taskId && state.tasks.some((t) => t.id === a.taskId)) || (a.itemId && state.items.some((x) => x.id === a.itemId))
                     return (
-                      <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)} style={{ paddingLeft: 0 }}>
-                        <div style={{ minWidth: 0 }}>
+                      <li key={a.id} className={ok ? 'click' : ''} onClick={() => ok && openAct(a)}>
+                        <div className="act-line">
                           <div className="txt"><time className="act-time">{actClock(a.createdAt)}</time>{cleanActText(a.text)}{a.module && <span className="chip" style={{ marginLeft: 6, fontSize: 11 }}>{kindName(a.module)}</span>}</div>
                           {a.changes?.length > 0 && (
-                            <ul className="act-diff">
+                            <ul className={cx('act-diff', a.changes.length === 1 && 'one')}>
                               {a.changes.slice(0, 8).map((c) => <li key={c.k}><span className="k">{fieldName(a.module, c.k)}</span><s>{who(c.from)}</s><L.ArrowRight size={11} /><b>{who(c.to)}</b></li>)}
                               {a.changes.length > 8 && <li className="faint">+{a.changes.length - 8} ô khác</li>}
                             </ul>

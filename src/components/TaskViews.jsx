@@ -740,9 +740,7 @@ export function TimelineView({ project, tasks }) {
   cats.forEach((c) => {
     const list = tasks.filter((t) => c.id === '*' || t.categoryId === c.id).sort((a, b) => (a.startDate || a.dueDate || '').localeCompare(b.startDate || b.dueDate || ''))
     if (!list.length) return
-    const s = list.map((t) => t.startDate || t.dueDate).filter(Boolean).sort()[0]
-    const e = list.map((t) => t.dueDate).filter(Boolean).sort().slice(-1)[0]
-    if (project) rows.push({ type: 'cat', c, s, e })
+    if (project) rows.push({ type: 'cat', c })
     list.forEach((t) => rows.push({ type: 'task', t }))
   })
   const todayI = idx(todayStr())
@@ -767,7 +765,7 @@ export function TimelineView({ project, tasks }) {
           <b style={{ marginLeft: 6, textTransform: 'capitalize' }}>{new Date(start).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' })}</b>
         </div>
         <div className="row" style={{ gap: 10 }}>
-          <span className="row small muted" style={{ gap: 10 }}>{STATUSES.map((s) => <span key={s.id} className="row" style={{ gap: 4 }}><i className="lg" style={{ background: s.chart }} />{s.short}</span>)}</span>
+          <span className="row small muted" style={{ gap: 10 }}>{STATUSES.map((s) => <span key={s.id} className="row" style={{ gap: 4 }}><i className={cx('lg', s.id === 'done' && 'g-done')} style={s.id === 'done' ? undefined : { background: s.chart }} />{s.short}</span>)}</span>
           <div className="seg"><button className={scale === 'week' ? 'on' : ''} onClick={() => setScale('week')}>Tuần</button><button className={scale === 'month' ? 'on' : ''} onClick={() => setScale('month')}>Tháng</button></div>
         </div>
       </div>
@@ -799,10 +797,7 @@ export function TimelineView({ project, tasks }) {
               {days.map((d, i) => { const w = new Date(d + 'T00:00:00').getDay(); return (w === 0 || w === 6) ? <div key={d} className="g-we" style={scale === 'week' ? { left: i * DW, width: DW } : { left: `${i * dayPct}%`, width: `${dayPct}%` }} /> : null })}
               {todayI >= 0 && todayI < span && <div className="g-today" style={scale === 'week' ? { left: todayI * DW + DW / 2 } : { left: `${todayI * dayPct + dayPct / 2}%` }} />}
               {rows.map((r, i) => {
-                if (r.type === 'cat') {
-                  const b = bar(r.s, r.e)
-                  return <div key={i} className="g-row">{b && <div className="g-bar cat" style={{ left: b.left, width: b.width }} />}</div>
-                }
+                if (r.type === 'cat') return <div key={i} className="g-row" /> // tiêu đề mục không có thanh, chỉ công việc mới có
                 const t = r.t
                 const b = bar(t.startDate || t.dueDate, t.dueDate)
                 const st = STATUS[t.status] || { chart: '#5d7275' }
@@ -810,7 +805,7 @@ export function TimelineView({ project, tasks }) {
                 return (
                   <div key={i} className="g-row">
                     {b && (
-                      <div className={cx('g-bar', t.status === 'todo' && 'hatch', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${taskTitle(t)} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
+                      <div className={cx('g-bar', t.status === 'done' && 'done', late && 'late')} style={{ left: b.left, width: b.width, '--c': late ? '#e57373' : (st.chart || '#5d7275') }} onClick={() => openTask(t.id)} title={`${taskTitle(t)} · ${fmtShort(t.startDate)} → ${fmtShort(t.dueDate)}`}>
                         <span className="g-label" style={{ left: typeof b.width === 'number' ? b.width + 6 : `calc(${b.width} + 6px)` }}>{taskTitle(t)}<AvatarStack users={users(state, t.assigneeIds)} size={18} max={2} /></span>
                       </div>
                     )}

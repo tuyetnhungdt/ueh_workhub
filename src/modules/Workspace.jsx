@@ -274,6 +274,7 @@ export default function Workspace({ project, moduleId }) {
     if (current === 'grades') {
       nav('exams', 'Xét bằng Rennes')
     }
+    if (current === 'gl_experts') go(`/projects/${project.id}/progress`) // link cũ: nhóm chuyên gia đã chuyển sang tab Tiến độ
   }, [current])
 
   const qs = new URLSearchParams(window.location.hash.split('?')[1] || '')
@@ -290,6 +291,7 @@ export default function Workspace({ project, moduleId }) {
   const hasOps = isRennesProject(project) // mục 11 "Quản trị vận hành"
   const myOps = hasOps ? myOpen.filter(isOpsTask) : []
   if (myOps.length) todo.ops = { n: myOps.length, late: myOps.filter(isOverdue).length }
+  if (current === 'gl_experts') return null
   const isAllowedCurrent = current === 'home' || current === 'grades' || (current === 'ops' && hasOps) || (current === 'report' ? canAccessModule(me, 'report', project) : allowedModules.some((m) => m.id === current))
 
   return (
@@ -502,9 +504,8 @@ function recentAndDue(tasks) {
 function BoardTasks({ title, list, users, done }) {
   const { openTask } = useUI()
   return (
-    <div>
-      <div className="small faint" style={{ fontSize: 11, fontWeight: 700, marginBottom: 2 }}>{title} ({list.length})</div>
-      {list.length === 0 && <div className="small faint">Không có</div>}
+    <div className={cx('bt-col', !list.length && 'none')}>
+      <div className="small faint" style={{ fontSize: 11, fontWeight: 600 }}>{title} ({list.length})</div>
       <div style={{ maxHeight: 112, overflowY: 'auto' }}>
         {list.map((t) => {
           const who = (t.assigneeIds || []).map((i) => users.find((u) => u.id === i)).filter(Boolean)
@@ -601,7 +602,7 @@ export function ModuleBoard({ project }) {
 
                 {/* Dòng Tag phân rã trạng thái */}
                 {st.length > 0 && (
-                  <div className="row wrap" style={{ gap: 6, margin: '8px 0 12px' }}>
+                  <div className="row wrap" style={{ gap: 6, margin: '8px 0 0' }}>
                     {st.map(([k, v]) => {
                       const [toneCol, toneBg] = TONE[STATUS_TONE[k] || 'muted'] || ['#5d7275', '#eef3f3']
                       return (
@@ -627,14 +628,14 @@ export function ModuleBoard({ project }) {
                   </div>
                 )}
 
-                <div className="ws-highlights-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="ws-highlights-box">
                   <BoardTasks title="Đã xong · 5 ngày qua" list={done} users={state.users} done />
                   <BoardTasks title="Cần xong · 5 ngày tới" list={due} users={state.users} />
                 </div>
               </div>
 
               {/* Chân Thẻ: Công cụ nhanh (nếu có) + Nút Mở phân hệ */}
-              <div className="row between" style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
+              <div className="row between" style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
                 {customAction ? (
                   <button
                     type="button"
@@ -680,7 +681,7 @@ export function ModuleBoard({ project }) {
           <div className="card ws-card" style={{ cursor: 'default' }}>
             <div className="ws-card-main">
               <h3 style={{ fontSize: 15, margin: '0 0 10px' }}>Công việc khác</h3>
-              <div className="ws-highlights-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="ws-highlights-box">
                 <BoardTasks title="Đã xong · 5 ngày qua" list={others.done} users={state.users} done />
                 <BoardTasks title="Cần xong · 5 ngày tới" list={others.due} users={state.users} />
               </div>
@@ -3862,13 +3863,55 @@ function draftSteps(r) {
   if (r.steps?.length) return r.steps.map((x) => { const [k, ...rest] = String(x.text || '').split(':'); return { k: k.trim(), info: rest.join(':').trim() || '—', done: !!x.done } })
   return [['Bản thảo', true], ['Phản biện', r.status === 'Đang phản biện' || r.status === 'Bản hoàn thiện'], ['Bản hoàn thiện', r.status === 'Bản hoàn thiện']].map(([k, done]) => ({ k, done, info: done ? 'Đã có' : '—' }))
 }
+// Cùng một sản phẩm có nhiều phiên bản (Lần 1, bản bàn giao…): bỏ phần đuôi để gộp về một dòng
+const DRAFT_TAIL = /\s*\((?:bản bàn giao|Lần \d+)\)\s*$/i
+const draftName = (r) => String(r.docTitle || '').replace(DRAFT_TAIL, '')
+const draftKey = (r) => normalize(draftName(r)).replace(/^du thao /, '').replace(/dau tu mao hiem/g, 'dtmh')
+function draftProducts(rows) {
+  const map = new Map()
+  rows.forEach((r) => { const k = draftKey(r); map.set(k, [...(map.get(k) || []), r]) })
+  return [...map.entries()].map(([key, list]) => ({ key, versions: list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))) }))
+}
+function DraftProduct({ versions, onOpen }) {
+  const [open, setOpen] = useState(false)
+  const r = versions[0]
+  const steps = draftSteps(r)
+  const done = steps.filter((x) => x.done).length
+  const next = steps.find((x) => !x.done)
+  const name = draftName(r)
+  const sub = [r.versionCode && !name.includes(r.versionCode) && r.versionCode, versions.length > 1 && `${versions.length} phiên bản`].filter(Boolean).join(' · ')
+  return (
+    <div className={cx('draft-item', open && 'on')}>
+      <button type="button" className="draft-line" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="draft-name">{name}{sub && <small>{sub}</small>}</span>
+        <span className="draft-dots" aria-hidden="true">{steps.map((x, i) => <i key={i} className={cx(x.done && 'ok')} />)}</span>
+        <span className="draft-now">{next ? next.k : 'Hoàn tất'}<small>{done}/{steps.length} bước</small></span>
+        <L.ChevronDown size={16} className="draft-arrow" />
+      </button>
+      {open && versions.map((v) => (
+        <div key={v.id} className="draft-detail">
+          <div className="draft-detail-head">
+            <span>{[v.versionCode || v.docType, v.updatedAt && 'cập nhật ' + fmtDate(String(v.updatedAt).slice(0, 10))].filter(Boolean).join(' · ')}</span>
+            <button type="button" className="btn sm" onClick={() => onOpen(v)}><L.PencilLine size={14} />Mở hồ sơ</button>
+          </div>
+          <StepTrack steps={draftSteps(v)} />
+          {v.files?.length > 0 && (
+            <div className="draft-files">
+              {v.files.map((x, i) => <button key={i} type="button" className="wc-files wc-filelink" title={x.name} onClick={() => openFile(x).catch(() => alert('Không mở được file'))}><L.Paperclip size={13} /><span className="ellipsis">{x.name}</span></button>)}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
 function DraftPipeline({ rows, onOpen }) {
   if (!rows.length) return <div className="card"><Empty icon="BookOpenCheck" text="Chưa có bản thảo." /></div>
   const left = [...rows]
   const groups = DRAFT_GROUPS.map((g) => {
     const list = left.filter(g.match)
     list.forEach((r) => left.splice(left.indexOf(r), 1))
-    return { ...g, list }
+    return { ...g, list: draftProducts(list) }
   }).filter((g) => g.list.length)
   return (
     <div className="stack" style={{ gap: 14 }}>
@@ -3879,25 +3922,9 @@ function DraftPipeline({ rows, onOpen }) {
             <b>{g.title}</b>
             <span className="tl-count">{g.list.length} sản phẩm</span>
           </div>
-          {g.list.map((r) => {
-            const steps = draftSteps(r)
-            return (
-              <div key={r.id} className="exam-course">
-                <div className="exam-course-name">{r.docTitle}</div>
-                <div className="exam-row draft-row" onClick={() => onOpen(r)}>
-                  <div className="tl-info">
-                    <b>{r.versionCode || r.docType}</b>
-                    <div className="small muted">{[r.updatedAt && 'Cập nhật ' + fmtDate(String(r.updatedAt).slice(0, 10)), r.files?.length && r.files.length + ' file'].filter(Boolean).join(' · ')}</div>
-                    {r.status && <div className="small faint">{r.status}</div>}
-                  </div>
-                  <StepTrack steps={steps} />
-                </div>
-              </div>
-            )
-          })}
+          {g.list.map((p) => <DraftProduct key={p.key} versions={p.versions} onOpen={onOpen} />)}
         </div>
       ))}
-      <div className="small faint" style={{ padding: '0 2px' }}>Bấm một dòng để xem file và cập nhật các bước.</div>
     </div>
   )
 }

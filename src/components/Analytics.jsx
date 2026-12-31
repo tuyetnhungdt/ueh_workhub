@@ -123,7 +123,7 @@ export function CreatedCompleted({ tasks, weeks = 8 }) {
       <div className="bars">
         <div className="bars-y">{[4, 3, 2, 1, 0].map((i) => <span key={i}>{(nice / 4) * i}</span>)}</div>
         <div className="bars-plot">
-          {[1, 2, 3, 4].map((i) => <div key={i} className="gl" style={{ bottom: `${i * 25}%` }} />)}
+          {[1, 2, 3, 4].map((i) => <div key={i} className="gl" style={{ bottom: `calc(20px + (100% - 20px) * ${i / 4})` }} />)}
           {keys.map((k, i) => (
             <div key={k} className="bar-g" title={`Tuần ${fmtShort(k)}: tạo ${created[i]}, hoàn thành ${done[i]}`}>
               <div className="bar-pair">
