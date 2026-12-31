@@ -68,6 +68,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .tabs { flex-wrap: wrap; overflow-x: visible; gap: 0; }
   .row.wrap > .tabs, .row > .tabs.grow { flex: 1 1 100%; }
   .tab { padding: 8px 10px; font-size: 13px; }
+  .pj-stage { flex: 1 1 100%; margin: 0; padding: 8px 0; border-left: 0; justify-content: center; }
   .filterbar > * { flex: 1 1 46%; min-width: 0; }
   .filterbar .search.sm, .filterbar .seg { flex-basis: 100%; }
   .filterbar .select.sm { width: 100% !important; }

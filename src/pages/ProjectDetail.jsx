@@ -13,6 +13,7 @@ import WorkflowsView from '../components/WorkflowsView.jsx'
 import CurriculumView from '../components/CurriculumView.jsx'
 import ChecklistReconciliation from '../components/ChecklistReconciliation.jsx'
 import { JoinCodeCard } from '../components/JoinProject.jsx'
+import ProjectStage from '../components/ProjectStage.jsx'
 import ProjectWorkflow from './ProjectWorkflow.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import { MODULE } from '../modules/schema.js'
@@ -113,6 +114,7 @@ export default function ProjectDetail({ id, tab, sub }) {
             <Icon name={t.icon} size={16} />{t.label}
           </button>
         ))}
+        <ProjectStage project={p} canEdit={isMgr} />
       </div>
 
       {!visibleTabs.some((t) => t.id === activeTab) ? (

@@ -570,9 +570,9 @@ export function StoreProvider({ children }) {
         ])
         return id
       },
-      updateProject(id, patch) {
+      updateProject(id, patch, note = 'cập nhật thông tin dự án') {
         const p = S().projects.find((x) => x.id === id)
-        dispatch([{ op: 'put', kind: 'projects', data: { ...p, ...patch } }, act(id, null, `cập nhật thông tin dự án`)])
+        dispatch([{ op: 'put', kind: 'projects', data: { ...p, ...patch } }, act(id, null, note)])
       },
 
       /* ---------- Resend Email Dispatch & Milestone Reminders ---------- */
