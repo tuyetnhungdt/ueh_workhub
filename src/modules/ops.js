@@ -2,6 +2,8 @@
 // p1 / p3 là mã trên bản chạy local; p_rennes / p_gialai là mã trên bản thật (Supabase). Luôn dùng hai hàm này, không so mã trực tiếp.
 export const isRennesProject = (p) => p?.id === 'p1' || p?.id === 'p_rennes'
 export const isGiaLaiProject = (p) => p?.id === 'p3' || p?.id === 'p_gialai' || !!p?.code?.includes('QDTMH')
+// Dự án tư vấn (Gia Lai, XSKT Cần Thơ): cùng kiểu Soạn thảo, Lịch, Nhóm chuyên gia, Hộp thư chỉ Zalo.
+export const isConsultingProject = (p) => isGiaLaiProject(p) || p?.id === 'p_xskt_cantho'
 export const rennesProjectId = (projects = []) => (projects.find(isRennesProject) || projects[0])?.id || null
 
 // Danh sách đưa sẵn vào mục 11 (đã duyệt 11/12/2026). Nhận theo mã nên dữ liệu đang có trên web không phải nhập lại;

@@ -7,7 +7,7 @@ import { useUI } from '../App.jsx'
 import { useToast } from '../components/ui.jsx'
 import { getProjectConfiguredModules } from './moduleCatalog.js'
 import { canAccessModule } from '../data/rbac.js'
-import { isRennesProject, isGiaLaiProject } from './ops.js'
+import { isRennesProject, isConsultingProject } from './ops.js'
 import { STATUS, normalize, taskTitle, fmtDate, addDays, todayStr } from '../lib/utils.js'
 
 // số từ (≥ 3 ký tự) trong tên việc cũng xuất hiện trong tin → gợi ý việc liên quan
@@ -36,7 +36,7 @@ export default function ZaloApply({ project, item, onDone }) {
   const seen = new Set()
   const areas = [
     ...mods.filter((m) => !seen.has(m.cat) && seen.add(m.cat)).map((m) => ({ key: m.cat, no: (project.categories || []).find((x) => x.id === m.cat)?.no || '', name: m.name, cat: m.cat })),
-    ...(canAccessModule(me, 'report', project) && !isGiaLaiProject(project) ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
+    ...(canAccessModule(me, 'report', project) && !isConsultingProject(project) ? [{ key: 'c10', no: '10', name: 'Báo cáo tổng hợp', cat: 'c10' }] : []),
     ...(isRennesProject(project) ? [{ key: 'ops', no: '11', name: 'Quản trị vận hành', cat: 'c01', ops: true }] : []),
   ]
   const [assignee, setAssignee] = useState(ai?.assigneeId || '')

@@ -11,7 +11,7 @@ import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, 
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import MyTasks from '../pages/MyTasks.jsx'
 import OpsView from './OpsView.jsx'
-import { isRennesProject, isGiaLaiProject, isOpsTask, worksOfDoc } from './ops.js'
+import { isRennesProject, isGiaLaiProject, isConsultingProject, isOpsTask, worksOfDoc } from './ops.js'
 import DocComments from '../components/DocComments.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
@@ -324,7 +324,7 @@ export default function Workspace({ project, moduleId }) {
             </button>
           )
         })}
-        {canAccessModule(me, 'report', project) && !isGiaLaiProject(project) && (
+        {canAccessModule(me, 'report', project) && !isConsultingProject(project) && (
           <button className={cx('ws-link', current === 'report' && 'on')} onClick={() => nav('report')}>
             <span className="ws-no">10</span><L.FileBarChart size={16} /><span className="grow">Báo cáo tổng hợp</span><Badge id="report" />
           </button>
@@ -1462,9 +1462,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   const toast = useToast()
   const isMgr = projectRole(project, me) === 'manager'
   const users = (project.members || []).map((x) => state.users.find((u) => u.id === x.userId)).filter(Boolean)
-  const glExtra = isGiaLaiProject(project) ? GL_VIEWS[m.id] || null : null
+  const glExtra = isConsultingProject(project) ? GL_VIEWS[m.id] || null : null
   const views = m.views ? (glExtra ? [...glExtra, ...Object.keys(m.views)] : Object.keys(m.views)) : null
-  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'expenses' ? ['Khoản chi', 'Thống kê'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? (project.id === 'p_gialai' ? ['Tin từ Zalo'] : Object.keys(MAIL_BOXES)) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
+  const specials = glExtra && !m.views ? glExtra : m.special === 'sessions' ? ['Timeline học phần', 'Lịch tháng', 'Kiểm tra trùng lịch', 'Tối ưu ghép lớp', 'Khung đào tạo FBDPF1'] : m.id === 'expenses' ? ['Khoản chi', 'Thống kê'] : m.id === 'exams' ? ['Tiến độ khảo thí', 'Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'inbox' ? (isConsultingProject(project) ? ['Tin từ Zalo'] : Object.keys(MAIL_BOXES)) : m.special === 'grades' ? ['Xét bằng Rennes', 'Điểm học phần Rennes', 'Quy đổi điểm & Tín chỉ'] : m.special === 'trips' ? ['Thẻ chuyến', 'Hồ sơ giấy tờ', 'Lịch theo khóa', 'Tối ưu ghép lớp'] : null
   const [view, setView] = useState((initialView && (views || specials || []).includes(initialView) && initialView) || views?.[0] || specials?.[0] || (m.special === 'trips' ? 'Thẻ chuyến' : 'Bảng'))
   const [tripAddModal, setTripAddModal] = useState(false)
   const [q, setQ] = useState('')
@@ -1481,7 +1481,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   // Hỗ trợ hiển thị và quản lý điểm học phần Rennes ngay trong mục 04 Khảo thí & điểm
   const isGradesTab = (m.id === 'exams' || m.id === 'grades') && (view === 'Xét bằng Rennes' || view === 'Điểm học phần Rennes')
   const gradeItems = useMemo(() => store.state.items.filter((x) => x.projectId === project.id && x.module === 'grades'), [store.state.items, project.id])
-  const zaloOnly = m.id === 'tickets' && isGiaLaiProject(project) // Hộp thư Gia Lai: chỉ tin từ Zalo, không nhập email
+  const zaloOnly = m.id === 'tickets' && isConsultingProject(project) // Hộp thư dự án tư vấn: chỉ tin từ Zalo, không nhập email
   const activeM = isGradesTab ? MODULE['grades'] : zaloOnly ? { ...m, item: 'tin Zalo' } : m
   const activeItems = isGradesTab ? gradeItems : items
   const cols = (views ? activeM.views?.[view] || columnsOf(activeM) : columnsOf(activeM)).map((k) => fieldOf(activeM, k)).filter(Boolean)
@@ -1916,7 +1916,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
       {/* Chi phí: quỹ Đề án và bảng quyết toán theo đoàn nằm chung một trang, ẩn khi đang tìm / lọc */}
       {m.id === 'expenses' && view !== 'Thống kê' && !q.trim() && !pendingOnly && activeFilterCount === 0 && (
         <>
-          <ThuChiView />
+          {isRennesProject(project) && <ThuChiView />}
           {viewLayout === 'table' && <div style={{ marginBottom: 16 }}><ExpensesByTrip project={project} items={store.state.items.filter((x) => x.projectId === project.id)} onOpenExpense={setEdit} /></div>}
         </>
       )}
@@ -3851,10 +3851,10 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
   )
 }
 
-/* ---------- Soạn thảo (dự án Gia Lai): quy trình từng sản phẩm, cùng kiểu Tiến độ khảo thí ----------
+/* ---------- Soạn thảo (dự án tư vấn): quy trình từng sản phẩm, cùng kiểu Tiến độ khảo thí ----------
    Các bước lấy từ ô "Quy trình biên soạn" của hồ sơ, mỗi dòng ghi "Tên bước: thông tin". */
 const DRAFT_GROUPS = [
-  { title: 'Đề án & Điều lệ Quỹ', Icon: L.Scale, match: (r) => /Đề án|Điều lệ|Đề cương/.test(r.docType || '') },
+  { title: 'Đề án & Điều lệ', Icon: L.Scale, match: (r) => /Đề án|Điều lệ|Quy chế|Đề cương/.test(r.docType || '') },
   { title: 'Góp ý & giải trình', Icon: L.MessageSquare, match: (r) => /góp ý/i.test(r.docType || '') },
   { title: 'Tài liệu hội thảo', Icon: L.Presentation, match: () => true },
 ]
