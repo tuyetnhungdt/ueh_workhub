@@ -431,6 +431,15 @@
 .ws-item-card:hover {
   box-shadow: 0 10px 24px rgba(1,47,52,.1);
 }
+/* Văn bản & hồ sơ: thẻ gọn, tối đa 3 thẻ mỗi hàng */
+.ws-card-view.docs { gap: 14px; }
+.ws-card-view.docs .ws-item-grid { grid-template-columns: repeat(auto-fill, minmax(max(230px, 31%), 1fr)); gap: 10px; }
+.ws-card-view.docs .tl-group { margin-bottom: 10px; }
+.doc-card { gap: 3px; padding: 9px 12px 10px; border-top-width: 2px; }
+.doc-card .wc-head .wc-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.doc-card .wc-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.doc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.doc-foot .badge { font-size: 11px; padding: 1px 7px; }
 /* Khối dùng chung theo bố cục thẻ Đoàn công tác */
 .wc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .wc-head > div:first-child { min-width: 0; }

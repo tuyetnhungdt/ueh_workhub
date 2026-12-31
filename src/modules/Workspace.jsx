@@ -900,71 +900,25 @@ function ExpenseCard({ r, isDone, onOpen }) {
   )
 }
 
-function DocCard({ r, isDone, onOpen }) {
-  const unresolvedComments = (r.docComments || []).filter((c) => !c.resolved).length
-  const signerCount = r.signers?.length || 0
-  const doneSigners = r.signers ? r.signers.filter((s) => s.done).length : 0
-  const fileCount = r.files?.length || 0
+// Thẻ văn bản gọn: tên, ngày và số hiệu, cơ quan. File, góp ý, chữ ký xem khi bấm mở.
+function DocCard({ r, isDone, onOpen, hideType }) {
+  const openComments = (r.docComments || []).filter((c) => !c.resolved).length
+  const signers = r.signers || []
   const { state } = useStore()
-  const { openTask } = useUI()
-  const works = worksOfDoc(state.tasks, r)
-  const work = works[0]
-
+  const work = worksOfDoc(state.tasks, r)[0]
+  const title = r.title || 'Văn bản chưa đặt tên'
+  // tên văn bản đã có tên cơ quan thì không lặp lại
+  const partner = r.partner && !normalize(title).includes(normalize(r.partner.replace(/\s+(tỉnh|thành phố|TP\.?)\s.*$/i, ''))) ? r.partner : ''
+  const notes = [signers.length > 0 && `Ký ${signers.filter((x) => x.done).length}/${signers.length}`, openComments > 0 && `${openComments} góp ý`].filter(Boolean).join(' · ')
   return (
-    <div className={cx('ws-item-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết / phê duyệt văn bản">
+    <div className={cx('ws-item-card doc-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết và file">
       <div className="wc-head">
-        {work ? <StatusCircle status={work.status} size={20} title={STATUS[work.status].label} /> : <CardStatus mid={'docs'} r={r} isDone={isDone} />}
-        <div className="grow" style={{ minWidth: 0 }}>
-          <b className="wc-title">{r.title || 'Văn bản chưa đặt tên'}</b>
-          <div className="wc-sub">{[r.docType, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
-        </div>
-        {r.status ? <Pill v={r.status} /> : null}
+        <b className="wc-title" title={title}>{title}</b>
+        {work && <StatusCircle status={work.status} size={16} title={STATUS[work.status].label} />}
       </div>
-
-      {r.number && (
-        <div className="wc-line" title="Số / ký hiệu văn bản">
-          <L.Hash size={16} color="var(--teal-700)" />
-          <div className="grow"><b style={{ fontFamily: 'monospace' }}>{r.number}</b></div>
-        </div>
-      )}
-      {r.partner && (
-        <div className="wc-line" title={'Đối tác / cơ quan liên quan: ' + r.partner}>
-          <L.Building2 size={16} color="var(--orange-600)" />
-          <div className="grow">{r.partner}</div>
-        </div>
-      )}
-
-      {(signerCount > 0 || unresolvedComments > 0) && (
-        <div className="wc-kv">
-          <span>Trình ký <b>{signerCount ? `${doneSigners}/${signerCount}` : '—'}</b></span>
-          <span>Góp ý mở <b style={unresolvedComments ? { color: '#b45309' } : undefined}>{unresolvedComments}</b></span>
-        </div>
-      )}
-
-      {signerCount > 0 && (
-        <div className="wc-row">
-          <span className="muted">Chữ ký:</span>
-          <span className="check-bar" style={{ width: 64 }}>
-            <i style={{ width: `${(doneSigners / signerCount) * 100}%`, background: doneSigners === signerCount ? '#1e8a4c' : 'var(--teal-600)' }} />
-          </span>
-        </div>
-      )}
-
-      <div className="wc-foot">
-        {unresolvedComments > 0
-          ? <span className="badge" style={{ color: '#b45309', background: '#fff4e0' }}><L.MessageSquare size={12} />{unresolvedComments} góp ý</span>
-          : <span />}
-        {fileCount > 0 && (
-          <span style={{ display: 'inline-flex', gap: 10 }}>
-            {r.files.slice(0, 3).map((x, i) => (
-              <button key={i} type="button" className="wc-files wc-filelink" title={x.name} onClick={(e) => { e.stopPropagation(); openFile(x).catch(() => alert('Không mở được file')) }}>
-                <L.Paperclip size={13} />{/\.pdf$/i.test(x.name) ? 'PDF' : (x.name.split('.').pop() || 'file').toUpperCase()}
-              </button>
-            ))}
-            {fileCount > 3 && <span className="wc-files">+{fileCount - 3}</span>}
-          </span>
-        )}
-      </div>
+      <div className="wc-sub">{[!hideType && r.docType, r.date && fmtDate(r.date), r.number].filter(Boolean).join(' · ') || '—'}</div>
+      {partner && <div className="wc-sub ellipsis" title={partner}>{partner}</div>}
+      {(r.status || notes) && <div className="doc-foot">{r.status && <Pill v={r.status} />}{notes && <span>{notes}</span>}</div>}
     </div>
   )
 }
@@ -1313,22 +1267,17 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
   if (m.id === 'docs' && rows[0]?.projectId === 'p_gialai') {
     const by = (a, b) => (b.date || '').localeCompare(a.date || '')
     const groups = [
-      { title: 'Công văn đến', icon: <L.Inbox size={18} color="var(--orange-600)" />, list: rows.filter((r) => r.docType === 'Công văn đến') },
-      { title: 'Công văn đi', icon: <L.Send size={18} color="var(--teal-700)" />, list: rows.filter((r) => r.docType === 'Công văn đi') },
-      { title: 'Quyết định & hồ sơ khác', icon: <L.FileText size={18} color="var(--muted)" />, list: rows.filter((r) => r.docType !== 'Công văn đến' && r.docType !== 'Công văn đi') },
+      { title: 'Công văn đến', icon: <L.Inbox size={16} color="var(--orange-600)" />, list: rows.filter((r) => r.docType === 'Công văn đến') },
+      { title: 'Công văn đi', icon: <L.Send size={16} color="var(--teal-700)" />, list: rows.filter((r) => r.docType === 'Công văn đi') },
+      { title: 'Quyết định & hồ sơ khác', icon: <L.FileText size={16} color="var(--muted)" />, list: rows.filter((r) => r.docType !== 'Công văn đến' && r.docType !== 'Công văn đi') },
     ]
     return (
-      <div className="ws-card-view">
+      <div className="ws-card-view docs">
         {groups.filter((g) => g.list.length).map((g) => (
-          <div key={g.title} className="ws-card-group">
-            <div className="ws-card-group-head">
-              <div className="ws-card-group-title">
-                <div className="grp-icon">{g.icon}</div>
-                <div><b>{g.title}</b><span className="sub">{g.list.length} văn bản</span></div>
-              </div>
-            </div>
+          <div key={g.title}>
+            <div className="tl-group">{g.icon}<b>{g.title}</b><span className="tl-count">{g.list.length} văn bản</span></div>
             <div className="ws-item-grid">
-              {[...g.list].sort(by).map((r) => <DocCard key={r.id} r={r} isDone={false} onOpen={onOpen} />)}
+              {[...g.list].sort(by).map((r) => <DocCard key={r.id} r={r} isDone={false} onOpen={onOpen} hideType={/^Công văn/.test(g.title)} />)}
             </div>
           </div>
         ))}
@@ -1358,7 +1307,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
   }
 
   return (
-    <div className="ws-card-view">
+    <div className={cx('ws-card-view', ['docs', 'gl_docs'].includes(m.id) && 'docs')}>
       {/* Cần xử lý hiện lên đầu */}
       {pendingList.length > 0 && (
         <div style={{ marginBottom: doneList.length + unknownList.length > 0 ? 22 : 0 }}>
