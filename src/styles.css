@@ -173,7 +173,9 @@ h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; }
 .tab .n { background: #e8eff0; font-size: 11px; padding: 1px 7px; border-radius: 99px; color: var(--muted); }
 .tab.active .n { background: var(--orange-100); color: var(--orange-700); }
 /* Trạng thái dự án: 3 chấm nối nhau, đứng sau tab Hoạt động */
-.pj-stage { display: flex; align-self: center; flex: none; margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--border); }
+/* cửa sổ hẹp: thanh tự xuống hàng thay vì bị khuất sau thanh cuộn ngang */
+.tabs:has(.pj-stage) { flex-wrap: wrap; overflow: visible; }
+.pj-stage { display: flex; align-self: center; flex: none; margin-left: 14px; padding: 4px 0; }
 .pj-stage-step { position: relative; width: 92px; padding: 2px 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .pj-stage-step:disabled { cursor: default; }
 .pj-stage-step + .pj-stage-step::before { content: ''; position: absolute; top: 9px; left: calc(-50% + 11px); right: calc(50% + 11px); height: 2px; background: var(--border); }
