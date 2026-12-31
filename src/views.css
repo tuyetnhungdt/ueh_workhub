@@ -689,7 +689,14 @@ i.lg { display: inline-block; width: 11px; height: 11px; border-radius: 3px; }
 .act-diff s { color: #9aa6a9; text-decoration: line-through; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .act-diff b { color: var(--text); font-weight: 600; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.ov-grid.two { grid-template-columns: 1.4fr 1fr; }
+/* hai ô biểu đồ bằng nhau, chiều cao vừa với biểu đồ tròn */
+.ov-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ov-grid.two .bars { height: 124px; }
+.ov-grid.two .donut-wrap { justify-content: center; gap: 32px; min-height: 150px; }
+.ov-grid.two .donut { width: 150px; height: 150px; }
+.ov-grid.two .donut > div { width: 104px; height: 104px; }
+.ov-grid.two .legend { flex: 0 1 230px; }
+@media (max-width: 600px) { .ov-grid.two .donut-wrap { gap: 18px; } .ov-grid.two .donut { width: 124px; height: 124px; } .ov-grid.two .donut > div { width: 86px; height: 86px; } }
 @media (max-width: 1100px) { .ov-grid.two { grid-template-columns: minmax(0, 1fr); } }
 /* nhật ký: mỗi người 1 thẻ, 2 thẻ trên 1 hàng; giờ nằm ngay đầu dòng nội dung */
 .act-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
