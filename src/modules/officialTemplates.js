@@ -266,8 +266,8 @@ const BASIS_VI = [
 ].join('\n')
 const BASIS_EN = [
   'Pursuant to Plan No. 2277/KH-ĐHKT-NCPTGKTC dated October 07th, 2025 of the Director of the University of Economics Ho Chi Minh City on the implementation of the Proposal on policies to promote the development of international joint training programs for the period 2026 - 2030;',
-  'Pursuant to Decision No. 510/QĐ-ĐHKT-NCPTGKTC dated February 25th, 2026 of the Director of the University of Economics Ho Chi Minh City approving the implementation of the International Dual-Degree Bachelor\'s Program in Finance - Banking between the School of Finance, College of Business, University of Economics Ho Chi Minh City, and the University of Rennes, French Republic;',
-  'Pursuant to Report No. 125/TTr-KD-TC dated April 17th, 2026 of the School of Finance regarding the approval of the policy for implementation plan and collection of additional tuition fees for Cohort 50 and 51 students registered in the International Dual Degree Bachelor\'s Program in Finance - Banking between the School of Finance, College of Business, University of Economics Ho Chi Minh City and the University of Rennes, French Republic;',
+  'Pursuant to Decision No. 510/QĐ-ĐHKT-NCPTGKTC dated February 25th, 2026 of the Director of the University of Economics Ho Chi Minh City approving the implementation of the International Double Degree Bachelor\'s Program in Finance - Banking between the School of Finance, College of Business, University of Economics Ho Chi Minh City, and the University of Rennes, French Republic;',
+  'Pursuant to Report No. 125/TTr-KD-TC dated April 17th, 2026 of the School of Finance regarding the approval of the policy for implementation plan and collection of additional tuition fees for Cohort 50 and 51 students registered in the International Double Degree Bachelor\'s Program in Finance - Banking between the School of Finance, College of Business, University of Economics Ho Chi Minh City and the University of Rennes, French Republic;',
 ].join('\n')
 
 export const payLine = (r) => {
