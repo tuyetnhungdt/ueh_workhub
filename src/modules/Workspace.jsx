@@ -1064,6 +1064,12 @@ function ExamCard({ r, isDone, onOpen }) {
         <L.UserCheck size={16} color="var(--orange-600)" />
         <div className="grow"><b title={r.proctor ? 'Cán bộ coi thi: ' + r.proctor : undefined}>{r.proctor || 'Chưa phân công coi thi'}</b></div>
       </div>
+      {r.violations && (
+        <div className="wc-line">
+          <L.TriangleAlert size={16} color="var(--orange-600)" />
+          <div className="grow"><b title={r.violations}>Có sinh viên vi phạm quy chế thi</b></div>
+        </div>
+      )}
 
       <div className="wc-foot">
         <span className="small muted">Đề thi</span>
@@ -3828,6 +3834,7 @@ function ExamPipeline({ rows, onOpen, sel, setSel }) {
                           <b>{r.examType || 'Kỳ thi'}</b>
                           <div className="small muted">{r.date ? fmtDate(r.date) + (r.start ? ' ' + r.start : '') : 'Chưa có ngày thi'}</div>
                           {r.status && <div className="small faint">{r.status}</div>}
+                          {r.violations && <div className="small" style={{ color: 'var(--orange-600)' }} title={r.violations}>Có sinh viên vi phạm</div>}
                         </div>
                         <StepTrack steps={stage(r).map((x, n) => ({ ...x, late: n === 3 && waitLong }))} />
                       </div>

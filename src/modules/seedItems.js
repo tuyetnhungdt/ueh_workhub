@@ -1,5 +1,6 @@
 // Dữ liệu bàn làm việc dự án Song bằng UEH – Rennes — CHỈ dữ liệu thật từ thư mục hồ sơ "Rennes".
 // Không có sinh viên, điểm, khảo thí, học phí… mẫu: các bảng đó để trống cho tới khi nhập dữ liệu thật.
+import { NEW_ITEMS, applyUpdates } from '../data/update202612.js'
 import { LECTURERS_ALL, LEGAL_DOSSIER } from '../data/rennesData.js'
 import { REAL_SESSIONS, REAL_TRIPS, REAL_EXPENSES, REAL_EXAMS, REAL_LECTURER_EXTRA } from '../data/rennesReal.js'
 
@@ -247,6 +248,10 @@ export function buildItems(pid = 'p1') {
     files: [rf('d0e62e0f-9e05-4b1c-ad3d-b43313465995_26C1ADM535019162.xlsx', XLSX, '2026-12-12T00:00:00.000Z')],
     note: '23 sinh viên K52, lớp DH52FBDPS1 (MSSV, họ tên, ngày sinh, nơi sinh, email trường).',
   }, 'u3')
+
+  /* ---- 8. Cập nhật cuối tháng 12/2026 (Zalo nhóm + khoa cung cấp) ---- */
+  applyUpdates(out)
+  NEW_ITEMS.forEach(([module, id, r, by]) => push(module, { ...r, id }, by))
 
   return out
 }

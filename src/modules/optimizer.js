@@ -1,3 +1,4 @@
+import { CLASS_HOURS } from '../data/update202612.js'
 import { todayStr } from '../lib/utils.js'
 /* =====================================================================
    TỐI ƯU GHÉP LỚP CHO ĐOÀN GV RENNES (03 Lịch giảng ↔ 06 Hoạt động giảng dạy ↔ 08 Chi phí)
@@ -242,7 +243,7 @@ export function applySuggestion(sg) {
   if (sg.type !== 'combine') {
     for (let d = 0; d < 6; d++) {
       const date = addDays(sg.wk.from, d)
-      ;[['07:10', '10:40'], ['12:45', '16:15']].forEach(([start, end], k) => sessions.push({
+      ;CLASS_HOURS.forEach(([start, end], k) => sessions.push({
         course: n.course, courseCode: n.code || '', lecturer: t.lecturer, side: 'Rennes', className: u.className, teachingGroup: u.group,
         date, start, end, room: '', mode: 'Trực tiếp', status: 'Dự kiến', uehConfirmed: 'Chưa xác nhận', rennesConfirmed: 'Chưa xác nhận',
         scheduleVersion: 'Đề xuất ghép đoàn', note: `Buổi ${d * 2 + k + 1} · ghép vào đoàn ${t.lecturer} (${fmtD(t.teachFrom)}–${fmtD(t.teachTo)}) để tiết kiệm vé`,
@@ -294,7 +295,7 @@ export function sessionsFromTrip(t) {
   for (let d = t.teachFrom; d <= t.teachTo; d = addDays(d, 1)) {
     const wd = new Date(d + 'T00:00:00Z').getUTCDay()
     if (wd === 0) continue
-    ;[['07:10', '10:40'], ['12:45', '16:15']].forEach(([start, end]) => out.push({
+    ;CLASS_HOURS.forEach(([start, end]) => out.push({
       course: t.course, lecturer: t.lecturer, side: 'Rennes', className: t.className || u.className, teachingGroup: u.group, date: d, start, end,
       room: '', mode: 'Trực tiếp', status: 'Dự kiến', uehConfirmed: 'Chưa xác nhận', rennesConfirmed: 'Chưa xác nhận', scheduleVersion: 'Tạo từ đoàn công tác', note: `Tạo từ đoàn ${t.lecturer}`,
     }))

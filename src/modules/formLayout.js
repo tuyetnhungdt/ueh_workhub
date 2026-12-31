@@ -11,7 +11,7 @@ export const FORM_SECTIONS = {
     ['Đề thi & phòng thi', ['paperStatus', 'paperCopies', ROW_BREAK, 'roomStatus'], 5],
     ['Chấm thi (Rennes)', ['grader', 'sendMethod', 'scriptsSentAt', 'scriptsCount', 'gradesReceivedAt'], 7],
     ['Duyệt & công bố điểm', ['councilStatus', 'councilDate', 'publishedAt'], 5],
-    ['Tiến độ, file & ghi chú', ['steps', 'files', 'note']],
+    ['Tiến độ, file & ghi chú', ['steps', 'files', 'violations', 'note']],
   ],
   lecturers: [
     ['Thông tin giảng viên', ['fullName', 'side', 'academicTitle', 'dob', 'email', 'phone', 'specialization']],
@@ -36,7 +36,7 @@ export const FORM_SECTIONS = {
     ['Học phí', ['tuitionStatus', 'tuitionAmount', 'tuitionPaid', 'tuitionNote']],
     ['Tài khoản Rennes', ['rennesId', 'rennesEmail', 'lmsAccount', 'accountStatus', 'accountDate']],
     ['Xét chuyển giai đoạn 2', ['englishLevel', 'b2Status', 'rennesForm', 'phase2']],
-    ['Ghi chú', ['note']],
+    ['Vi phạm & ghi chú', ['violations', 'note']],
   ],
   sessions: [
     ['Học phần & giảng viên', ['course', 'courseCode', 'lecturer', 'side', 'className', 'teachingGroup']],

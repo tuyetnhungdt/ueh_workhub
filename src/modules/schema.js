@@ -137,7 +137,7 @@ export const MODULES = [
     desc: 'Hồ sơ SV các khóa, đăng ký song bằng, tình trạng học tập, học phí và tài khoản Rennes.',
     title: 'fullName', status: 'academicStatus',
     views: {
-      'Hồ sơ': ['studentId', 'fullName', 'dob', 'birthPlace', 'email', 'phone', 'className', 'cohort', 'yearLevel', 'dualDegree', 'academicStatus'],
+      'Hồ sơ': ['studentId', 'fullName', 'dob', 'birthPlace', 'email', 'phone', 'className', 'cohort', 'yearLevel', 'dualDegree', 'academicStatus', 'violations'],
       'Học phí': ['studentId', 'fullName', 'className', 'cohort', 'tuitionStatus', 'tuitionAmount', 'tuitionPaid', 'tuitionNote'],
       'Tài khoản Rennes': ['studentId', 'fullName', 'email', 'rennesId', 'rennesEmail', 'lmsAccount', 'accountStatus', 'accountDate'],
       'Xét giai đoạn 2': ['studentId', 'fullName', 'cohort', 'credits', 'englishLevel', 'b2Status', 'rennesForm', 'accountStatus', 'phase2'],
@@ -168,6 +168,7 @@ export const MODULES = [
       { k: 'englishLevel', label: 'Ngoại ngữ (IELTS/TOEIC/B2…)', type: 'text', ph: 'VD: IELTS 6.0 / B2' },
       { k: 'b2Status', label: 'Chuẩn ngoại ngữ B2', type: 'select', options: S('Đạt B2', 'Chưa đạt', 'Chưa nộp chứng chỉ') },
       { k: 'rennesForm', label: 'Form đăng ký Rennes', type: 'select', options: S('Chưa nộp', 'Đã nộp – chưa đối soát', 'Khớp dữ liệu UEH', 'Sai lệch – cần sửa') },
+      { k: 'violations', label: 'Vi phạm quy chế thi', type: 'long', ph: 'Ngày, học phần, lỗi, hình thức xử lý' },
       { k: 'phase2', label: 'Xét chuyển giai đoạn 2', type: 'select', options: S('Đủ điều kiện', 'Chưa đủ điều kiện', 'Chờ xét') },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
@@ -230,6 +231,7 @@ export const MODULES = [
       { k: 'councilStatus', label: 'Hội đồng Khảo thí', type: 'select', options: S('Chưa họp', 'Đã duyệt', 'Yêu cầu chấm lại') },
       { k: 'councilDate', label: 'Ngày HĐ Khảo thí duyệt', type: 'date' },
       { k: 'publishedAt', label: 'Ngày công bố điểm', type: 'date' },
+      { k: 'violations', label: 'Vi phạm quy chế thi', type: 'long', ph: 'Ngày, phòng, sinh viên, lỗi, hình thức xử lý' },
       { k: 'steps', label: 'Tiến độ khảo thí', type: 'checklist',
         // Phúc khảo / quy đổi điểm không phải tổ chức lại kỳ thi: bỏ các bước đề thi, phòng thi, tổ chức thi.
         defaults: (r) => {

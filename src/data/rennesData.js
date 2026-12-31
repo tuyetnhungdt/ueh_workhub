@@ -1864,7 +1864,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "Kinh tế vĩ mô",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Macroeconomics",
     "isRennes": true
   },
@@ -1934,7 +1934,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "Tiền tệ, NH & Thị trường Tài chính",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Money, Banking & Financial Markets",
     "isRennes": true
   },
@@ -1984,7 +1984,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "Tài chính quốc tế",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "International Finance",
     "isRennes": true
   },
@@ -1994,7 +1994,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "KTL chuỗi thời gian",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Econometrics of Time Series",
     "isRennes": true
   },
@@ -2054,7 +2054,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "Sản phẩm phái sinh",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Derivatives",
     "isRennes": true
   },
@@ -2064,7 +2064,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "KTL dữ liệu bảng",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Panel Data Econometrics",
     "isRennes": true
   },
@@ -2164,7 +2164,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "KTL tài chính & mô hình TC",
     "credits": "3",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "Financial Econometrics & Financial Modeling",
     "isRennes": true
   },
@@ -2184,7 +2184,7 @@ export const CURRICULUM_COURSES = [
     "typeVi": "UR Song Bằng",
     "nameVi": "Thực tập & Tốt nghiệp UR",
     "credits": "–",
-    "typeEn": "UR Dual Degree",
+    "typeEn": "UR Double Degree",
     "nameEn": "UR Internship & Graduation",
     "isRennes": true
   }
