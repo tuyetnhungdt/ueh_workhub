@@ -527,8 +527,6 @@ function BoardTasks({ title, list, users, done }) {
 export function ModuleBoard({ project }) {
   const { state, me } = useStore()
   const { go } = useUI()
-  const [docStudio, setDocStudio] = useState(null)
-  const [flightWorkflowOpen, setFlightWorkflowOpen] = useState(false)
   const [, setTick] = useState(0)
   useEffect(() => { const id = setInterval(() => setTick((n) => n + 1), 60000); return () => clearInterval(id) }, []) // qua ngày mới tự tính lại
   const items = state.items.filter((x) => x.projectId === project.id)
@@ -571,17 +569,8 @@ export function ModuleBoard({ project }) {
 
           const { done, due } = recentAndDue(tasks.filter((t) => moduleOfTask(t, allowedModules) === m.id))
 
-          // Nút công cụ nhanh
-          const customAction = m.id === 'docs' || m.id === 'gl_docs'
-            ? { label: 'Mẫu biểu Word/PDF', icon: 'FileSignature', onClick: () => setDocStudio({ template: 'missionOrder' }) }
-            : m.id === 'trips'
-            ? { label: 'Điều phối vé máy bay', icon: 'PlaneTakeoff', onClick: () => setFlightWorkflowOpen(true) }
-            : m.id === 'gl_trips'
-            ? { label: 'Vé máy bay Pleiku', icon: 'PlaneTakeoff', onClick: () => setFlightWorkflowOpen(true) }
-            : null
-
           return (
-            <div key={m.id} className="card ws-card" onClick={() => nav(m.id)}>
+            <div key={m.id} className="card ws-card" role="link" tabIndex={0} title={`Mở ${m.name}`} onClick={() => nav(m.id)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) nav(m.id) }}>
               <div className="ws-card-main">
                 {/* Header Thẻ: Icon vuông xanh Teal + Breadcrumb Mã/Danh mục + Tên phân hệ + Tổng số */}
                 <div className="row between" style={{ alignItems: 'flex-start', marginBottom: 10 }}>
@@ -633,47 +622,6 @@ export function ModuleBoard({ project }) {
                   <BoardTasks title="Cần xong · 5 ngày tới" list={due} users={state.users} />
                 </div>
               </div>
-
-              {/* Chân Thẻ: Công cụ nhanh (nếu có) + Nút Mở phân hệ */}
-              <div className="row between" style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border)', alignItems: 'center' }}>
-                {customAction ? (
-                  <button
-                    type="button"
-                    className="btn sm"
-                    style={{
-                      fontSize: 11,
-                      padding: '3px 8px',
-                      background: 'var(--teal-50)',
-                      color: 'var(--teal-800)',
-                      borderColor: 'var(--teal-200)',
-                      fontWeight: 600,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      customAction.onClick()
-                    }}
-                  >
-                    <Icon name={customAction.icon} size={13} />
-                    {customAction.label}
-                  </button>
-                ) : <div />}
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: 'var(--teal-700)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 3,
-                    marginLeft: 'auto',
-                  }}
-                >
-                  Mở phân hệ <L.ChevronRight size={14} />
-                </span>
-              </div>
             </div>
           )
         })}
@@ -689,8 +637,6 @@ export function ModuleBoard({ project }) {
           </div>
         )}
       </div>
-      {docStudio && <ErrorBoundary><DocTemplateStudio initialTemplate={docStudio.template} initialItem={docStudio.item} project={project} onClose={() => setDocStudio(null)} /></ErrorBoundary>}
-      {flightWorkflowOpen && <ErrorBoundary><FlightLogisticsWorkflow project={project} onClose={() => setFlightWorkflowOpen(false)} onOpenDocStudio={setDocStudio} /></ErrorBoundary>}
     </div>
   )
 }
