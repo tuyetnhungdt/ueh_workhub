@@ -431,15 +431,32 @@
 .ws-item-card:hover {
   box-shadow: 0 10px 24px rgba(1,47,52,.1);
 }
-/* Văn bản & hồ sơ: thẻ gọn, tối đa 3 thẻ mỗi hàng */
-.ws-card-view.docs { gap: 14px; }
-.ws-card-view.docs .ws-item-grid { grid-template-columns: repeat(auto-fill, minmax(max(230px, 31%), 1fr)); gap: 10px; }
-.ws-card-view.docs .tl-group { margin-bottom: 10px; }
-.doc-card { gap: 3px; padding: 9px 12px 10px; border-top-width: 2px; }
-.doc-card .wc-head .wc-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.doc-card .wc-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-.doc-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
-.doc-foot .badge { font-size: 11px; padding: 1px 7px; }
+/* Văn bản & hồ sơ: nhóm gập, mỗi văn bản một dòng */
+.dg-groups { overflow: hidden; container-type: inline-size; }
+.dg-group + .dg-group { border-top: 1px solid var(--border); }
+.dg-group-head, .dg-row { width: 100%; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.dg-group-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-size: 14px; font-weight: 600; }
+.dg-group-head:hover, .dg-row:hover { background: var(--teal-50); }
+.dg-group-head > svg { color: var(--teal-700); flex-shrink: 0; }
+.dg-group-head .grow { min-width: 0; }
+.dg-count { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.dg-group-head .dg-arrow { color: var(--muted); transition: transform .15s; }
+.dg-group.on .dg-arrow { transform: rotate(180deg); }
+.dg-list { padding: 0 0 8px; }
+.dg-row { display: flex; align-items: baseline; gap: 18px; padding: 7px 16px 7px 45px; font-size: 13px; line-height: 1.4; }
+.dg-name { flex: 1; min-width: 0; }
+.dg-no { width: 178px; flex-shrink: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.dg-date { width: 76px; flex-shrink: 0; font-size: 12.5px; color: var(--muted); }
+.dg-note { width: 104px; flex-shrink: 0; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.dg-note.todo { color: var(--orange-600); }
+.dg-group-head .dg-note { width: auto; white-space: nowrap; }
+@container (max-width: 620px) {
+  .dg-group-head { padding: 12px; gap: 10px; }
+  .dg-row { flex-wrap: wrap; gap: 0 12px; padding: 7px 12px 7px 39px; }
+  .dg-name { flex: 1 0 100%; }
+  .dg-no, .dg-date, .dg-note { width: auto; font-size: 12px; }
+  .dg-no:empty, .dg-date:empty, .dg-note:empty { display: none; }
+}
 /* Khối dùng chung theo bố cục thẻ Đoàn công tác */
 .wc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .wc-head > div:first-child { min-width: 0; }
@@ -657,3 +674,16 @@
 .btn.ws-act { width: 34px; height: 28px; min-height: 0; padding: 0; border-radius: 999px; justify-content: center; flex: none; }
 .ws-head .row .btn.ws-act { flex: none; }
 .btn.ws-act svg { width: 15px; height: 15px; }
+
+/* Link bản đang làm trên Google Drive */
+.ws-drive { margin-top: 4px; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; padding-top: 11px; color: var(--teal-700); text-decoration: none; }
+.ws-drive > svg:last-child { color: var(--muted); }
+.drive-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.drive-link { display: inline-flex; align-items: flex-start; gap: 5px; min-width: 0; max-width: 100%; font-size: 12.5px; line-height: 1.4; color: var(--teal-700); text-decoration: none; }
+.drive-link svg { flex-shrink: 0; margin-top: 2px; }
+.drive-link span { min-width: 0; overflow-wrap: anywhere; }
+.drive-link:hover span { text-decoration: underline; }
+.drive-input { display: flex; flex-direction: column; gap: 6px; }
+.drive-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px 5px 10px; border: 1px solid var(--border); border-radius: 10px; }
+.drive-add { display: flex; flex-wrap: wrap; gap: 6px; }
+.drive-add .input { flex: 1 1 180px; min-width: 0; }

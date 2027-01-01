@@ -7,11 +7,13 @@ import { canAccessModule, getRoleConfig, getUserProjectRole } from '../data/rbac
 import { getProjectConfiguredModules } from './moduleCatalog.js'
 import { useUI } from '../App.jsx'
 import { useToast, Avatar, AvatarStack, Icon, Modal, Empty, StatusCircle } from '../components/ui.jsx'
-import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, tripCalc, MOA, matchItem, prefsText, sameName, getLegalRank } from './schema.js'
+import { MODULES, MODULE, STATUS_TONE, columnsOf, fieldOf, valueOf, workTarget, tripCalc, MOA, matchItem, prefsText, sameName, getLegalRank, payerName, paidByPerson, expenseStatus, owesPayer } from './schema.js'
 import { DOC_TEMPLATES, openDoc } from './docs.js'
 import MyTasks from '../pages/MyTasks.jsx'
 import OpsView from './OpsView.jsx'
-import { isRennesProject, isGiaLaiProject, isConsultingProject, isOpsTask, worksOfDoc } from './ops.js'
+import { isRennesProject, isGiaLaiProject, isConsultingProject, isOpsTask } from './ops.js'
+import DocGroups from './DocGroups.jsx'
+import { DriveLinks, DriveInput, isHttpUrl } from './DriveLinks.jsx'
 import DocComments from '../components/DocComments.jsx'
 import { FormSection, FieldCell, FieldRows, packSectionRows, sectionRowWidth, validate, hintOf } from '../components/SmartForm.jsx'
 import { buildSections } from './formLayout.js'
@@ -248,6 +250,7 @@ function Cell({ m, f, r, users }) {
     case 'select': return f.k === 'yearLevel' || f.k === 'cohort' || f.k === 'docType' || f.k === 'topic' || f.k === 'category' || f.k === 'side' || f.k === 'mode' || f.k === 'examType' || f.k === 'gender' ? <span className="chip">{v}</span> : <Pill v={v} />
     case 'user': { const u = users.find((x) => x.id === v); return u ? <span className="row" style={{ gap: 6 }}><Avatar user={u} size={20} />{u.name.split(' ').slice(-1)}</span> : '—' }
     case 'file': return <span className="row small" style={{ gap: 4, color: 'var(--teal-700)' }}><L.Paperclip size={13} />{v.length}</span>
+    case 'links': return <span className="drive-links"><DriveLinks links={v} /></span>
     case 'email': return <a href={'mailto:' + v} onClick={(e) => e.stopPropagation()}>{v}</a>
     case 'long': return <span className="ellipsis" style={{ maxWidth: 260, display: 'inline-block' }}>{v}</span>
     default: return String(v)
@@ -335,6 +338,11 @@ export default function Workspace({ project, moduleId }) {
           <button className={cx('ws-link', current === 'ops' && 'on')} onClick={() => nav('ops')}>
             <span className="ws-no">11</span><L.ClipboardList size={16} /><span className="grow ellipsis">Quản trị vận hành</span><Badge id="ops" />
           </button>
+        )}
+        {isHttpUrl(project.driveUrl) && (
+          <a className="ws-link ws-drive" href={project.driveUrl} target="_blank" rel="noopener noreferrer" title="Mở thư mục làm việc của dự án trên Google Drive">
+            <L.FolderOpen size={16} /><span className="grow">Thư mục Drive</span><L.ExternalLink size={13} />
+          </a>
         )}
       </aside>
       <section className="ws-main">
@@ -561,7 +569,7 @@ export function ModuleBoard({ project }) {
             counts['Tài liệu tham khảo'] = list.length - legCount
           } else if (m.status) {
             list.forEach((r) => {
-              const val = r[m.status]
+              const val = valueOf(m, r, m.status)
               if (val) counts[val] = (counts[val] || 0) + 1
             })
           }
@@ -712,7 +720,7 @@ export function isItemPending(m, r) {
   if (!r) return false
   if (m?.id === 'expenses') {
     // ô trạng thái trống (file gốc không ghi) → không tự xếp vào "Cần xử lý"
-    return (!!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status)) || (r.checks || []).some((c) => !c.done)
+    return (!!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status)) || owesPayer(r) || (r.checks || []).some((c) => !c.done)
   }
   if (m?.id === 'docs' || m?.id === 'gl_docs') {
     return (
@@ -776,6 +784,7 @@ function ExpenseBundleCard({ b, onOpen }) {
   const dates = b.rows.map((r) => r.date).filter(Boolean).sort()
   const span = dates.length ? (monthOf(dates[0]) === monthOf(dates[dates.length - 1]) ? monthOf(dates[0]) : `${monthOf(dates[0])} – ${monthOf(dates[dates.length - 1])}`) : ''
   const allDone = rest.length === 0
+  const owed = b.rows.filter(owesPayer).length
   return (
     <div className={cx('ws-item-card', allDone && 'is-done')} onClick={onOpen} title="Bấm để xem từng khoản và thêm khoản mới" style={{ cursor: 'pointer' }}>
       <div className="wc-head">
@@ -784,7 +793,7 @@ function ExpenseBundleCard({ b, onOpen }) {
           <b className="wc-title">{b.cat}</b>
           <div className="wc-sub">{[`${b.rows.length} khoản`, span].filter(Boolean).join(' · ')}</div>
         </div>
-        {allDone ? <Pill v="Đã chi" /> : <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>{rest.length} chưa chi</span>}
+        {allDone ? (owed ? <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>{owed} chưa hoàn ứng</span> : <Pill v="Đã chi" />) : <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontSize: 11.5, fontWeight: 700 }}>{rest.length} chưa chi</span>}
       </div>
       <div className="wc-line" style={{ alignItems: 'baseline' }}>
         <span className="small muted">Tổng đã chi</span>
@@ -813,7 +822,7 @@ function ExpenseBundleModal({ b, group, m, onOpen, onClose }) {
                 <td>{r.item || '—'}</td>
                 <td>{r.payee || '—'}</td>
                 <td style={{ textAlign: 'right', fontWeight: 700 }} className="nowrap">{sumByCur([r]) || '—'}</td>
-                <td>{r.status ? <Pill v={r.status} /> : <span className="faint">—</span>}</td>
+                <td>{r.status ? <Pill v={expenseStatus(r)} /> : <span className="faint">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -876,13 +885,13 @@ function ExpenseCard({ r, isDone, onOpen }) {
           <b className="wc-title">{r.item || 'Khoản chi'}</b>
           <div className="wc-sub">{[r.category, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
-        {r.status ? <Pill v={r.status} /> : null}
+        {r.status ? <Pill v={expenseStatus(r)} /> : null}
       </div>
 
       <div className="wc-line">
         <L.User size={16} color="var(--teal-700)" />
         <div className="grow row" style={{ minWidth: 0, gap: 10 }}>
-          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Chi: </span><b className="ellipsis" style={r.payer ? { color: 'var(--orange-600)' } : undefined}>{r.payer || 'UEH'}</b></div>
+          <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Chi: </span><b className="ellipsis" style={paidByPerson(r) ? { color: 'var(--orange-600)' } : undefined} title={payerName(r) || 'UEH'}>{payerName(r) || 'UEH'}</b></div>
           <div className="grow ellipsis" style={{ minWidth: 0 }}><span className="small muted">Nhận: </span><b className="ellipsis">{r.payee || '—'}</b></div>
         </div>
       </div>
@@ -896,29 +905,6 @@ function ExpenseCard({ r, isDone, onOpen }) {
         <span className="small muted">Số tiền ({r.currency || 'VND'})</span>
         <b style={{ fontSize: 17, color: 'var(--teal-800)' }}>{money(r.amount) || 0}</b>
       </div>
-    </div>
-  )
-}
-
-// Thẻ văn bản gọn: tên, ngày và số hiệu, cơ quan. File, góp ý, chữ ký xem khi bấm mở.
-function DocCard({ r, isDone, onOpen, hideType }) {
-  const openComments = (r.docComments || []).filter((c) => !c.resolved).length
-  const signers = r.signers || []
-  const { state } = useStore()
-  const work = worksOfDoc(state.tasks, r)[0]
-  const title = r.title || 'Văn bản chưa đặt tên'
-  // tên văn bản đã có tên cơ quan thì không lặp lại
-  const partner = r.partner && !normalize(title).includes(normalize(r.partner.replace(/\s+(tỉnh|thành phố|TP\.?)\s.*$/i, ''))) ? r.partner : ''
-  const notes = [signers.length > 0 && `Ký ${signers.filter((x) => x.done).length}/${signers.length}`, openComments > 0 && `${openComments} góp ý`].filter(Boolean).join(' · ')
-  return (
-    <div className={cx('ws-item-card doc-card', isDone && 'is-done')} onClick={() => onOpen(r)} title="Bấm để xem chi tiết và file">
-      <div className="wc-head">
-        <b className="wc-title" title={title}>{title}</b>
-        {work && <StatusCircle status={work.status} size={16} title={STATUS[work.status].label} />}
-      </div>
-      <div className="wc-sub">{[!hideType && r.docType, r.date && fmtDate(r.date), r.number].filter(Boolean).join(' · ') || '—'}</div>
-      {partner && <div className="wc-sub ellipsis" title={partner}>{partner}</div>}
-      {(r.status || notes) && <div className="doc-foot">{r.status && <Pill v={r.status} />}{notes && <span>{notes}</span>}</div>}
     </div>
   )
 }
@@ -1135,6 +1121,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
           const pendingList = bundles ? [] : g.rows.filter((r) => isItemPending(m, r))
           const unknownList = bundles ? [] : g.rows.filter((r) => !isItemPending(m, r) && !r.status)
           const doneList = bundles ? [] : g.rows.filter((r) => !isItemPending(m, r) && r.status)
+          const owed = g.rows.filter(owesPayer).length
           const mixed = [pendingList, unknownList, doneList].filter((l) => l.length).length > 1 // chỉ một loại thì khỏi tiêu đề con
 
           return (
@@ -1154,9 +1141,9 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
                   <span className="badge" style={{ background: '#e3eaeb', color: '#5d7275', fontSize: 11.5 }}>
                     {g.rows.length} khoản chi
                   </span>
-                  {pendingList.length > 0 ? (
+                  {pendingList.length > 0 || owed > 0 ? (
                     <span className="chip" style={{ background: '#fff4e0', color: '#b45309', fontWeight: 700, fontSize: 11.5, border: '1px solid #f5d9a8' }}>
-                      ⏳ {pendingList.length} cần xử lý
+                      {pendingList.length > owed ? `${pendingList.length} cần xử lý` : `${owed} chưa hoàn ứng`}
                     </span>
                   ) : unknownList.length > 0 ? (
                     <span className="chip" style={{ background: '#f7fafa', color: '#5d7275', fontWeight: 600, fontSize: 11.5, border: '1px solid #e3eaeb' }}>
@@ -1263,37 +1250,18 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
     )
   }
 
-  // Văn bản dự án Gia Lai: chưa theo dõi trạng thái nên gom theo công văn đến / đi, mới nhất lên trước
-  if (m.id === 'docs' && rows[0]?.projectId === 'p_gialai') {
-    const by = (a, b) => (b.date || '').localeCompare(a.date || '')
-    const groups = [
-      { title: 'Công văn đến', icon: <L.Inbox size={16} color="var(--orange-600)" />, list: rows.filter((r) => r.docType === 'Công văn đến') },
-      { title: 'Công văn đi', icon: <L.Send size={16} color="var(--teal-700)" />, list: rows.filter((r) => r.docType === 'Công văn đi') },
-      { title: 'Quyết định & hồ sơ khác', icon: <L.FileText size={16} color="var(--muted)" />, list: rows.filter((r) => r.docType !== 'Công văn đến' && r.docType !== 'Công văn đi') },
-    ]
-    return (
-      <div className="ws-card-view docs">
-        {groups.filter((g) => g.list.length).map((g) => (
-          <div key={g.title}>
-            <div className="tl-group">{g.icon}<b>{g.title}</b><span className="tl-count">{g.list.length} văn bản</span></div>
-            <div className="ws-item-grid">
-              {[...g.list].sort(by).map((r) => <DocCard key={r.id} r={r} isDone={false} onOpen={onOpen} hideType={/^Công văn/.test(g.title)} />)}
-            </div>
-          </div>
-        ))}
-      </div>
-    )
+  // Văn bản & hồ sơ: gom theo việc, mỗi nhóm một dòng, bấm mới mở danh sách
+  if (m.id === 'docs' || m.id === 'gl_docs') {
+    const project = state.projects.find((p) => p.id === rows[0].projectId)
+    return <DocGroups key={rows[0].projectId} rows={rows} project={project} filtered={rows.length < (totalCount || 0)} isPending={(r) => isItemPending(m, r)} onOpen={onOpen} />
   }
 
-  // Các phân hệ khác (docs, students,...)
+  // Các phân hệ khác (students,...)
   const pendingList = rows.filter((r) => isItemPending(m, r))
   const unknownList = rows.filter((r) => !isItemPending(m, r) && !r.status)
   const doneList = rows.filter((r) => !isItemPending(m, r) && r.status)
 
   const renderCard = (r, isDone) => {
-    if (m.id === 'docs' || m.id === 'gl_docs') {
-      return <DocCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
-    }
     if (m.id === 'students') {
       return <StudentCard key={r.id} r={r} isDone={isDone} onOpen={onOpen} />
     }
@@ -1307,7 +1275,7 @@ function WorkspaceCardView({ m, rows, onOpen, users, isMgr, pendingOnly, totalCo
   }
 
   return (
-    <div className={cx('ws-card-view', ['docs', 'gl_docs'].includes(m.id) && 'docs')}>
+    <div className="ws-card-view">
       {/* Cần xử lý hiện lên đầu */}
       {pendingList.length > 0 && (
         <div style={{ marginBottom: doneList.length + unknownList.length > 0 ? 22 : 0 }}>
@@ -1601,10 +1569,10 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
   }
 
   const exportCSV = () => {
-    const csv = toCSV(rows, allFields.filter((f) => f.type !== 'file').map((f) => ({ label: f.label, get: (r) => (f.type === 'user' ? state.users.find((u) => u.id === r[f.k])?.name || '' : valueOf(activeM, r, f.k)) })))
+    const csv = toCSV(rows, allFields.filter((f) => !['file', 'links'].includes(f.type)).map((f) => ({ label: f.label, get: (r) => (f.type === 'user' ? state.users.find((u) => u.id === r[f.k])?.name || '' : valueOf(activeM, r, f.k)) })))
     download(`${activeM.id}-${project.code}-${todayStr()}.csv`, csv)
   }
-  const template = () => download(`mau-${activeM.id}.csv`, toCSV([], activeM.fields.filter((f) => !['file', 'user'].includes(f.type)).map((f) => ({ label: f.label, get: () => '' }))))
+  const template = () => download(`mau-${activeM.id}.csv`, toCSV([], activeM.fields.filter((f) => !['file', 'links', 'user'].includes(f.type)).map((f) => ({ label: f.label, get: () => '' }))))
 
   const onEml = async (e) => {
     const files = [...e.target.files]; e.target.value = ''
@@ -1773,7 +1741,7 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
           </div>
         )}
         {isTabularView && (
-          <div className="seg ws-view-seg" title="Chuyển đổi hiển thị dạng Thẻ hoặc Bảng">
+          <div className="seg ws-view-seg" title="Chuyển đổi cách hiển thị">
             <button
               type="button"
               className={viewLayout === 'cards' ? 'on' : ''}
@@ -1782,8 +1750,9 @@ function ModuleView({ project, m, items, initialView, task, onOpenDocStudio, onO
                 try { localStorage.setItem(`ueh_ws_layout_${activeM.id}`, 'cards') } catch {}
               }}
             >
-              <L.LayoutGrid size={13} style={{ marginRight: 4, verticalAlign: -1 }} />
-              Thẻ
+              {/docs$/.test(activeM.id)
+                ? <><L.Folder size={13} style={{ marginRight: 4, verticalAlign: -1 }} />Nhóm</>
+                : <><L.LayoutGrid size={13} style={{ marginRight: 4, verticalAlign: -1 }} />Thẻ</>}
             </button>
             <button
               type="button"
@@ -2197,7 +2166,8 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f.examType, f.side, f.category, f.docType])
   const [attempted, setAttempted] = useState(false)
-  const sections = useMemo(() => buildSections(m), [m])
+  // ô có điều kiện (when) chỉ hiện khi cần, VD "Hoàn ứng" khi người chi là cá nhân
+  const sections = useMemo(() => buildSections(m), [m]).map((sec) => (sec.fields.some((fd) => fd.when) ? { ...sec, fields: sec.fields.filter((fd) => !fd.when || fd.when(f)) } : sec))
   const labelOf = (k) => m.fields.find((x) => x.k === k)?.label || k
   const errs = {}
   for (const sec of sections) for (const fd of sec.fields) { const e = validate(fd, f[fd.k], f, labelOf); if (e) errs[fd.k] = e }
@@ -2234,7 +2204,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
     catch (e) { toast(e.message) } finally { setBusy(false) }
   }
   const input = (fd) => {
-    const v = f[fd.k] ?? ''
+    const v = f[fd.k] || fd.fallback || (f[fd.k] ?? '')
     switch (fd.type) {
       case 'checklist': {
         const list = f[fd.k] || []
@@ -2290,6 +2260,7 @@ export function ItemForm({ project, m, item, task, users, isMgr, allItems, onOpe
       case 'datetime': return <input className="input" type="datetime-local" value={v} onChange={(e) => set(fd.k, e.target.value)} />
       case 'money': return <MoneyInput value={v} cur="VND" onChange={(x) => set(fd.k, x)} />
       case 'number': return fd.cur ? <MoneyInput value={v} cur={fd.cur} onChange={(x) => set(fd.k, x)} /> : <input className="input" type="number" inputMode="numeric" min={0} step="any" placeholder="0" value={v} onChange={(e) => set(fd.k, e.target.value === '' ? '' : +e.target.value)} />
+      case 'links': return <DriveInput value={f[fd.k]} onChange={(list) => set(fd.k, list)} />
       case 'file': {
         const list = f[fd.k] || []
         const row = (x, key, onRemove, source) => {
@@ -3790,8 +3761,10 @@ function DraftProduct({ versions, onOpen }) {
             <button type="button" className="btn sm" onClick={() => onOpen(v)}><L.PencilLine size={14} />Mở hồ sơ</button>
           </div>
           <StepTrack steps={draftSteps(v)} />
+          {v.drive?.length > 0 && <div className="draft-files"><span className="muted">Bản đang làm:</span><DriveLinks links={v.drive} /></div>}
           {v.files?.length > 0 && (
             <div className="draft-files">
+              {v.drive?.length > 0 && <span className="muted">{v.status === 'Bản hoàn thiện' ? 'Bản final:' : 'File kèm:'}</span>}
               {v.files.map((x, i) => <button key={i} type="button" className="wc-files wc-filelink" title={x.name} onClick={() => openFile(x).catch(() => alert('Không mở được file'))}><L.Paperclip size={13} /><span className="ellipsis">{x.name}</span></button>)}
             </div>
           )}

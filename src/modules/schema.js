@@ -41,7 +41,16 @@ export const tripCalc = (r) => {
   const fx = +r.fx || 0 // chưa nhập tỷ giá thì không quy đổi (để trống), không dùng tỷ giá giả định
   return { net: eur(net), gross: eur(gross), taxAmt: eur(gross - net), perDiem: eur(perDiem), eurTotal: eur(eurTotal), vnd: eurTotal && !fx ? '' : Math.round(eurTotal * fx + (+r.ticketCost || 0) + (+r.hotelCost || 0) + (+r.otherCost || 0)) }
 }
+/* Khoản chi: UEH / đơn vị chi thì giữ trạng thái "Đã chi"; cá nhân ứng tiền túi thì theo dõi hoàn ứng. */
+export const REIMBURSE = ['Chưa hoàn ứng', 'Đã hoàn ứng']
+const ORG_PAYER = /^(ueh|đại học|trường|khoa|đề án|công ty|cty|trung tâm|sở|ban|phòng|quỹ|viện|université|rennes|dfi)(\s|$)|tài trợ/i
+// bỏ phần ghi thêm kiểu "(tự trả, chưa hoàn ứng)" sau tên
+export const payerName = (r) => String(r?.payer || '').replace(/\s*\([^)]*(tự trả|hoàn ứng|hoàn lại)[^)]*\)\s*$/i, '').trim()
+export const paidByPerson = (r) => { const n = payerName(r); return !!n && !ORG_PAYER.test(n) }
+export const expenseStatus = (r) => (paidByPerson(r) && ['Đã chi', 'Đã quyết toán'].includes(r.status) ? r.reimburse || REIMBURSE[0] : r.status)
+export const owesPayer = (r) => expenseStatus(r) === REIMBURSE[0]
 export const STATUS_TONE = {
+  'Chưa hoàn ứng': 'warn', 'Đã hoàn ứng': 'ok',
   // màu cho các giá trị trạng thái phổ biến
   'Đã ký': 'ok', 'Đã gửi': 'ok', 'Đã phúc đáp': 'ok', 'Đã lưu': 'ok', 'Hoàn thiện': 'ok', 'Đang hoàn thiện': 'info', 'Mới nhận': 'info', 'Cần phúc đáp': 'warn', 'Đã đóng': 'ok', 'Đã cấp': 'ok', 'Đã kích hoạt': 'ok', 'Đang học': 'ok', 'Đã xác nhận': 'ok', 'Đã dạy': 'ok',
   'Đã giải quyết': 'ok', 'Đã thanh toán': 'ok', 'Đã chi': 'ok', 'Đã quyết toán': 'ok', 'Rennes đã xác nhận': 'ok', 'Đã cấp visa': 'ok', 'Hoàn tất': 'ok', 'Có': 'ok', 'Đã có kết quả': 'ok', 'Đã ký HĐ': 'ok', 'Đang có hiệu lực': 'ok', 'Đạt': 'ok', 'Dưới 10/20': 'danger', 'Chưa có điểm': 'muted', 'Đã gửi điểm': 'ok', 'Chưa gửi điểm': 'warn', 'Chờ góp ý': 'warn', 'Đã gửi phiếu': 'info', 'Chưa đặt': 'warn', 'Đã hoàn ứng': 'ok', 'Không tạm ứng': 'muted', 'Đủ điều kiện': 'ok', 'Chưa đủ điều kiện': 'danger', 'Đã đăng ký': 'ok', 'Đạt chuẩn': 'ok', 'Đã thi': 'info', 'Chốt lịch': 'info', 'Đã đặt xong': 'info', 'Đang công tác': 'warn', 'Từ chối': 'danger', 'Đã duyệt đề': 'info', 'Đã in & niêm phong': 'ok', 'Chưa nhận đề': 'warn', 'Đã nhận đề': 'info', 'Đã nhận đề từ GV': 'info', 'Đang in đề': 'warn', 'Đang thẩm định': 'warn', 'Đạt B2': 'ok', 'Chưa đạt': 'warn', 'Chờ xét': 'warn',
@@ -128,6 +137,7 @@ export const MODULES = [
         allDefaults: ['Rà soát nội dung & đối chiếu pháp lý', 'Trưởng khoa KHTC rà soát & ký nháy', 'Đại diện BGH UEH ký chính thức', 'Đại diện Đại học Rennes ký'],
       },
       { k: 'files', label: 'File đính kèm', type: 'file', col: true },
+      { k: 'drive', label: 'Bản đang làm trên Google Drive', type: 'links' },
       { k: 'note', label: 'Ghi chú', type: 'long' },
     ],
     docs: ['missionOrder', 'flightReq', 'hotelReq', 'payTable'],
@@ -395,7 +405,7 @@ export const MODULES = [
     sums: ['studentCount', 'debt'],
   },
   {
-    id: 'expenses', pending: (r) => !!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status), recordWork: true, cat: 'c08', name: 'Chi phí & quyết toán', icon: 'Calculator', item: 'khoản chi',
+    id: 'expenses', pending: (r) => (!!r.status && !['Đã chi', 'Đã quyết toán'].includes(r.status)) || owesPayer(r), display: { status: expenseStatus, payer: payerName }, recordWork: true, cat: 'c08', name: 'Chi phí & quyết toán', icon: 'Calculator', item: 'khoản chi',
     desc: 'Từng khoản chi (thù lao, vé, khách sạn…), chứng từ, trạng thái thanh toán và tổng hợp theo loại.',
     title: 'item', status: 'status', date: 'date',
     fields: [
@@ -408,6 +418,7 @@ export const MODULES = [
       { k: 'currency', label: 'Loại tiền', type: 'select', options: S('VND', 'EUR', 'USD') },
       { k: 'detail', label: 'Diễn giải số tiền', type: 'text', ph: 'VD: 2 cái × 66.000 ₫, VAT 8%' },
       { k: 'payer', label: 'Bên chi', type: 'text', ph: 'Để trống = UEH chi' },
+      { k: 'reimburse', label: 'Hoàn ứng cho người chi', type: 'select', options: REIMBURSE, fallback: REIMBURSE[0], when: paidByPerson },
       { k: 'payee', label: 'Người/đơn vị nhận', type: 'text' },
       { k: 'voucher', label: 'Số chứng từ', type: 'text' },
       { k: 'invoiceNo', label: 'Số hóa đơn VAT', type: 'text' },
@@ -540,12 +551,12 @@ export const MODULES = [
       { k: 'docType', label: 'Phân loại', type: 'select', options: S('Đề cương chi tiết', 'Dự thảo Đề án', 'Dự thảo Điều lệ Quỹ', 'Dự thảo Điều lệ công ty', 'Dự thảo Quy chế', 'Bản tóm tắt rút gọn', 'Định dạng chuẩn UEH', 'Dự thảo Tờ trình & Nghị quyết', 'Slide & báo cáo hội thảo', 'Tổng hợp góp ý & giải trình'), col: true },
       { k: 'status', label: 'Trạng thái', type: 'select', options: S('Bản thảo', 'Đang phản biện', 'Bản hoàn thiện'), col: true },
       { k: 'updatedAt', label: 'Ngày cập nhật', type: 'date', col: true },
-      { k: 'docUrl', label: 'Bản thảo Google Docs', type: 'link', col: true, w: 180 },
-      { k: 'files', label: 'File bản thảo (.docx/.pdf)', type: 'file', col: true },
+      { k: 'files', label: 'File final (.docx/.pdf)', type: 'file', col: true },
+      { k: 'drive', label: 'Bản đang làm trên Google Drive', type: 'links', col: true, w: 180 },
       { k: 'reviewFeedback', label: 'Ý kiến phản biện & tiếp thu', type: 'long' },
       { k: 'steps', label: 'Quy trình biên soạn (Tên bước: thông tin)', type: 'checklist' },
     ],
-    cols: ['versionCode', 'docTitle', 'leadAuthor', 'docType', 'status', 'updatedAt', 'docUrl', 'files'],
+    cols: ['versionCode', 'docTitle', 'leadAuthor', 'docType', 'status', 'updatedAt', 'drive', 'files'],
     sort: (a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''),
   },
   {
@@ -566,6 +577,7 @@ export const MODULES = [
       { k: 'online', label: 'Họp trực tuyến', type: 'text' },
       { k: 'contact', label: 'Đầu mối liên hệ', type: 'text' },
       { k: 'minutesFile', label: 'Biên bản & Tài liệu họp', type: 'file', col: true },
+      { k: 'drive', label: 'Bản đang làm trên Google Drive', type: 'links' },
       { k: 'outcomes', label: 'Kết luận & Nhiệm vụ tiếp theo', type: 'long' },
     ],
     cols: ['meetingTitle', 'meetingDate', 'location', 'participants', 'status', 'minutesFile'],
@@ -682,7 +694,8 @@ export const CATEGORY_MODULES = MODULES.reduce((acc, m) => ((acc[m.cat] ||= []).
 CATEGORY_MODULES.c07.push('students')
 export const fieldOf = (m, k) => m.fields.find((f) => f.k === k) || (m.computed?.[k] && { k, ...m.computed[k] })
 export const columnsOf = (m, view) => (m.views ? m.views[view || Object.keys(m.views)[0]] : m.cols || m.fields.filter((f) => f.col).map((f) => f.k))
-export const valueOf = (m, r, k) => (m.computed?.[k] ? m.computed[k].fn(r) : r[k])
+// display: cách hiện một ô khác với giá trị lưu (VD khoản cá nhân chi hiện trạng thái hoàn ứng)
+export const valueOf = (m, r, k) => (m.computed?.[k] ? m.computed[k].fn(r) : m.display?.[k] ? m.display[k](r) : r[k])
 
 /* Việc → phân hệ nơi thực hiện (trang làm việc trực tiếp) */
 const nz = (s = '') => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()

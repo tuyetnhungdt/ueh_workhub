@@ -59,6 +59,7 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
         description: f.description,
         partner: f.partner,
         objective: f.objective,
+        driveUrl: (f.driveUrl || '').trim(),
         color: f.color,
         startDate: f.startDate,
         endDate: f.endDate,
@@ -193,6 +194,10 @@ export default function ProjectForm({ project, onClose, initialTab = 'info' }) {
               </div>
             </div>
           )}
+          <div className="field">
+            <label>Thư mục làm việc trên Google Drive</label>
+            <input className="input" value={f.driveUrl || ''} onChange={(e) => set('driveUrl', e.target.value)} placeholder="https://drive.google.com/drive/folders/…" />
+          </div>
           <div className="grid2">
             <div className="field">
               <label>Ngày bắt đầu</label>

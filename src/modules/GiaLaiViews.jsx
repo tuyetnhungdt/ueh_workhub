@@ -6,6 +6,7 @@ import * as L from 'lucide-react'
 import { cx, fmtDate, todayStr, toISODate, daysUntil } from '../lib/utils.js'
 import { openFile } from './io.js'
 import { Modal } from '../components/ui.jsx'
+import { DriveLinks } from './DriveLinks.jsx'
 
 const TEAL = '#03616a', ORANGE = '#d4712f'
 
@@ -185,6 +186,7 @@ function MeetingModal({ r, onClose, onEdit }) {
         )}
         {r.outcomes && <><h4>Nội dung & ghi chú</h4><div style={{ whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{r.outcomes}</div></>}
         {r.minutesFile?.length > 0 && <><h4>Tài liệu</h4><div className="row" style={{ gap: 6 }}><FileBtns files={r.minutesFile} max={12} /></div></>}
+        {r.drive?.length > 0 && <><h4>Bản đang làm trên Google Drive</h4><div className="drive-links"><DriveLinks links={r.drive} /></div></>}
       </div>
     </Modal>
   )

@@ -2,7 +2,7 @@
 // và bổ sung quy tắc kiểm tra (số nguyên, giới hạn, không vượt quá trường khác…).
 import { ROW_BREAK } from '../components/SmartForm.jsx'
 
-const WIDE = ['checklist', 'file', 'long']
+const WIDE = ['checklist', 'file', 'links', 'long']
 
 export const FORM_SECTIONS = {
   exams: [
@@ -45,7 +45,7 @@ export const FORM_SECTIONS = {
     ['Ghi chú', ['note']],
   ],
   expenses: [
-    ['Nội dung chi', ['date', 'item', 'category', 'tripId', 'amount', 'currency', 'payer', 'payee']],
+    ['Nội dung chi', ['date', 'item', 'category', 'tripId', 'amount', 'currency', 'payer', 'reimburse', 'payee']],
     ['Chứng từ & hóa đơn', ['voucher', 'invoiceNo', 'invoiceDate', 'vendorTax', 'pitWithheld', 'settleBatch']],
     ['Duyệt & chi', ['status', 'approvedBy', 'approvedAt', 'rejectReason', 'paidAt', 'settledAt']],
     ['Kiểm tra chứng từ & file', ['checks', 'files', 'note']],
@@ -58,7 +58,7 @@ export const FORM_SECTIONS = {
   ],
   docs: [
     ['Thông tin văn bản', ['title', 'docType', 'number', 'date', 'expiry', 'partner', 'status', 'owner']],
-    ['Trình ký & file', ['signers', 'files']],
+    ['Trình ký & file', ['signers', 'files', 'drive']],
     ['Góp ý & ghi chú', ['note']],
   ],
 }

@@ -20,7 +20,7 @@ export const ROW_BREAK = '§break§'
    luôn dài bằng nhau. 'wide' = luôn chiếm trọn 1 hàng riêng (địa chỉ, ghi chú dài, checklist…). */
 const S = 160, M = 220, XL = 300
 function capPx(fd) {
-  if (['checklist', 'file', 'long', 'rows', 'radio'].includes(fd.type)) return 'wide'
+  if (['checklist', 'file', 'links', 'long', 'rows', 'radio'].includes(fd.type)) return 'wide'
   if (FULL_KEY.test(fd.k)) return 'wide'
   if (fd.label && FULL_LABEL.test(fd.label)) return 'wide'
   if (fd.span) return fd.span === 12 ? 'wide' : fd.span <= 2 ? S : fd.span <= 4 ? M : XL
@@ -182,7 +182,7 @@ export function weekdayMismatch(text) {
 
 /* Returns an error message ('' when valid). `all` is the whole record (for cross-field rules). */
 export function validate(fd, v, all = {}, labelOf = (k) => k) {
-  if (['checklist', 'file', 'rows'].includes(fd.type)) return ''
+  if (['checklist', 'file', 'links', 'rows'].includes(fd.type)) return ''
   const s = v == null ? '' : String(v).trim()
   if (!s) return fd.req ? 'Bắt buộc nhập' : ''
 
