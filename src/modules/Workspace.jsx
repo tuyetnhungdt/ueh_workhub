@@ -822,7 +822,7 @@ function ExpenseBundleModal({ b, group, m, onOpen, onClose }) {
                 <td>{r.item || '—'}</td>
                 <td>{r.payee || '—'}</td>
                 <td style={{ textAlign: 'right', fontWeight: 700 }} className="nowrap">{sumByCur([r]) || '—'}</td>
-                <td>{r.status ? <Pill v={expenseStatus(r)} /> : <span className="faint">—</span>}</td>
+                <td>{expenseStatus(r) ? <Pill v={expenseStatus(r)} /> : <span className="faint">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -885,7 +885,7 @@ function ExpenseCard({ r, isDone, onOpen }) {
           <b className="wc-title">{r.item || 'Khoản chi'}</b>
           <div className="wc-sub">{[r.category, r.date ? fmtDate(r.date) : null].filter(Boolean).join(' · ') || '—'}</div>
         </div>
-        {r.status ? <Pill v={expenseStatus(r)} /> : null}
+        {expenseStatus(r) ? <Pill v={expenseStatus(r)} /> : null}
       </div>
 
       <div className="wc-line">

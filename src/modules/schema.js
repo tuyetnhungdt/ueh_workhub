@@ -47,7 +47,8 @@ const ORG_PAYER = /^(ueh|đại học|trường|khoa|đề án|công ty|cty|trun
 // bỏ phần ghi thêm kiểu "(tự trả, chưa hoàn ứng)" sau tên
 export const payerName = (r) => String(r?.payer || '').replace(/\s*\([^)]*(tự trả|hoàn ứng|hoàn lại)[^)]*\)\s*$/i, '').trim()
 export const paidByPerson = (r) => { const n = payerName(r); return !!n && !ORG_PAYER.test(n) }
-export const expenseStatus = (r) => (paidByPerson(r) && ['Đã chi', 'Đã quyết toán'].includes(r.status) ? r.reimburse || REIMBURSE[0] : r.status)
+// Trạng thái để trống (khoản không tính vào tổng chi) vẫn hiện hoàn ứng nếu đã ghi rõ
+export const expenseStatus = (r) => (paidByPerson(r) && (['Đã chi', 'Đã quyết toán'].includes(r.status) || (!r.status && r.reimburse)) ? r.reimburse || REIMBURSE[0] : r.status)
 export const owesPayer = (r) => expenseStatus(r) === REIMBURSE[0]
 export const STATUS_TONE = {
   'Chưa hoàn ứng': 'warn', 'Đã hoàn ứng': 'ok',
